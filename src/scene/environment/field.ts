@@ -5,7 +5,8 @@ import type { Field } from '../../content/campaign/layouts';
 import { SOWING, fieldRows, fieldStands, fieldTarget, type Stand } from '../../content/fields';
 import type { Point } from '../../game/types';
 import type { AssetLibrary } from '../assets';
-import { wornPaths, type PathSegment } from '../presentation/ground';
+import type { PathSegment } from '../../content/ways';
+import { wornPaths } from '../presentation/ground';
 import { scatter } from './cover';
 
 export { HEADLAND, fieldStands, inField, reapedTo, type Stand } from '../../content/fields';

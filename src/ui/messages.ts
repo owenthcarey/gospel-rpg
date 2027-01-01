@@ -1,11 +1,14 @@
 import { escapeHtml, icon } from './icons';
 import { TOAST_ICONS, type ToastKind } from './hud';
+import { keepWhole } from './references';
 
 interface GameMessage {
   text: string;
   kind: ToastKind;
   count: number;
-  /** Chatbox-only lines, such as celebrations, that repeat feedback already given. */
+  /** Drawn in the chatbox's red, as the classic game marks a celebration. */
+  celebration?: boolean;
+  /** Chatbox-only lines that repeat feedback already given, such as a story's scroll. */
   chatOnly?: boolean;
 }
 
@@ -25,7 +28,7 @@ export function storedChatFilter(storage?: Pick<Storage, 'getItem'>): ChatFilter
     return 'all';
   }
 }
-const SPOKEN = /^(Traveler): (.*)$/;
+const SPOKEN = /^(Traveler|Villager|Wayfarer): (.*)$/;
 const isSpeech = (text: string): boolean => SPOKEN.test(text);
 
 /** Spoken lines show the speaker's name in black before their words, as in the classic chat. */
@@ -33,16 +36,24 @@ function speech(text: string): string {
   const match = SPOKEN.exec(text);
   return match
     ? `<span class="chat-name">${match[1]}:</span> <span class="chat-said">${escapeHtml(match[2]!)}</span>`
-    : escapeHtml(text);
+    : keepWhole(escapeHtml(text));
 }
 
 /** Session feedback stays available after its toast fades, without changing a saved journey. */
 export class MessageHistory {
   private entries: GameMessage[] = [];
-  add(text: string, kind: ToastKind, chatOnly = false): void {
+  /** A journey that replaces another begins with an empty log, as a new login does. */
+  clear(): void {
+    this.entries = [];
+  }
+  /**
+   * A celebration is drawn in red; it stays out of Messages only when something else already
+   * said the same, as the completion scroll does for a story.
+   */
+  add(text: string, kind: ToastKind, celebration = false, chatOnly = celebration): void {
     const previous = this.entries.at(-1);
     if (previous?.text === text && previous.kind === kind) previous.count++;
-    else this.entries.push({ text, kind, count: 1, chatOnly });
+    else this.entries.push({ text, kind, count: 1, celebration, chatOnly });
     if (this.entries.length > 40) this.entries.shift();
   }
   /**
@@ -55,7 +66,7 @@ export class MessageHistory {
       .slice(-limit)
       .map(
         (entry) =>
-          `<li data-kind="${entry.kind}"${entry.chatOnly ? ' data-chat="celebration"' : ''}>${speech(entry.text)}${entry.count > 1 ? ` <span class="chat-repeat">(×${entry.count})</span>` : ''}</li>`,
+          `<li data-kind="${entry.kind}"${entry.celebration ? ' data-chat="celebration"' : ''}>${speech(entry.text)}${entry.count > 1 ? ` <span class="chat-repeat">(×${entry.count})</span>` : ''}</li>`,
       )
       .join('');
   }

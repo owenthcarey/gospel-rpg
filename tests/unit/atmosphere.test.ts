@@ -5,8 +5,12 @@ import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Viewport } from '@babylonjs/core/Maths/math.viewport';
 import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
-import { Atmosphere } from '../../src/scene/environment/atmosphere';
-import { environmentFor } from '../../src/content/environment';
+import { Constants } from '@babylonjs/core/Engines/constants';
+import { Atmosphere, DROP_SPAN, dropScale } from '../../src/scene/environment/atmosphere';
+import { environmentFor, stormProfile } from '../../src/content/environment';
+import { Ray } from '@babylonjs/core/Culling/ray';
+import { examinable } from '../../src/scene/interaction';
+import { SPARROW_EXAMINE, sceneryExaminations } from '../../src/content/scenery-examine';
 
 function studio(width = 1280, height = 720, completeRawSprite = false) {
   const engine = new NullEngine({
@@ -231,6 +235,52 @@ describe('ambient bird silhouettes', () => {
     }
   });
 
+  it('lets a bird on the wing answer Examine through an undrawn target around it', () => {
+    const { engine, scene, camera, atmosphere, flock } = studio();
+    try {
+      const targets = () => scene.meshes.filter((mesh) => mesh.name.startsWith('flock-target-'));
+      const gulls = targets();
+      expect(gulls).toHaveLength(7);
+      const positions = flock.getVerticesData('position')!;
+      gulls.forEach((target, bird) => {
+        expect([target.visibility, target.isPickable]).toEqual([0, false]);
+        expect(examinable(target)).toBe(sceneryExaminations.gull);
+        // The target is centred on the bird and reaches past its nose, tail and wing tips.
+        const centre = target.getAbsolutePosition();
+        for (let k = 0; k < 4; k++) {
+          const vertex = Vector3.FromArray(positions, (bird * 5 + k) * 3);
+          expect(Vector3.Distance(vertex, centre)).toBeLessThan(target.scaling.x * 0.4);
+        }
+        // A right-click's look along the view finds it; an ordinary click passes through.
+        const from = camera.globalPosition;
+        const ray = new Ray(from, centre.subtract(from).normalize(), 400);
+        expect(scene.pickWithRay(ray, (mesh) => Boolean(examinable(mesh)))?.pickedMesh).toBe(
+          target,
+        );
+        expect(scene.pickWithRay(ray)?.pickedMesh ?? null).toBeNull();
+      });
+      // Reduce motion takes the birds out of the sky, and what would answer for them too.
+      atmosphere.applySettings(true, true);
+      expect(gulls.map((target) => examinable(target))).toEqual(gulls.map(() => undefined));
+      atmosphere.applySettings(true, false);
+      atmosphere.setProfile(environmentFor('capernaum-lanes'));
+      expect(gulls.every((target) => target.isDisposed())).toBe(true);
+      const sparrows = targets();
+      expect(sparrows).toHaveLength(9);
+      atmosphere.tick(0.5, true);
+      scene.render();
+      for (const target of sparrows) {
+        expect(examinable(target)).toBe(SPARROW_EXAMINE);
+        expect(target.scaling.x).toBeGreaterThan(0);
+      }
+      atmosphere.setProfile(environmentFor('gathering-house'));
+      expect(targets()).toHaveLength(0);
+    } finally {
+      atmosphere.dispose();
+      engine.dispose();
+    }
+  });
+
   it('freezes flight during reading, hides reduced motion and resumes the same flock', () => {
     const { engine, scene, atmosphere, flock } = studio();
     try {
@@ -390,5 +440,127 @@ describe('ambient bird silhouettes', () => {
       expect(live()).toBe(0);
       atmosphere.applySettings(false, false);
     });
+  });
+});
+
+describe('hearth smoke', () => {
+  it('rises in a few solid puffs whose hard bands stay sharp when near', () => {
+    const { engine, scene, atmosphere } = studio();
+    try {
+      atmosphere.addSmoke(new Vector3(-3, 1.25, 4.7), 0.7);
+      const smoke = scene.particleSystems.find((system) => system.name === 'hearth-smoke');
+      expect(smoke).toBeInstanceOf(ParticleSystem);
+      const s = smoke as ParticleSystem;
+      // A smeared sprite turns the two bands into a blur; nearest keeps them.
+      expect(s.particleTexture?.samplingMode).toBe(Constants.TEXTURE_NEAREST_SAMPLINGMODE);
+      // A handful of puffs at once, each solid enough to read as a puff, not a haze of many.
+      expect(s.emitRate * s.maxLifeTime).toBeLessThanOrEqual(8);
+      // Each puff holds its tone most of the way up before it thins, rather than fading from
+      // the moment it leaves the fire into a soft column.
+      const tones = s.getColorGradients()!;
+      const held = tones.filter((g) => Math.min(g.color1.a, (g.color2 ?? g.color1).a) >= 0.3);
+      expect(held[0]?.gradient).toBe(0);
+      expect(Math.max(...held.map((g) => g.gradient))).toBeGreaterThanOrEqual(0.6);
+      // Puffs rise apart faster than they swell, so each one stays its own shape.
+      const rise =
+          ((s.minEmitPower + s.maxEmitPower) / 2) * ((s.direction1.y + s.direction2.y) / 2),
+        sizes = s.getSizeGradients()!,
+        swollen = ((s.minSize + s.maxSize) / 2) * sizes[sizes.length - 1]!.factor1;
+      expect(rise / s.emitRate).toBeGreaterThanOrEqual(swollen);
+    } finally {
+      scene.dispose();
+      engine.dispose();
+    }
+  });
+});
+
+describe('storm rain', () => {
+  it('caps how long a drop may draw, and leaves a distant drop as it is', () => {
+    // A 0.6 m drop two metres from a 900-pixel focal camera would draw 270 px long.
+    const near = dropScale(0.6, 2, 900, 800);
+    expect((900 * 0.6 * near) / 2).toBeCloseTo(DROP_SPAN * 800, 5);
+    expect(dropScale(0.6, 40, 900, 800)).toBe(1);
+    expect(dropScale(0.6, 0, 900, 800)).toBe(1);
+    expect(dropScale(0.6, -3, 900, 800)).toBe(1);
+  });
+
+  it('draws a drop falling right past a close camera as a streak, never a long shard', async () => {
+    const { engine, scene, camera, atmosphere } = studio(1280, 720, true);
+    try {
+      scene.useConstantAnimationDeltaTime = true;
+      atmosphere.setProfile(stormProfile);
+      atmosphere.setIntensity(1);
+      await scene.whenReadyAsync();
+      // The camera stands inside the downpour, as the storm's close shots do.
+      camera.setTarget(new Vector3(0, 9, 0));
+      camera.radius = 2.5;
+      const rain = scene.particleSystems.find((system) => system.name === 'ambient-rain');
+      expect(rain).toBeInstanceOf(ParticleSystem);
+      const drops = rain as ParticleSystem;
+      let longest = 0,
+        seen = 0;
+      // Runs after the atmosphere's own check, before the drops are drawn.
+      const review = scene.onBeforeRenderObservable.add(() => {
+        const view = camera.getViewMatrix().m,
+          focal = (720 * Math.abs(camera.getProjectionMatrix().m[5]!)) / 2;
+        for (const drop of drops.particles) {
+          const { x, y, z } = drop.position;
+          const depth = x * view[2]! + y * view[6]! + z * view[10]! + view[14]!;
+          if (depth <= camera.minZ) continue;
+          seen++;
+          longest = Math.max(longest, (focal * drop.size * drop.scale.y) / depth);
+        }
+      });
+      for (let frame = 0; frame < 30; frame++) {
+        atmosphere.tick(0.016, true);
+        scene.render();
+      }
+      scene.onBeforeRenderObservable.remove(review);
+      expect(seen).toBeGreaterThan(50);
+      expect(longest).toBeLessThanOrEqual(DROP_SPAN * 720 + 1e-6);
+    } finally {
+      scene.dispose();
+      engine.dispose();
+    }
+  });
+
+  it('keeps a mote drifting past the lens a speck, and gives no ambient life a size gradient', async () => {
+    const { engine, scene, camera, atmosphere } = studio(1280, 720, true);
+    try {
+      scene.useConstantAnimationDeltaTime = true;
+      atmosphere.setProfile(environmentFor('gathering-house'));
+      await scene.whenReadyAsync();
+      const ambient = scene.particleSystems.filter((system): system is ParticleSystem =>
+        system.name.startsWith('ambient-'),
+      );
+      expect(ambient.map((system) => system.name)).toContain('ambient-motes');
+      // A gradient would set each size afresh after the cap, before the frame is drawn.
+      for (const system of ambient)
+        expect(system.getSizeGradients() ?? [], system.name).toEqual([]);
+      // The motes float about the focus; the camera stands among them.
+      camera.setTarget(new Vector3(0, 1, 0));
+      camera.radius = 0.6;
+      const motes = ambient.find((system) => system.name === 'ambient-motes')!;
+      let largest = 0;
+      const review = scene.onBeforeRenderObservable.add(() => {
+        const view = camera.getViewMatrix().m,
+          focal = (720 * Math.abs(camera.getProjectionMatrix().m[5]!)) / 2;
+        for (const mote of motes.particles) {
+          const { x, y, z } = mote.position;
+          const depth = x * view[2]! + y * view[6]! + z * view[10]! + view[14]!;
+          if (depth > camera.minZ) largest = Math.max(largest, (focal * mote.size) / depth);
+        }
+      });
+      for (let frame = 0; frame < 30; frame++) {
+        atmosphere.tick(0.016, true);
+        scene.render();
+      }
+      scene.onBeforeRenderObservable.remove(review);
+      expect(largest).toBeGreaterThan(0);
+      expect(largest).toBeLessThanOrEqual(DROP_SPAN * 720 + 1e-6);
+    } finally {
+      scene.dispose();
+      engine.dispose();
+    }
   });
 });

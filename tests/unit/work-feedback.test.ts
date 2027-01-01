@@ -51,6 +51,8 @@ function studio(
   };
   const result = {
     textContent: '',
+    // The result is announced only when it repeats the status line; this fixture has none.
+    classList: { toggle: vi.fn() },
     getBoundingClientRect: () => ({
       top: messageTop - readingTop,
       bottom: messageTop + messageHeight - readingTop,

@@ -28,7 +28,6 @@ test('deferred dialog initialization preserves a control already focused in its 
   );
   await expect(page.locator('#import-save')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(
-    page.getByRole('button', { name: 'Start a new journey…', exact: true }),
-  ).toBeFocused();
+  // The next control along is the first of the settings beneath the saves.
+  await expect(page.locator('[data-setting="quality"]')).toBeFocused();
 });

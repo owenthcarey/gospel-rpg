@@ -1,7 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { ready, exported, readableContrast } from '../helpers/connection-browser';
+import {
+  answered,
+  ready,
+  exported,
+  pressTwice,
+  readableContrast,
+} from '../helpers/connection-browser';
 
 async function start(page: Page) {
   await page.goto('/');
@@ -19,6 +25,7 @@ async function travel(page: Page, id: string) {
 }
 async function choice(page: Page, name: string) {
   await page.getByRole('button', { name: new RegExp(name) }).click();
+  await answered(page);
 }
 
 test('satchel examination supports keyboard selection without changing carried supplies', async ({
@@ -98,7 +105,7 @@ test('carried supplies keep their own next stop when another story is selected',
   );
   await expect(page.locator('.carried-next-step')).toContainText('Room under the olives');
   await expect(page.locator('.carried-next-step')).toContainText(
-    'Place what you carry at the chosen resting place.',
+    'Place the folding reed screen at the olive shade.',
   );
   await expect(next).toHaveAttribute('data-value', 'rest-shade');
   for (const layout of [
@@ -111,8 +118,10 @@ test('carried supplies keep their own next stop when another story is selected',
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
     ).toBe(false);
-    const bounds = (await next.boundingBox())!;
-    expect(bounds.height).toBeGreaterThanOrEqual(44);
+    // Its own height: the window may still be easing up to its full size.
+    expect(
+      await next.evaluate((button: HTMLElement) => button.offsetHeight),
+    ).toBeGreaterThanOrEqual(44);
   }
   await readableContrast(page, '.carried-next-step p');
   await page.screenshot({ path: info.outputPath('satchel-item-next-stop.png'), scale: 'css' });
@@ -151,10 +160,11 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await choice(page, 'Give Simon');
   await travel(page, 'jesus');
   await choice(page, 'Stay a moment and listen');
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  // The first errand done, the card goes on to the chapter's own nine steps.
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Memories', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'An invitation to trust' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A first errand done' })).toBeVisible();
   await expect(page.locator('.content-note').last()).toContainText('original');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and saves' }).click();
@@ -170,17 +180,18 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await page.getByRole('button', { name: 'Begin a new journey', exact: true }).click();
   await expect(page.locator('#quest-card')).toContainText('0 / 5');
   await page.getByRole('button', { name: 'Settings and saves' }).click();
-  await page.locator('[data-action="load-slot"][data-value="slot-1"]').click();
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  // Loading leaves the journey just begun, so the slot asks before it does.
+  await pressTwice(page.locator('[data-action="load-slot"][data-value="slot-1"]'));
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   await page
     .locator('#import-save')
     .setInputFiles({ name: 'journey.json', mimeType: 'application/json', buffer: exported });
   await expect(page.locator('#toast')).toContainText('imported journey');
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await page.reload();
   await page.getByRole('button', { name: 'Continue your journey' }).click();
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await travel(page, 'shore');
   await choice(page, 'Remember this');
   await page.locator('.toolbar [data-action="journal"]').click();
@@ -271,7 +282,7 @@ test('Ezra remembers earlier discoveries and the village story survives a reload
     await page.getByRole('button', { name: 'Stories', exact: true }).click();
     await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('village');
     await expect(page.locator('.village-summary')).toContainText('An ordinary morning');
-    await page.getByRole('button', { name: /Find the next memory/ }).click();
+    await page.locator('.village-summary [data-action="follow-story"]').click();
     await expect(page.locator('.dialogue-box')).toBeVisible();
     await choice(page, 'Remember this');
     await page.locator('.toolbar [data-action="journal"]').click();
@@ -287,13 +298,14 @@ test('Ezra remembers earlier discoveries and the village story survives a reload
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('village');
-  await page.getByRole('button', { name: 'Return to Ezra', exact: true }).click();
+  await page.locator('.village-summary [data-action="follow-story"]').click();
   await expect(page.locator('.dialogue-box')).toBeVisible();
   await choice(page, 'The quiet beneath the olives');
   await choice(page, 'Sit with Ezra');
   await choice(page, 'Remember this morning');
-  await expect(page.locator('#toast')).toContainText('Village story complete');
-  await expect(page.locator('#quest-card')).toContainText('0 / 5');
+  await expect(page.locator('#toast')).toContainText('An ordinary morning complete');
+  // The journal's way on follows the story it leads along, so the card closes with that story.
+  await expect(page.locator('#quest-card')).toContainText('An ordinary morning');
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('village');

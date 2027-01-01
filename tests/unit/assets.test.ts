@@ -52,6 +52,9 @@ function model(id: string): { bytes: Buffer; gltf: Gltf; binaryOffset: number } 
   };
 }
 
+/** Static props with a part of their own: the doorway's lintel goes when a room's wall is cut. */
+const PARTS: Partial<Record<string, readonly string[]>> = { doorway: ['doorway_head'] };
+
 describe('the complete original asset manifest', () => {
   it('matches the shipped files and stays within the download budget', () => {
     const files = readdirSync(new URL('../../public/assets/models/', import.meta.url))
@@ -104,7 +107,10 @@ describe('the complete original asset manifest', () => {
       expect(gltf.skins).toHaveLength(1);
       expect(gltf.skins![0]!.joints.length).toBeGreaterThanOrEqual(10);
       expect(gltf.animations!.map((clip) => clip.name).sort()).toEqual([...asset.clips].sort());
-      expect(asset.clips).toEqual(expect.arrayContaining([...ANIMATION_CLIPS]));
+      // Found seated already, on a bench or in a boat.
+      const seated = ['amos', 'jesus', 'simon', 'james', 'john'].includes(asset.id);
+      const spared = seated ? ['SitDown'] : [];
+      expect(ANIMATION_CLIPS.filter((clip) => !asset.clips.includes(clip))).toEqual(spared);
       expect(gltf.meshes).toHaveLength(1);
       expect(primitives).toHaveLength(1);
       expect(primitives[0]!.attributes.COLOR_0).toBeDefined();
@@ -139,8 +145,13 @@ describe('the complete original asset manifest', () => {
         }
     } else {
       expect(gltf.skins ?? []).toHaveLength(0);
-      expect(primitives).toHaveLength(1);
-      expect(primitives[0]!.attributes.COLOR_0).toBeDefined();
+      // One mesh, drawn at once, but for a part the game puts away on its own.
+      expect(
+        gltf.nodes.flatMap((node) => (node.mesh === undefined ? [] : [node.name])).sort(),
+      ).toEqual(
+        [...(PARTS[asset.id] ?? []), gltf.nodes[gltf.scenes[gltf.scene]!.nodes[0]!]!.name].sort(),
+      );
+      expect(primitives).toHaveLength(1 + (PARTS[asset.id]?.length ?? 0));
       const root = gltf.nodes[gltf.scenes[gltf.scene]!.nodes[0]!]!;
       expect(root.name.replace(/\.\d+$/, '')).toBe(asset.id);
     }
@@ -154,7 +165,7 @@ describe('the complete original asset manifest', () => {
     expect(readFileSync('docs/ASSETS.md', 'utf8')).toContain(
       `The ${assets.length} checked-in GLBs,`,
     );
-    expect([kinds('creature'), kinds('prop'), kinds('actor')]).toEqual([8, 99, 15]);
+    expect([kinds('creature'), kinds('prop'), kinds('actor')]).toEqual([8, 101, 15]);
   });
 
   it('exports different motion in Walk and Carry rather than identical named clips', () => {

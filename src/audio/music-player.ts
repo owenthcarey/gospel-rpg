@@ -18,27 +18,32 @@ export class MusicPlayer {
     private context: BaseAudioContext,
     private output: AudioNode,
   ) {}
-  select(track: MusicTrack): void {
+  /** Crossfades to a score, at once or, when a Gospel scene times it, `after` seconds from now. */
+  select(track: MusicTrack, after = 0): void {
     if (this.active?.track.id === track.id) return;
-    const now = this.context.currentTime;
+    const now = this.context.currentTime,
+      at = now + Math.max(0, after);
     if (this.active) {
       const level = Math.min(1, Math.max(0, (now - this.active.start + 0.04) / FADE));
       this.active.gain.gain.cancelScheduledValues(now);
       this.active.gain.gain.setValueAtTime(level, now);
-      this.active.gain.gain.linearRampToValueAtTime(0, now + FADE);
-      this.active.retireAt = now + FADE;
+      // The score playing holds its level until the change is due.
+      if (at > now) this.active.gain.gain.setValueAtTime(level, at);
+      this.active.gain.gain.linearRampToValueAtTime(0, at + FADE);
+      this.active.retireAt = at + FADE;
     }
     // Rapid doorway/replay changes may overlap briefly, but never accumulate players.
     while (this.performances.length >= 3) this.remove(this.performances[0]!);
     const gain = this.context.createGain();
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(1, now + FADE);
+    if (at > now) gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(1, at + FADE);
     gain.connect(this.output);
     this.active = {
       track,
       gain,
       synth: new Synth(this.context),
-      start: now + 0.04,
+      start: at + 0.04,
       index: 0,
       loop: 0,
     };

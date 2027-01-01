@@ -15,14 +15,14 @@ export interface AccountDefinition {
 }
 export const accounts: Record<AccountId, AccountDefinition> = {
   lake: {
-    title: 'Into the Deep',
+    title: 'Into the deep',
     reference: 'Luke 5:1–11',
     region: 'lake-gennesaret',
     scenes: sceneBeats,
     complete: (s) => s.episode.stage === 'complete',
   },
   roof: {
-    title: 'Through the Roof',
+    title: 'Through the roof',
     reference: 'Mark 2:1–12',
     region: 'roof-account',
     scenes: roofBeats,

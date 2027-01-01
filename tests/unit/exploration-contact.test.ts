@@ -103,7 +103,10 @@ it('gives each exploration actor one ground shadow and keeps held props out of t
 
 it('registers ambient and companion actors through their existing shared exploration library', async () => {
   const { contact, library } = studio();
-  await library.load(['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart'], () => {});
+  await library.load(
+    ['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart', 'cart_handle'],
+    () => {},
+  );
   const state = newGame();
   state.region = 'capernaum-lanes';
   const everyday = new EverydayActivity(library, new Map(), state);
@@ -138,7 +141,7 @@ it('keeps water rowers and cinematic libraries free of automatic land shadows', 
   const library = new AssetLibrary(scene);
   await library.load(['traveler'], () => {});
   const rower = new Actor(library.instantiate('traveler', 'water-rower'));
-  rower.root.position.y = 0.19;
+  rower.root.position.y = 0.21;
   rower.sampleAt('Row', 0.3);
   contact.update();
   expect(contact.mesh.thinInstanceCount).toBe(0);

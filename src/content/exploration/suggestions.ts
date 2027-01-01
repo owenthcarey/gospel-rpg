@@ -2,9 +2,10 @@ import type { GameState } from '../../game/types';
 import { STORY_TRACKS, type StoryTrack } from '../../game/campaign/types';
 import { chapters, storyStatus, trackedChapter } from '../campaign/chapters';
 import { campaignGoal } from '../../game/campaign/objectives';
-import { mainObjective, mainTarget } from '../../game/episode/objectives';
+import { mainObjective, mainTarget, mainTitle } from '../../game/episode/objectives';
 import { villageObjective, villageTarget } from '../../game/quest';
 import { routeDestination, routePlan } from '../../game/connection/routes';
+import { trailSought } from '../../game/road/objectives';
 import { heldReturn } from '../../game/life/objectives';
 import { regions } from '../regions';
 import { accounts } from '../../game/connection/accounts';
@@ -15,11 +16,21 @@ export interface StorySuggestion {
   label: string;
   text: string;
   target: string;
-  destination: string;
+  /** Left out while the story is a search: naming the place would end it. */
+  destination?: string;
   region: string;
   available: boolean;
   status: 'available' | 'in-progress';
   local: boolean;
+}
+
+/**
+ * Chapter I opens with an errand of its own name, which the story card wears until it is done.
+ * Listed under the chapter's title, the errand is named too, so the two are seen to be one.
+ */
+function mainText(s: GameState): string {
+  const errand = mainTitle(s);
+  return errand === chapters.main.title ? mainObjective(s) : `${errand} · ${mainObjective(s)}`;
 }
 
 /** Uses each story's existing objective; suggestions never mutate tracking or progress. */
@@ -34,6 +45,8 @@ export function suggestStory(s: GameState, id: StoryTrack): StorySuggestion | un
     (id === 'village' ? villageTarget(view) : mainTarget(view));
   const route = routePlan(s, target);
   const destination = routeDestination(s, target);
+  const sought = id === 'trail' && trailSought(s);
+  const region = sought ? 'galilean-road' : (destination?.region ?? chapters[id].region);
   const here =
     regions[s.region].returnRegion && regions[s.region].mode === 'presentation'
       ? regions[s.region].returnRegion
@@ -42,13 +55,13 @@ export function suggestStory(s: GameState, id: StoryTrack): StorySuggestion | un
     id,
     title: chapters[id].title,
     label: chapters[id].label,
-    text: goal?.text ?? (id === 'village' ? villageObjective(view) : mainObjective(view)),
+    text: goal?.text ?? (id === 'village' ? villageObjective(view) : mainText(view)),
     target,
-    destination: route?.title ?? chapters[id].title,
-    region: destination?.region ?? chapters[id].region,
+    destination: sought ? undefined : (route?.title ?? chapters[id].title),
+    region,
     available: !!route?.available,
     status,
-    local: (destination?.region ?? chapters[id].region) === here,
+    local: region === here,
   };
 }
 

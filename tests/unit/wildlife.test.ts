@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { shoreDetails } from '../../src/content/shore-details';
 import { CREATURE_ASSETS, isCreatureAsset } from '../../src/content/assets';
 import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layouts';
 import { explorationAssets } from '../../src/content/inventories';
@@ -38,6 +39,7 @@ import {
   stepCompanion,
   stepCreature,
   stepFlight,
+  strides,
   type Companion,
   type CreatureState,
   type CreatureTraits,
@@ -121,6 +123,19 @@ describe('how an animal spends its morning', () => {
         expect(Math.cos(along - s.heading)).toBeGreaterThan(0);
       }
     });
+  });
+  it('comes to its walk from a stand, and to a stand from its walk', () => {
+    // It went at its whole pace in the first frame of a walk and stopped dead in the last.
+    const t = traits();
+    let pace = 0,
+      walks = 0;
+    run(newCreature('goat-5', t), t, 300, open, undefined, (s, before) => {
+      const now = far(s, before) * 30;
+      expect(Math.abs(now - pace)).toBeLessThan((t.speed / 0.35 / 30) * 1.3 + 0.06);
+      if (now >= t.speed - 1e-6 && pace < t.speed - 1e-6) walks++;
+      pace = now;
+    });
+    expect(walks).toBeGreaterThan(5);
   });
   it('holds a tethered animal to its place, grazing and resting only', () => {
     const t = traits({ roam: 0, shy: 0 });
@@ -212,6 +227,20 @@ describe('how an animal spends its morning', () => {
     expect(closest).toBeGreaterThan(0.6);
     expect(moved).toBeGreaterThan(20);
   });
+  it('keeps its feet to the ground at a walk, and lengthens its stride past that', () => {
+    for (const [kind, { speed, stride, flies }] of Object.entries(CREATURE_KINDS)) {
+      if (flies) continue;
+      expect(strides(speed, stride), kind).toBeCloseTo(speed / stride, 10);
+      expect(strides(0, stride), kind).toBe(0);
+      let last = 0;
+      for (let v = 0.05; v < 4; v += 0.05) {
+        const now = strides(v, stride);
+        expect(now, `${kind} at ${v}`).toBeGreaterThan(last);
+        expect(now - last, `${kind} at ${v}`).toBeLessThanOrEqual(0.05 / stride + 1e-9);
+        last = now;
+      }
+    }
+  });
   it('ignores a frame with no time in it', () => {
     const t = traits();
     const state = newCreature('hen-2', t);
@@ -289,8 +318,74 @@ describe('a dog that takes to the traveler', () => {
     // Still indifferent although the traveler stands close by.
     const near = follow(10, () => ({ x: home.state.x + 1, z: home.state.z }), home);
     expect(near.companion.interest).toBe(0);
-    const later = follow(10, () => ({ x: near.state.x + 1, z: near.state.z }), near);
-    expect(later.companion.interest).toBeGreaterThan(0);
+    // Then it takes to them again, as soon as its head is up.
+    const rested = follow(9, () => undefined, near);
+    let again = false;
+    follow(
+      8,
+      () => ({ x: rested.state.x + 1, z: rested.state.z }),
+      rested,
+      open,
+      straight,
+      (_, c) => (again ||= c.interest > 0),
+    );
+    expect(again).toBe(true);
+  });
+  it('comes to its trot and slows from it, wherever it is going and whatever ends it', () => {
+    // It was at its whole pace in one frame, and stood dead still in the next.
+    const most = 0.65;
+    const steady = (
+      name: string,
+      seconds: number,
+      traveler: (t: number) => Point | undefined,
+      start: { state: CreatureState; companion: Companion },
+      walkable: (p: Point) => boolean = open,
+      route = straight,
+    ) => {
+      let last = start.state,
+        pace = 0,
+        fastest = 0;
+      const end = follow(seconds, traveler, start, walkable, route, (s, _, t) => {
+        const now = far(s, last) * 30;
+        expect(Math.abs(now - pace), `${name} at ${t.toFixed(2)}`).toBeLessThan(most);
+        fastest = Math.max(fastest, now);
+        [last, pace] = [s, now];
+      });
+      return { end, fastest };
+    };
+    const noticed = { ...newCompanion(), rest: 0 };
+    const at = (x: number) => ({ ...newCreature('dog-4', dog), x, z: 0 });
+    // Up to someone standing, and along behind someone slower than itself.
+    expect(
+      steady('to heel', 5, () => ({ x: 6, z: 0 }), {
+        state: at(1),
+        companion: { ...noticed, interest: 9 },
+      }).fastest,
+    ).toBeGreaterThan(2);
+    const heel = steady('behind', 7, (t) => ({ x: 3 + t * 1.2, z: 0 }), {
+      state: at(1),
+      companion: { ...noticed, interest: 14 },
+    });
+    expect(heel.end.state.x).toBeGreaterThan(8.5);
+    // Up to them by a way found for it, which ends beside them rather than at them.
+    const rail = (p: Point) => !(Math.abs(p.z - 0.3) < 0.1 && p.x > 2 && p.x < 5);
+    steady(
+      'found way',
+      5,
+      () => ({ x: 6, z: 0 }),
+      { state: at(1), companion: { ...noticed, interest: 9 } },
+      rail,
+      () => [{ x: 6.4, z: 0 }],
+    );
+    // Tired of it on the way, led off its ground, and going home.
+    steady('tired', 12, (t) => ({ x: 3 + t * 3, z: 0 }), {
+      state: at(1),
+      companion: { ...noticed, interest: 1.2 },
+    });
+    steady('led off', 14, (t) => ({ x: 4 + t * 2.8, z: 0 }), {
+      state: at(2),
+      companion: { ...noticed, interest: 14 },
+    });
   });
   it('will not be led far from its own ground', () => {
     const away = (t: number) => ({ x: 1 + t * 2.5, z: 0 });
@@ -705,6 +800,16 @@ describe('where the animals are', () => {
       }
     expect(dogs).toBeGreaterThanOrEqual(3);
   });
+  it('keeps ducks clear of the reeds in Capernaum’s shallows', () => {
+    const { open } = waters.capernaum!,
+      reeds = shoreDetails().filter((d) => d.asset === 'reeds' && Math.abs(d.z) < 20);
+    expect(reeds.length).toBeGreaterThan(6);
+    for (const reed of reeds)
+      for (let a = 0; a < 6.28; a += 0.2)
+        for (const r of [0, 0.5, 0.95])
+          expect(open({ x: reed.x + Math.cos(a) * r, z: reed.z + Math.sin(a) * r })).toBe(false);
+  });
+
   it('keeps ducks to regions with water, clear of the land', () => {
     for (const region of regions) {
       const ducks = regionWildlife(region).filter((c) => CREATURE_KINDS[c.asset].swims);
@@ -759,6 +864,32 @@ describe('where the animals are', () => {
 describe("animals in one another's way", () => {
   const dog = traits({ roam: 4, speed: 1, shy: 0, appetite: 0.35 });
   const room = (p: CreaturePlacement) => CREATURE_KINDS[p.asset].shadow[0] * (p.scale ?? 1) * 1.3;
+
+  /** Every kind spun at a hen's pace, 290 degrees a second, from its first frame. */
+  it('turns a sheep about without a jerk, no faster than a sheep does', () => {
+    const { speed, turn } = CREATURE_KINDS.sheep;
+    const t = traits({ speed, turn: turn! });
+    let sheep: CreatureState = {
+      ...newCreature('meadow-sheep-1', t),
+      heading: 0,
+      mood: 'walk',
+      target: { x: 0.01, z: -2 },
+      time: 0,
+    };
+    let was = 0,
+      took = 0;
+    while (Math.cos(sheep.heading) > -0.99 && took < 5) {
+      const { heading } = sheep;
+      sheep = stepCreature(sheep, t, 1 / 60, open);
+      took += 1 / 60;
+      const rate = Math.abs(sheep.heading - heading) * 60;
+      expect(rate).toBeLessThanOrEqual(turn! + 1e-6);
+      expect(rate - was, `${took.toFixed(2)} s`).toBeLessThan(0.2);
+      was = rate;
+    }
+    expect(took).toBeGreaterThan(1);
+    expect(took).toBeLessThan(2.5);
+  });
 
   it('lets an animal turn on the spot beside a neighbour, and step away from it', () => {
     const gap = 0.88;

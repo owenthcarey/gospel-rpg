@@ -15,7 +15,7 @@ export interface Decor extends Point {
   rotation?: number;
   scale?: number;
   scaleX?: number;
-  cutaway?: 'roof' | 'wall';
+  cutaway?: 'wall' | 'edge';
   /** What it is part of, when that says more than its model does: it answers Examine so. */
   examine?: NamedScenery;
   /**
@@ -79,7 +79,8 @@ const wall = (x: number, z: number, width: number, depth: number): Obstacle => (
   width,
   depth,
 });
-const roomDecor = (): Decor[] => [
+/** A room's walls and roof; `beams` when its beams have a line of their own to look up at. */
+const roomDecor = (beams = false): Decor[] => [
   ...[-6, 6].flatMap((x) =>
     [-4.5, -1.5, 1.5, 4.5].map((z) => ({
       asset: 'room_wall' as const,
@@ -104,8 +105,19 @@ const roomDecor = (): Decor[] => [
     cutaway: 'wall' as const,
   })),
   { asset: 'doorway', x: 0, z: -6, cutaway: 'wall' },
-  { asset: 'roof_opening', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
-  { asset: 'roof_panel', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
+  // Looked into from above, the rooms show where their roofs were laid: the beams run from the
+  // door's wall to the far one, and their ends stay in the walls' tops with a little of the
+  // brushwood and earth they carry.
+  ...[-6, 6].flatMap((z) =>
+    [-4.5, -1.5, 1.5, 4.5].map((x) => ({
+      asset: 'roof_edge' as const,
+      x,
+      z,
+      rotation: z > 0 ? Math.PI : 0,
+      cutaway: 'edge' as const,
+      ...(beams && z > 0 && x === -1.5 ? { interactionId: 'beam-note' } : {}),
+    })),
+  ),
 ];
 /** The rooms' floor, to the outer faces of `roomObstacles`. */
 const ROOM_FLOOR = wall(0, 0, 12.3, 12.3);
@@ -133,13 +145,15 @@ export const districtLayout: ExplorationLayout = {
     { asset: 'house_large', x: -9, z: 9, rotation: Math.PI },
     { asset: 'house_large', x: 5, z: 13, rotation: Math.PI, scale: 1.3 },
     { asset: 'doorway', x: 5, z: 10.5 },
-    { asset: 'doorway', x: -9, z: 6.2 },
+    // The bakehouse is the smaller, and its frame stands between its two front windows.
+    { asset: 'doorway', x: -9, z: 7.1, scaleX: 0.8 },
+    // The way up to the big house's roof, along its east wall and clear of the window in it.
     {
       asset: 'exterior_steps',
-      x: 10,
-      z: 11,
-      rotation: Math.PI / 2,
-      blocks: { width: 1, depth: 2.2 },
+      x: 8.77,
+      z: 13.34,
+      rotation: Math.PI,
+      blocks: { width: 1.4, depth: 4.4 },
     },
     ...[-12, -9, -6, -3, 4, 7].map((x) => ({ asset: 'low_wall' as const, x, z: 0 })),
     { asset: 'olive', x: -3, z: 9, scale: 1.4 },
@@ -173,14 +187,17 @@ export const districtLayout: ExplorationLayout = {
       rotation: Math.PI,
       blocks: { width: 1.2, depth: 0.5 },
     },
-    ...[-20, 20].flatMap((x) =>
-      [-15, -5, 7, 19].map((z, i) => ({
-        asset: i % 2 ? ('house' as const) : ('house_large' as const),
+    // The village's outer houses, their doors toward it. The two on the street that crosses
+    // it stand back from that street's edge and open onto it.
+    ...[-20.2, 20.2].flatMap((x) => [
+      ...[-15, -5, 19].map((z) => ({
+        asset: z === -15 ? ('house_large' as const) : ('house' as const),
         x,
         z,
-        rotation: x < 0 ? -Math.PI / 2 : Math.PI / 2,
+        rotation: x < 0 ? Math.PI / 2 : -Math.PI / 2,
       })),
-    ),
+      { asset: 'house_large' as const, x, z: 9.2, rotation: Math.PI },
+    ]),
     // The far lane's last house keeps clear of the corner house beyond the east lane.
     ...[-15, -6, 7, 15.8].map((x) => ({ asset: 'house' as const, x, z: 21, rotation: Math.PI })),
     // Olives behind the far lane, between its houses, and two along the south edge.
@@ -192,15 +209,17 @@ export const districtLayout: ExplorationLayout = {
         [14, -19],
       ] as const
     ).map(([x, z]) => ({ asset: 'olive' as const, x, z, scale: 1.3 })),
-    // Mats laid out along the house front, one each side of the door and one each side of
-    // the loom.
-    ...[-4.5, 1.5, 4.5].map((x) => ({
+    // Mats laid out along the house front: one between the loom and the door, and one past
+    // the planter.
+    ...[3.72, 7.45].map((x) => ({
       asset: 'landing_mat' as const,
-      x: x + 5,
+      x,
       z: 9.8,
       scale: 0.5,
     })),
   ],
+  // A household's vines below the cross lane, south of Amos's outer way.
+  fields: [{ crop: 'vine', x: -4.6, z: -11.6, width: 4.6, depth: 4.2 }],
   // Hannah's oven is lit inside: its smoke rises from the roof of her bakehouse.
   smoke: [{ x: -10.7, z: 10.4, y: 3.3, scale: 1.4 }],
   paths: [
@@ -208,13 +227,19 @@ export const districtLayout: ExplorationLayout = {
     // The street's end turns east below the loom and up to the big house's doorway.
     [{ x: 0, z: 8 }, { x: 3.6, z: 8 }, 1.3],
     [{ x: 3.6, z: 8 }, { x: 5, z: 8.9 }, 1.3],
-    [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],
-    [{ x: 11, z: -9 }, { x: 11, z: 9 }, 2.4],
+    // The cross lane runs out to the outer houses, and a track down past their doors.
+    [{ x: -16.4, z: -6 }, { x: 16.4, z: -6 }, 2.4],
+    [{ x: -16.4, z: -6 }, { x: -16.4, z: -15 }, 1.6],
+    [{ x: 16.4, z: -6 }, { x: 16.4, z: -15 }, 1.6],
+    // The east lane meets the cross lane and stops there, rather than running a stub into the grass.
+    [{ x: 11, z: -6 }, { x: 11, z: 9 }, 2.4],
     [{ x: -11, z: 5 }, { x: 11, z: 5 }, 2.4],
     // As at Nain, the street runs on north past the big house to a lane along the far houses,
     // whose doors face the village.
     [{ x: 0, z: 8 }, { x: 0, z: 17.7 }, 1.8],
-    [{ x: -16.5, z: 17.7 }, { x: 17.5, z: 17.7 }, 2],
+    [{ x: -16.5, z: 17.7 }, { x: 17.2, z: 17.7 }, 2],
+    [{ x: -16.5, z: 17.7 }, { x: -17.6, z: 18.4 }, 1.2],
+    [{ x: 17, z: 17.7 }, { x: 17.6, z: 18.4 }, 1.2],
   ],
   camera: { radius: 32, min: 20, max: 44, beta: 0.79, targetOffset: 1.5 },
 };
@@ -225,9 +250,8 @@ export const houseLayout: ExplorationLayout = {
   terrain: (p) => Math.abs(p.x) < 6 && p.z > -7 && p.z < 6,
   obstacles: [...roomObstacles, wall(-4, 2, 0.7, 3), wall(4, 2, 0.7, 3)],
   decor: [
-    ...roomDecor(),
-    // A lamp on its stand by the far wall, its nozzle turned to the room. In the far corner
-    // it stood behind the roof-beams marker, which hangs high and took its clicks.
+    ...roomDecor(true),
+    // A lamp on its stand by the far wall, its nozzle turned to the room.
     {
       asset: 'lampstand',
       x: 2.6,
@@ -244,6 +268,13 @@ export const houseLayout: ExplorationLayout = {
   paths: [],
   camera: { radius: 23, min: 16, max: 28, beta: 0.72, targetOffset: 0 },
 };
+/** Where the bakehouse's two low shelves stand, Ruth's mending on the first and the brace on the other. */
+export const LOW_SHELVES = [
+  { x: -5.5, z: -2.4 },
+  { x: 5.5, z: -3.9 },
+] as const;
+/** How high things lie on them. */
+export const LOW_SHELF_TOP = 0.52;
 export const bakehouseLayout: ExplorationLayout = {
   bounds: { min: -8, max: 8 },
   inside: true,
@@ -252,17 +283,27 @@ export const bakehouseLayout: ExplorationLayout = {
   obstacles: [
     ...roomObstacles,
     wall(-3, 4.7, 2.4, 1.5),
-    wall(0, 2, 2.2, 1.2),
+    // The worktable, solid 5 cm nearer its bench than it is drawn: on its middle it shut the floor
+    // between it and the far wall off from the room by 2 cm.
+    wall(0, 1.95, 2.2, 1.2),
     wall(4.7, 1, 0.6, 2),
     wall(-4.7, 0, 0.6, 2),
   ],
   decor: [
     ...roomDecor(),
-    { asset: 'oven', x: -3, z: 4.7, rotation: Math.PI },
+    { asset: 'oven', x: -3, z: 4.7, rotation: Math.PI, interactionId: 'oven-note' },
     { asset: 'worktable', x: 0, z: 2, interactionId: 'bakehouse-table' },
     { asset: 'bench', x: 0, z: 0.6 },
     { asset: 'shelf', x: -4.7, z: 0, rotation: Math.PI / 2 },
     { asset: 'shelf', x: 4.7, z: 1, rotation: -Math.PI / 2 },
+    // Low shelves against either wall, for what Hannah keeps for others: Ruth's mending on the
+    // west one and the spare brace on the east one (`LifeActivity`).
+    ...LOW_SHELVES.map((s) => ({
+      asset: 'low_shelf' as const,
+      ...s,
+      rotation: (Math.PI / 2) * -Math.sign(s.x),
+      blocks: { width: 0.6, depth: 1.3 },
+    })),
     { asset: 'flour_sack', x: -4.7, z: 3, blocks: { width: 0.3, depth: 0.3 } },
     // A second sack fills the nook between the oven and the wall, which would otherwise be
     // two cells shut in behind the first.
@@ -299,6 +340,36 @@ export function campaignLayout(region: string): ExplorationLayout | undefined {
     } as Record<string, ExplorationLayout>
   )[region];
 }
+/**
+ * Where the camera aims for a traveler at `position` in a region with this layout, viewed from
+ * `radius` (already scaled by the screen's aspect). At the region's usual height the view holds
+ * 9 m back from the edge, or on the open lake leans toward its middle so the shores stay in
+ * frame; zoomed all the way in, it follows the traveler right to the edge.
+ */
+export function cameraFollow(
+  region: string,
+  layout: ExplorationLayout,
+  position: Point,
+  radius: number,
+  aspectScale: number,
+): Point {
+  const pulledBack = Math.max(
+    0,
+    Math.min(
+      1,
+      (radius / aspectScale - layout.camera.min) / (layout.camera.radius - layout.camera.min),
+    ),
+  );
+  if (region === 'galilee-water') {
+    const follow = 1 - 0.35 * pulledBack;
+    return { x: position.x * follow, z: position.z * follow + 2 };
+  }
+  const reach = layout.bounds.max - 9 * pulledBack;
+  return {
+    x: Math.max(-reach, Math.min(reach, position.x)),
+    z: Math.max(-reach + 1, Math.min(reach + 1, position.z + layout.camera.targetOffset * 2)),
+  };
+}
 /** Shared by mesh vertices, actors, labels and routes. All legacy regions remain level. */
 export function groundHeight(region: string, point: Point): number {
   return campaignLayout(region)?.height?.(point) ?? 0;
@@ -319,10 +390,20 @@ export function layoutObstacles(s: GameState): Obstacle[] {
     ...(villageObstacles[s.region] ?? []),
     // New furniture is resolved by the runtime grid; the historical save terrain stays valid.
     ...(s.region === 'galilean-road'
-      ? [wall(8, -5, 1.6, 1.6), wall(8, -9, 1.6, 1.6), wall(4, -11, 1.5, 0.8)]
+      ? [
+          wall(8, -5, 1.6, 1.6),
+          wall(8, -9, 1.6, 1.6),
+          wall(4, -11, 1.5, 0.8),
+          // The spring's standing stone, and only the cell it stands in.
+          wall(2, -7, 1.1, 1.1),
+        ]
       : []),
     ...(s.region === 'roadside-farm'
-      ? Object.values(REST_LAYOUTS).map((p) => wall(p.x, p.z + 0.9, 1.7, 0.8))
+      ? [
+          // The rack the supplies wait on, as long and as deep as its twin at the spring.
+          wall(-3, 0, 1.5, 0.8),
+          ...Object.values(REST_LAYOUTS).map((p) => wall(p.x, p.z + 0.9, 1.7, 0.8)),
+        ]
       : []),
     ...(s.region === 'roadside-farm' &&
     s.galilee.shelter.site &&
@@ -334,7 +415,7 @@ export function layoutObstacles(s: GameState): Obstacle[] {
         })()
       : []),
     ...(s.region === 'capernaum-lanes'
-      ? [s.campaign.walk.gateOpen ? wall(2.4, -2, 2, 1.8) : wall(0, 0, 3.4, 1)]
+      ? [s.campaign.walk.gateOpen ? wall(2.4, -2, 2, 1.8) : wall(0, 0, 3.4, 1.7)]
       : []),
   ];
 }

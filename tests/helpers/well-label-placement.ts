@@ -1,4 +1,4 @@
-import { allInteractables } from '../../src/content/region';
+import { allInteractables, interactionVerb, menuName } from '../../src/content/region';
 import { LABEL_NEAR, labelPlacementPriority } from '../../src/ui/hud';
 import { arrangeLabels, type LabelBox } from '../../src/ui/labels';
 
@@ -56,7 +56,8 @@ export function wellLabelError(
     !nearest ||
     nearest.hidden ||
     nearest.action !== 'nearest' ||
-    nearest.text !== `Explore ${target.name}`
+    nearest.text !==
+      `${interactionVerb(target.kind, target.name, target.verb).replace('-', ' ')} ${menuName(target.name)}`
   )
     return reject('nearest identity unproved');
   const ui = observed.basis.ui,

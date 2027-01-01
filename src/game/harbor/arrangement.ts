@@ -44,6 +44,8 @@ export function harborCellBlocked(h: HarborState, c: Point): boolean {
 export interface HarborTrace {
   route: HarborRoute | null;
   path: Point[];
+  /** The place whose arrangement stops the passage, while it is not yet clear. */
+  stopped?: 'harbor-entrance' | 'harbor-plank' | 'harbor-nets' | 'harbor-jars';
   message: string;
 }
 /** Search the actual dry cells; neither choice is recognized by a magic success command. */
@@ -55,6 +57,7 @@ export function traceHarbor(h: HarborState): HarborTrace {
     return {
       route: null,
       path: [],
+      stopped: 'harbor-entrance',
       message: 'A loose rope crosses the western entrance. Coil it before checking the passage.',
     };
   while (queue.length) {
@@ -88,7 +91,13 @@ export function traceHarbor(h: HarborState): HarborTrace {
         : h.plank === 'north'
           ? 'The net cargo blocks the northern approach. Move it into its storage bay.'
           : 'The jar cargo blocks the southern approach. Move it into its storage bay.';
-  return { route: null, path: reached, message };
+  const stopped =
+    h.plank === 'rack' || h.turn !== 0
+      ? 'harbor-plank'
+      : h.plank === 'north'
+        ? 'harbor-nets'
+        : 'harbor-jars';
+  return { route: null, path: reached, stopped, message };
 }
 export const HARBOR_HINTS = [
   'Follow the water marks. A useful passage needs dry footing at both ends.',

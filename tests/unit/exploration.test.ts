@@ -64,7 +64,15 @@ describe('journey suggestions', () => {
       checkpoint: accounts.lake.scenes[0]!.id,
     });
     expect(replay).not.toBe(s);
-    expect(journeySuggestions(replay).replay).toBe('Into the Deep');
+    expect(journeySuggestions(replay).replay).toBe('Into the deep');
+  });
+  it('names the opening errand as the story card does, until it is done', () => {
+    // The card said "A place by the water" and the journal's selected story "Into the deep".
+    const errand = suggestStory(newGame(), 'main')!;
+    expect(errand.title).toBe('Into the deep');
+    expect(errand.text).toBe('A place by the water · Speak with Simon.');
+    const after = suggestStory({ ...newGame(), quest: 'complete' }, 'main')!;
+    expect(after.text).not.toContain('A place by the water');
   });
   it('keeps carrying guidance available independently of the selected story', () => {
     const s = borrowedScoop();

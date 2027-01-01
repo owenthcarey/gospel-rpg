@@ -1,10 +1,17 @@
+import { listed } from '../sentence';
 import { REST_SUPPLIES, type GalileeState, type RestSite, type RestSupply } from './types';
 import { heldItems } from '../life/objectives';
+import type { GameState } from '../types';
 
+/** What still waits on the farm rack: neither set at the resting place nor in the traveler's hands. */
+export function suppliesOnRack(s: GameState): RestSupply[] {
+  return REST_SUPPLIES.filter(
+    (id) => !s.galilee.shelter.placed.includes(id) && s.campaign.carrying !== `rest-${id}`,
+  );
+}
 /** “the woven mat”, “the woven mat and the resting water jar”, and so on, as a sentence lists them. */
 export function supplyList(supplies: readonly RestSupply[]): string {
-  const names = supplies.map((id) => 'the ' + heldItems[`rest-${id}`].name);
-  return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names.join('');
+  return listed(supplies.map((id) => 'the ' + heldItems[`rest-${id}`].name));
 }
 export const REST_LAYOUTS = {
   shade: {

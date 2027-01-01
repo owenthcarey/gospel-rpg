@@ -14,8 +14,8 @@ import { World } from '../../src/scene/world';
 import { ScenerySightline } from '../../src/scene/environment/occlusion';
 import { stylePlugin, WIND_SHAPES } from '../../src/scene/environment/matte';
 import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
-import { villageAssets } from '../../src/content/harbor/scenery';
-import { obstacles, isLand } from '../../src/content/region';
+import { capernaumScenery, villageAssets } from '../../src/content/harbor/scenery';
+import { buildings, obstacles, isLand } from '../../src/content/region';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
 import type { ExplorationRegion } from '../../src/game/campaign/types';
@@ -56,6 +56,7 @@ function setup(region: ExplorationRegion, point: Point, still: boolean) {
     actors: new Map(),
     boats: [],
     occluders: [],
+    fadedMeshes: new Set(),
     scenerySightline: new ScenerySightline(),
     player: new TransformNode('traveler', scene),
     reducedMotion: still,
@@ -159,14 +160,52 @@ describe('shipped fabric canopy fading', () => {
       },
     );
 
+    it(`clears an awning with the house it is fixed to; reduced motion ${still}`, async () => {
+      // Seen from behind the corner house, the house went and its awning hung over the lane alone.
+      const { scene, library, fixture, update } = setup('capernaum', { x: 0.5, z: -11.5 }, still);
+      await library.load([...villageAssets('capernaum'), 'house'], () => {});
+      const house = buildings.find((b) => b.x === -7.3)!;
+      const anchor = new TransformNode('house', scene);
+      library.instantiate('house', 'corner-house').root.parent = anchor;
+      anchor.position.set(house.x, 0, house.z);
+      anchor.rotation.y = (house.rotation ?? 0) + Math.PI;
+      // As the world loads them: the houses first, then what dresses them.
+      fixture.registerOccluder('house', anchor);
+      const awnings = dressVillage(scene, library, 'capernaum');
+      for (const awning of awnings) fixture.registerOccluder('door_awning', awning);
+      const [wall, own, other] = [
+        anchor,
+        awnings.find((a) => a.position.x === -7.3)!,
+        awnings.find((a) => a.position.x === -8)!,
+      ].map((root) =>
+        stylePlugin(root.getChildMeshes().find((m) => m.getTotalVertices())!.material!)!,
+      );
+      // Low from beyond the house: its wall is in the way and its awning, by itself, is not.
+      fixture.camera.position = new Vector3(-16, 2.4, -12.2);
+      fixture.camera.getViewMatrix();
+      const cloth = fixture.occluders.find((o: { node: TransformNode }) => o.node === awnings[1]);
+      expect(
+        fixture.scenerySightline.blocks(
+          cloth.meshes,
+          fixture.camera.position,
+          fixture.player.position,
+        ),
+      ).toBe(false);
+      update();
+      expect(wall!.fade).toBeLessThan(0.2);
+      expect(own!.fade).toBeCloseTo(wall!.fade, 2);
+      expect(other!.fade).toBe(1);
+      library.dispose();
+    });
+
     it(`clears only the blocking doorway awning while retaining other dressing batches; reduced motion ${still}`, async () => {
-      const { scene, library, fixture, grid, update } = setup('capernaum', { x: -5, z: -8 }, still);
+      const { scene, library, fixture, grid, update } = setup('capernaum', { x: -7, z: -8 }, still);
       await library.load(villageAssets('capernaum'), () => {});
       const inventory = [...scene.metadata.assetInventory],
         awnings = dressVillage(scene, library, 'capernaum');
       expect(awnings).toHaveLength(2);
       for (const awning of awnings) fixture.registerOccluder('door_awning', awning);
-      const blocked = awnings.find((a) => a.position.x === -5)!,
+      const blocked = awnings.find((a) => a.position.x === -7.3)!,
         other = awnings.find((a) => a.position.x === -8)!,
         mesh = blocked.getChildMeshes().find((m) => m.getTotalVertices())!,
         untouched = other.getChildMeshes().find((m) => m.getTotalVertices())!,
@@ -174,11 +213,14 @@ describe('shipped fabric canopy fading', () => {
         plugin = stylePlugin(mesh.material!),
         otherPlugin = stylePlugin(untouched.material!);
       expect(mesh.material).not.toBe(untouched.material);
-      for (const height of [0.9, 1.6])
-        expect(
-          torsoRay(fixture.camera.position, fixture.player.position, height).intersectsMesh(mesh)
-            .hit,
-        ).toBe(true);
+      // Hung on its wall, the cloth hides only a part of whoever stands before the door.
+      expect(
+        [0.9, 1.1, 1.3, 1.6].some(
+          (height) =>
+            torsoRay(fixture.camera.position, fixture.player.position, height).intersectsMesh(mesh)
+              .hit,
+        ),
+      ).toBe(true);
       update();
       expect(plugin.fade).toBeCloseTo(0.18, 2);
       expect(otherPlugin.fade).toBe(1);
@@ -190,7 +232,7 @@ describe('shipped fabric canopy fading', () => {
       expect(grid.walkable({ x: -1, z: -8 })).toBe(true);
       update();
       expect(plugin.fade).toBeCloseTo(1, 2);
-      fixture.player.position.x = -5;
+      fixture.player.position.x = -7;
       update();
       expect(plugin.fade).toBeCloseTo(0.18, 2);
       fixture.camera.alpha += Math.PI;
@@ -203,11 +245,47 @@ describe('shipped fabric canopy fading', () => {
       expect(scene.metadata.assetInventory).toEqual(inventory);
       expect(sceneAssets(scene).door_awning?.placed).toBe(2);
       expect(scene.getMeshByName('scenery-batch:door_awning')).toBeNull();
-      for (const asset of ['stone_threshold', 'wall_footing', 'harbor_bollard']) {
+      for (const asset of ['harbor_bollard']) {
         expect(scene.getMeshByName('scenery-batch:' + asset)).not.toBeNull();
         expect(sceneAssets(scene)[asset]?.placed).toBe(1);
       }
       library.dispose();
     });
   }
+});
+
+/**
+ * The lanes' door frames and outside stair were not cleared at all, and stood in the grass like a
+ * ruin whenever their house was.
+ */
+describe('what is built onto a house', () => {
+  const pieces = ['door_awning', 'doorway', 'exterior_steps'];
+  it.each(['capernaum', 'capernaum-lanes', 'nain-gate'] as const)(
+    'finds the house behind it in %s',
+    (region) => {
+      const placed = [
+        ...(campaignLayout(region)?.decor ?? buildings),
+        ...(capernaumScenery[region] ?? []),
+      ];
+      const occluders = placed
+        .filter((p) => p.asset.startsWith('house') || pieces.includes(p.asset))
+        .map((p) => ({ asset: p.asset, node: { position: { x: p.x, z: p.z } } }));
+      const world = Object.assign(Object.create(World.prototype), { occluders });
+      const fixed = occluders.filter(({ asset }) => pieces.includes(asset));
+      expect(fixed).toHaveLength(region === 'capernaum-lanes' ? 5 : 2);
+      for (const { asset, node } of fixed) {
+        const house = occluders[world.houseBehind(node)]!;
+        expect(house, `${asset} ${node.position.x},${node.position.z}`).toBeDefined();
+        // A door is in front of its own house and not of the neighbor's.
+        if (asset !== 'exterior_steps')
+          expect(Math.abs(house.node.position.x - node.position.x)).toBeLessThan(0.5);
+      }
+    },
+  );
+
+  it('is all given a fading material outdoors, and none in a room', () => {
+    const source = readFileSync('src/scene/world.ts', 'utf8');
+    for (const piece of pieces) expect(source).toMatch(new RegExp(`ON_A_HOUSE = .*'${piece}'`));
+    expect(source).toContain('ON_A_HOUSE.includes(asset) && !this.layout?.inside');
+  });
 });

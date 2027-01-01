@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { ready } from '../helpers/connection-browser';
+import { readFile } from 'node:fs/promises';
+import { act, dismiss, ready, visit } from '../helpers/connection-browser';
+import { parseSave } from '../../src/persistence/schema';
 
 test('a newly carried item flashes the Satchel tab until it is opened', async ({ page }) => {
   await ready(page);
@@ -11,6 +13,7 @@ test('a newly carried item flashes the Satchel tab until it is opened', async ({
   const satchel = page.locator('.toolbar [data-action="inventory"]');
   await travel('simon');
   await page.getByRole('button', { name: /Of course/ }).click();
+  await page.getByRole('button', { name: /here to continue/ }).click();
   await page.getByRole('button', { name: /I’ll bring the net/ }).click();
   await expect(satchel).not.toHaveClass(/tab-flash/);
   // Drops count what the journey actually gained: nothing for agreeing to help, then the
@@ -33,5 +36,18 @@ test('a newly carried item flashes the Satchel tab until it is opened', async ({
     .toEqual(['+1 Memory', '+1 Item']);
   await satchel.click();
   await expect(page.getByRole('heading', { name: 'Mended fishing net' })).toBeVisible();
+  await expect(satchel).not.toHaveClass(/tab-flash/);
+});
+
+test('a thing set down never lights the Satchel tab', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  const satchel = page.locator('.toolbar [data-action="inventory"]');
+  await expect(satchel).not.toHaveClass(/tab-flash/);
+  await visit(page, 'courtyard-table');
+  await act(page, 'campaign-action', 'place-water-courtyard');
+  await expect(page.locator('#toast')).toContainText('Water placed');
+  // The hands are empty now, and the tab said something new waited in the satchel.
+  await dismiss(page);
   await expect(satchel).not.toHaveClass(/tab-flash/);
 });

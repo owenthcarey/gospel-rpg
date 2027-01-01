@@ -15,9 +15,19 @@ import {
   stormProfile,
   environmentFor,
 } from '../../src/content/environment';
-import { coverPlacements } from '../../src/scene/environment/cover';
+import {
+  bankGrows,
+  coverPlacements,
+  regionScatter,
+  villageScatter,
+} from '../../src/scene/environment/cover';
+import { regionWays, villageWays } from '../../src/content/ways';
+import { pathDistance } from '../../src/content/terrain';
+import { coastDistance } from '../../src/content/lake/coast';
+import { explorationAssets } from '../../src/content/inventories';
 import { GROUND_COVER } from '../../src/content/assets';
 import { regions } from '../../src/content/regions';
+import { campaignLayout } from '../../src/content/campaign/layouts';
 import { placeLines, openingCards, accountCards } from '../../src/content/opening';
 
 function studio() {
@@ -225,6 +235,86 @@ describe('RFC-011 ground cover', () => {
     expect(lowTotal).toBeLessThan(total);
     expect(lowTotal).toBeLessThanOrEqual(800);
   });
+
+  /** A third of the lanes' open blocks had not a tuft on them, the whole south-west among them. */
+  it('leaves no region with more than a block or two of bare grass', () => {
+    for (const region of [
+      'capernaum-lanes',
+      'galilean-road',
+      'nain-gate',
+      'roadside-farm',
+      'reed-landing',
+      'sheltered-cove',
+    ]) {
+      const ways = regionWays(region),
+        homes = campaignLayout(region)!.decor.filter((d) => d.asset.startsWith('house'));
+      const open = (p: { x: number; z: number }) =>
+        pathDistance(p, ways) >= 0.9 && !homes.some((h) => Math.hypot(h.x - p.x, h.z - p.z) < 3.2);
+      const placed = coverPlacements(
+        {
+          radius: 26,
+          ...regionScatter(region),
+          height: () => 0,
+          pathDistance: (p) => pathDistance(p, ways),
+          allowed: open,
+        },
+        'high',
+      );
+      const plants = GROUND_COVER.flatMap((id) => placed[id].map((m) => m.getTranslation()));
+      let blocks = 0,
+        bare = 0;
+      for (let x = -24; x < 24; x += 8)
+        for (let z = -24; z < 24; z += 8) {
+          let ground = 0;
+          for (let i = 0.5; i < 8; i++)
+            for (let j = 0.5; j < 8; j++) if (open({ x: x + i, z: z + j })) ground++;
+          if (ground < 20) continue;
+          blocks++;
+          const grown = plants.filter((p) => p.x >= x && p.x < x + 8 && p.z >= z && p.z < z + 8);
+          if (grown.length < ground * 0.04) bare++;
+        }
+      expect(blocks, region).toBeGreaterThan(20);
+      expect(bare, region).toBeLessThanOrEqual(2);
+    }
+  });
+  /** Tufts grew in the shore road where it runs on past the village's last corners. */
+  it('keeps off Capernaum’s roads as far as they are drawn', () => {
+    const placed = coverPlacements(
+      villageScatter(
+        () => 0,
+        () => true,
+      ),
+      'high',
+    );
+    const plants = GROUND_COVER.flatMap((id) => placed[id].map((m) => m.getTranslation()));
+    expect(plants.filter((p) => p.z > 24).length).toBeGreaterThan(20);
+    for (const p of plants) expect(pathDistance(p, villageWays())).toBeGreaterThanOrEqual(0.9);
+  });
+  /** The banks the boat passes were bare, though the landings on them stand in grass. */
+  it('covers both banks of the crossing, and neither the sand nor what stands there', () => {
+    const { decor } = campaignLayout('galilee-water')!;
+    for (const id of GROUND_COVER) expect(explorationAssets('galilee-water')).toContain(id);
+    const placed = coverPlacements(
+      {
+        radius: 44,
+        ...regionScatter('galilee-water'),
+        height: () => 0,
+        allowed: (p) => bankGrows(p, decor),
+      },
+      'high',
+    );
+    const plants = GROUND_COVER.flatMap((id) => placed[id].map((m) => m.getTranslation()));
+    for (const p of plants) {
+      expect(coastDistance('galilee-water', p)).toBeLessThan(-1);
+      for (const d of decor.filter((d) => d.asset !== 'reed_bank'))
+        expect(Math.hypot(p.x - d.x, p.z - d.z), d.asset).toBeGreaterThan(0.8);
+    }
+    for (const side of [-1, 1])
+      for (let z = -40; z < 40; z += 8) {
+        const here = plants.filter((p) => p.x * side > 26 && p.z >= z && p.z < z + 8);
+        expect(here.length, `${side},${z}`).toBeGreaterThan(8);
+      }
+  });
 });
 
 describe('RFC-011 opening content', () => {
@@ -235,4 +325,21 @@ describe('RFC-011 opening content', () => {
     for (const card of openingCards) expect(card.text).not.toMatch(/[“"]/);
     for (const card of Object.values(accountCards)) expect(card!.reference).toMatch(/\d+:\d+–\d+/);
   });
+});
+
+it('promises on arrival only what a place has', () => {
+  const has = (region: string, asset: string) =>
+    campaignLayout(region)!.decor!.some((piece) => piece.asset === asset);
+  // The spring is choked until it is cleared, and the split rock is out in the lake.
+  expect(placeLines['galilean-road']).not.toMatch(/working/);
+  expect(placeLines['sheltered-cove']).not.toMatch(/split rock/);
+  expect(has('sheltered-cove', 'campfire')).toBe(true);
+  // The one oven is in the bakehouse; the lanes have only the smell of it.
+  expect(has('capernaum-lanes', 'oven')).toBe(false);
+  expect(placeLines['capernaum-lanes']).not.toMatch(/oven/);
+  // Its table stands “under the open sky”.
+  expect(placeLines['capernaum-lanes']).not.toMatch(/shade/);
+  // Where to rest at the farm is what its stories look for.
+  expect(placeLines['roadside-farm']).not.toMatch(/rest|shelter/);
+  expect(has('roadside-farm', 'beehive')).toBe(true);
 });

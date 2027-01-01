@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { transition } from '../../src/game/quest';
 import { examineText } from '../../src/content/examine';
+import { menuName } from '../../src/content/region';
 import { dismiss, exported, settled, examined } from '../helpers/connection-browser';
 import {
   wellFixture,
@@ -45,7 +46,7 @@ test('the lane well model exposes native Inspect, Examine and cancellation witho
       'examine-options',
       cancelled.position,
     ),
-    examine = menu.getByRole('menuitem', { name: 'Examine ' + well.name, exact: true }),
+    examine = menu.getByRole('menuitem', { name: 'Examine ' + menuName(well.name), exact: true }),
     hasExamine = (await examine.count()) === 1;
   if (hasExamine) {
     await activateWellControl(examine, isMobile);
@@ -81,7 +82,7 @@ test('the lane well model exposes native Inspect, Examine and cancellation witho
       2,
     ),
   );
-  expect.soft(cancelledContact.options).toContain('Inspect ' + well.name);
+  expect.soft(cancelledContact.options).toContain('Inspect ' + menuName(well.name));
   expect.soft(hasExamine, 'actual model menu must offer read-only Examine').toBe(true);
 });
 

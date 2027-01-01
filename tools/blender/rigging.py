@@ -12,8 +12,8 @@ from shading import bake_vertex_shading
 CLIPS = {
     "Idle": 90, "Walk": 24, "Carry": 24, "Gesture": 60,
     "Sit": 60, "BenchSit": 60, "Row": 36, "Haul": 40, "Kneel": 60, "Recline": 60, "Rise": 60, "MatCarry": 24, "Use": 60,
-    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72,
-    "SitUp": 60, "FrameCarry": 60, "TouchFrame": 60,
+    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60, "Command": 60, "Signal": 48, "KneelUp": 36,
+    "FrameCarry": 60, "TouchFrame": 60,
     "Greet": 42, "Listen": 96, "Respond": 72,
     # Traveler-only emotes, performed from the Emotes tab.
     "Wave": 48, "Bow": 54, "Cheer": 60, "Clap": 48,
@@ -21,8 +21,54 @@ CLIPS = {
 }
 EMOTE_CLIPS = ("Wave", "Bow", "Cheer", "Clap", "Think", "Shrug", "Beckon", "Yes", "No")
 
+# Those who sit on a bench: the model that is Amos is Neri too, who rests on one at Nain.
+BENCH_ACTORS = ("traveler", "villager", "amos")
+# Those who sit on a boat's thwart in the Gospel accounts, as high over its floor as a bench.
+BOATMEN = ("jesus", "simon", "james", "john")
+FISHERMEN = ("simon", "james", "john")
+# Those who are seen to get up from where they lie: Mark 4:39, Mark 2:12 and Luke 7:15.
+RISERS = ("jesus", "healed_man", "young_man")
+
+def ease(t):
+    t = min(max(t, 0), 1)
+    return t*t*(3-2*t)
+
+def rise(p, share):
+    """Up from lying on the back: he sits up, then comes forward and up over his planted feet."""
+    sits, stands = ease(share/.42), min(max((share-.42)/.58, 0), 1)
+    turn = -math.pi/2 * (1-sits)
+    # Where the hips are: how far behind the feet, and how high.
+    behind = .85 * (1-ease(stands/.72))
+    height = .12 + .02*sits + .71*ease((stands-.22)/.78)
+    p["root"].rotation_euler.x = turn
+    p["root"].location.y = height - .85*math.cos(turn)
+    p["root"].location.z = .85*math.sin(-turn) - behind
+    # The thigh and the shin reach from there to the ankles, with the knees up between.
+    thigh, shin = .42, .35
+    ahead, drop = behind - .08*(1-ease(stands)), height - .08
+    reach = min(math.hypot(ahead, drop), thigh+shin-.0005)
+    line = math.atan2(ahead, drop)
+    hip = math.acos((thigh**2 + reach**2 - shin**2) / (2*thigh*reach))
+    knee = math.acos((shin**2 + reach**2 - thigh**2) / (2*shin*reach))
+    # Lying, the legs are straight on from the body.
+    bent = ease(share/.12)
+    gathered = 1 - reach/(thigh+shin)
+    lean = .30*math.sin(math.pi*sits)*(1-ease(stands/.2)) + .62*math.sin(math.pi*ease(stands))
+    for side in ("left", "right"):
+        p["thigh_" + side].rotation_euler.x = (-(line+hip) - turn)*bent
+        p["leg_" + side].rotation_euler.x = (hip+knee)*bent
+        # He pushes himself up from beside his hips, and reaches forward as he stands.
+        p["arm_" + side].rotation_euler.x = .55*math.sin(math.pi*min(share/.55, 1)) \
+            - .75*math.sin(math.pi*ease(stands))
+        p["forearm_" + side].rotation_euler.x = -.25*math.sin(math.pi*share)
+    p["body"].rotation_euler.x = lean
+    p["head"].rotation_euler.x = -.35*lean
+    p["robe"].rotation_euler.x = (-min(line + hip*.55, 1.75) - turn)*bent - lean
+    p["robe"].scale.y = 1 - .75*gathered
+
 def export_character(name, parts, scene, output, grid_index, export_file=True, source_report=None):
-    bench_actor = name in ("traveler", "villager")
+    # A robe that folds over the lap and hangs from the knees, for whoever is seen seated.
+    folds = name in BENCH_ACTORS + BOATMEN
     bpy.ops.object.select_all(action="DESELECT")
     arm_data = bpy.data.armatures.new(name + "_skeleton")
     rig = bpy.data.objects.new(name + "_rig", arm_data)
@@ -44,7 +90,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             ("thigh_" + side, (x, 0, .85), (x, 0, .43), "root"),
             ("leg_" + side, (x, 0, .43), (x, -.03, .08), "thigh_" + side),
         ])
-    if bench_actor:
+    if folds:
         # Rigid cloth panels retain the standing silhouette, then fold across the
         # lap and hang over the knees. Siblings avoid scaled-parent cloth shear.
         bones.extend([
@@ -79,7 +125,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                            if ((obj.matrix_world @ v.co).z >= 1.42) == (group_name == "head")]
                 if indices:
                     obj.vertex_groups.new(name=group_name).add(indices, 1, "REPLACE")
-        elif bench_actor and obj.name.startswith(("satchel", "belt_tail")):
+        elif folds and obj.name.startswith(("satchel", "belt_tail")):
             for group_name in ("body", "seat_satchel"):
                 def accessory_group(vertex):
                     height = (obj.matrix_world @ vertex.co).z
@@ -91,12 +137,16 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                 indices = [v.index for v in obj.data.vertices if accessory_group(v) == group_name]
                 if indices:
                     obj.vertex_groups.new(name=group_name).add(indices, 1, "REPLACE")
-        elif obj.name.startswith(("robe", "draped_wrap", "apron", "mantle_back")):
-            # The hem folds from the waist, keeping the upper tunic attached to the torso.
-            for group_name in (("body", "robe", "seat_hem") if bench_actor else ("body", "robe")):
+        elif obj.name.startswith(("robe", "apron", "mantle_back")):
+            # The hem folds from the waist, keeping the upper tunic attached to the torso. The
+            # waist itself, under the belt, is the torso's: turned with the hem, it sank behind whoever
+            # sat, and left their belt standing out like a shelf.
+            for group_name in (("body", "robe", "seat_hem") if folds else ("body", "robe")):
                 def cloth_group(vertex):
                     height = (obj.matrix_world @ vertex.co).z
-                    return "body" if height >= .9 else "seat_hem" if bench_actor and height < .60 else "robe"
+                    if height >= .86:
+                        return "body"
+                    return "seat_hem" if folds and height < .60 else "robe"
                 indices = [v.index for v in obj.data.vertices if cloth_group(v) == group_name]
                 if indices:
                     obj.vertex_groups.new(name=group_name).add(indices, 1, "REPLACE")
@@ -154,6 +204,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         hem, robe = rig.pose.bones["seat_hem"], rig.pose.bones["robe"]
         hem.matrix = robe.matrix @ robe.bone.matrix_local.inverted() @ hem.bone.matrix_local
 
+    # The body and head bones point up and the limbs down, so a positive x turn tips the body
+    # and head forward (toward -Y, the actor's front) but swings an arm or leg back.
     def pose(clip, phase):
         for bone in rig.pose.bones:
             bone.rotation_euler = (0, 0, 0)
@@ -180,7 +232,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["root"].location.y = -.04*(1 - abs(wave))
             p["root"].rotation_euler.y = wave*.07
             p["body"].rotation_euler.y = -wave*.11
-            p["body"].rotation_euler.x = -.035
+            # A walker leans a touch into the stride.
+            p["body"].rotation_euler.x = .035
             p["head"].rotation_euler.y = wave*.05
             p["root"].rotation_euler.z = math.sin(phase*math.tau*2)*.015
             for side, sign in [("left", 1), ("right", -1)]:
@@ -210,8 +263,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             # A small bow with the right hand to the chest, then an open palm.
             reach = math.sin(math.pi * phase) ** 2
             bow = math.sin(math.pi * min(1, phase*1.6)) ** 2
-            p["body"].rotation_euler.x = -.14 * bow
-            p["head"].rotation_euler.x = -.12 * bow
+            p["body"].rotation_euler.x = .14 * bow
+            p["head"].rotation_euler.x = .12 * bow
             p["arm_right"].rotation_euler.x = -.82 * reach
             p["arm_right"].rotation_euler.z = -.18 * reach
             p["forearm_right"].rotation_euler.x = -.75 * reach
@@ -227,8 +280,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Bow":
             # A deep, unhurried bow from the waist, hands low, then upright.
             bow = math.sin(math.pi * phase) ** 2
-            p["body"].rotation_euler.x = -.62 * bow
-            p["head"].rotation_euler.x = -.18 * bow
+            p["body"].rotation_euler.x = .62 * bow
+            p["head"].rotation_euler.x = .18 * bow
             p["root"].location.y = -.03 * bow
             for side in ("left", "right"):
                 p["arm_" + side].rotation_euler.x = .18 * bow
@@ -242,7 +295,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["arm_right"].rotation_euler.z = -2.6 * up
             for side, sign in [("left", 1), ("right", -1)]:
                 p["forearm_" + side].rotation_euler.z = sign * .25 * up * (1 - hop)
-            p["head"].rotation_euler.x = .12 * up
+            # The head lifts to look up as the arms go up.
+            p["head"].rotation_euler.x = -.12 * up
             for side in ("left", "right"):
                 p["leg_" + side].rotation_euler.x = .25 * hop
         if clip == "Clap":
@@ -266,7 +320,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["arm_left"].rotation_euler.x = -.32 * hold
             p["arm_left"].rotation_euler.z = -.18 * hold
             p["forearm_left"].rotation_euler.x = -1.35 * hold
-            p["head"].rotation_euler.x = -.1 * hold
+            p["head"].rotation_euler.x = .1 * hold
             p["head"].rotation_euler.z = .1 * hold
         if clip == "Shrug":
             # Open palms turned outward at the hips, with a tilt of the head.
@@ -290,8 +344,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Yes":
             # Three nods.
             nod = max(0, math.sin(phase * math.tau * 3)) * math.sin(math.pi * phase) ** .5
-            p["head"].rotation_euler.x = -.3 * nod
-            p["body"].rotation_euler.x = -.02 * nod
+            p["head"].rotation_euler.x = .3 * nod
+            p["body"].rotation_euler.x = .02 * nod
         if clip == "No":
             # Three shakes of the head.
             shake = math.sin(phase * math.tau * 3) * math.sin(math.pi * phase) ** .5
@@ -299,9 +353,9 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Listen":
             # Attentive: a slight lean, two gentle nods and hands clasped low.
             nod = max(0, math.sin(phase * math.tau * 2)) ** 2
-            p["head"].rotation_euler.x = -.05 - .06 * nod
+            p["head"].rotation_euler.x = .05 + .06 * nod
             p["head"].rotation_euler.z = .04 * math.sin(phase * math.tau)
-            p["body"].rotation_euler.x = -.03 + .008 * wave
+            p["body"].rotation_euler.x = .03 + .008 * wave
             p["root"].rotation_euler.z = .01 * math.sin(phase * math.tau)
             for side in ("left", "right"):
                 p["arm_" + side].rotation_euler.x = -.22
@@ -340,38 +394,64 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             amount = 1 if clip == "Recline" else 1 - min(phase*1.5, 1)
             p["root"].rotation_euler.x = -math.pi/2 * amount
             p["root"].location.y = .12*amount
+            if clip == "Rise" and name in RISERS:
+                rise(p, 1-amount)
         if clip == "Use":
-            p["body"].rotation_euler.x = -.12
+            p["body"].rotation_euler.x = .12
             p["forearm_right"].rotation_euler.x += wave*.2
-        if clip == "SitUp":
-            # From the same supported reclining pose to a seated pose. The scene
-            # offsets the root so the pelvis remains above the carrying frame.
-            amount = phase * phase * (3 - 2 * phase)
-            p["root"].rotation_euler.x = -math.pi/2 * (1-amount)
-            p["root"].location.y = .12 * (1-amount)
-            p["robe"].rotation_euler.x = -math.pi/2 * amount
-            for side in ("left", "right"):
-                p["thigh_" + side].rotation_euler.x = -math.pi/2 * amount
         if clip in ("FrameCarry", "TouchFrame"):
             # The forearms extend toward -Y, the modeled actor's front. Hand
             # centers meet the 0.84 m handrails with actors 0.93 m from center.
             for side in (("left", "right") if clip == "FrameCarry" else ("right",)):
                 p["arm_" + side].rotation_euler.x = -.45
                 p["forearm_" + side].rotation_euler.x = -.40
+        if clip == "Command":
+            # Mark 4:39: his arm goes out over the water and stays there as the wind ceases.
+            out = min(phase/.6, 1)
+            out = out*out*(3-2*out)
+            p["arm_left"].rotation_euler.x = -1.62*out
+            # Forward first, then a turn about the vertical takes it over the side.
+            p["arm_left"].rotation_euler.y = .45*out
+            p["forearm_left"].rotation_euler.x = -.10*out
+            p["body"].rotation_euler.y = .10*out
+            p["head"].rotation_euler.x = -.05*out
+        if clip == "Signal":
+            # Luke 5:7: the net held in one hand, he beckons over his shoulder with the other.
+            swing = math.sin(phase*math.tau*2)
+            p["body"].rotation_euler.x = -.10
+            p["body"].rotation_euler.y = .30
+            p["head"].rotation_euler.y = .55
+            p["head"].rotation_euler.x = -.08
+            p["arm_left"].rotation_euler.x = -.95 + .07*math.sin(phase*math.tau)
+            p["forearm_left"].rotation_euler.x = -.8
+            p["arm_right"].rotation_euler.z = -2.35
+            p["arm_right"].rotation_euler.x = -.15
+            p["forearm_right"].rotation_euler.z = -.25 + .42*swing
         if clip == "Kneel":
             p["root"].location.y = -.38
             p["robe"].scale.y = .68
-            p["body"].rotation_euler.x = -.10
+            p["body"].rotation_euler.x = .10
             for side in ("left", "right"):
                 p["thigh_" + side].rotation_euler.x = -.15
                 p["leg_" + side].rotation_euler.x = 1.70
                 p["arm_" + side].rotation_euler.x = -.25
+        if clip == "Wash":
+            # Knelt at the water's edge, drawing the net to and fro through it in both hands.
+            p["root"].location.y = -.38
+            p["robe"].scale.y = .68
+            p["body"].rotation_euler.x = .98 + .05*wave
+            p["head"].rotation_euler.x = -.25
+            for side, sign in [("left", 1), ("right", -1)]:
+                p["thigh_" + side].rotation_euler.x = -.15
+                p["leg_" + side].rotation_euler.x = 1.70
+                p["arm_" + side].rotation_euler.x = -1.12 + sign*wave*.24
+                p["forearm_" + side].rotation_euler.x = -.15 - sign*wave*.2
         # Finite practical gestures. All settle at the neutral pose; Carry is
         # sampled separately after pickup, so a stationary traveler never steps.
         if clip in ("PickUp", "PutDown", "Repair"):
             reach = math.sin(math.pi * phase) ** 2
-            p["body"].rotation_euler.x = -.32 * reach
-            p["head"].rotation_euler.x = -.12 * reach
+            p["body"].rotation_euler.x = .32 * reach
+            p["head"].rotation_euler.x = .12 * reach
             p["root"].location.y = -.12 * reach
             for side in ("left", "right"):
                 p["thigh_" + side].rotation_euler.x = -.15 * reach
@@ -396,24 +476,32 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                 p["thigh_" + side].rotation_euler.x = -1.25 * amount
                 p["leg_" + side].rotation_euler.x = 1.2 * amount
                 p["forearm_" + side].rotation_euler.x = -.45 * amount
-        if bench_actor:
-            if clip not in ("SitDown", "BenchSit"):
-                # Preserve every legacy clip, including Sit/Row, on the same mesh.
+        if clip in ("Bow", "Greet", "PickUp", "PutDown", "Repair", "Haul", "Use", "Kneel", "Wash"):
+            # The skirt hangs from the waist as the torso bends or leans back. Carried with it
+            # like a plank, its hem swung out behind a bow and bared the legs in front, and
+            # rose off the sandals as a hauler leaned back on a rope.
+            p["robe"].rotation_euler.x = -.8 * p["body"].rotation_euler.x
+        if folds:
+            if clip not in ("SitDown", "BenchSit", "Sit", "Row"):
                 follow_robe()
             else:
-                amount = 1 if clip == "BenchSit" else min(phase/.25, 1, (1-phase)/.25)
+                # Seated from first to last, on a bench or a thwart, or easing down to one.
+                held = clip != "SitDown"
+                amount = 1 if held else min(phase/.25, 1, (1-phase)/.25)
                 amount = amount*amount*(3-2*amount)
-                fold = 1 if clip == "BenchSit" else min(phase/.20, 1, (1-phase)/.20)
+                fold = 1 if held else min(phase/.20, 1, (1-phase)/.20)
                 fold = fold*fold*(3-2*fold)
-                p["root"].location.y = (-.43 if clip == "BenchSit" else -.35) * amount
-                p["robe"].rotation_euler.x = -math.pi/2 * fold
+                p["root"].location.y = (-.43 if held else -.35) * amount
+                # The lap stays level on the thighs while a rower's back leans to and fro.
+                p["robe"].rotation_euler.x = -math.pi/2 * fold - p["body"].rotation_euler.x
                 p["robe"].scale.y = 1-.15*amount
                 p["robe"].scale.z = 1-.84*fold
                 for side in ("left", "right"):
                     p["thigh_" + side].rotation_euler.x = -1.25*amount
                     p["leg_" + side].rotation_euler.x = 1.2*amount
-                    p["arm_" + side].rotation_euler.x = -.45*amount
-                    p["forearm_" + side].rotation_euler.x = -.45*amount
+                    if clip != "Row":
+                        p["arm_" + side].rotation_euler.x = -.45*amount
+                        p["forearm_" + side].rotation_euler.x = -.45*amount
                 p["seat_satchel"].location.y = .16*amount
                 bpy.context.view_layer.update()
                 if clip == "SitDown":
@@ -429,24 +517,50 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                     Vector((0, knee_y*.45/(.42*math.sin(1.25)), .55+.35*amount+p["root"].location.y)),
                     hem.bone.matrix_local.to_quaternion(), Vector((1, 1+.3*amount, 1-.65*amount)))
 
+    def kneel_up(share):
+        """Mark 4:38: from his seat on the thwart he climbs to his knees on it."""
+        held = []
+        for clip in ("Sit", "Kneel"):
+            pose(clip, 0)
+            held.append([(b.rotation_euler.copy(), b.location.copy(), b.scale.copy()) for b in rig.pose.bones])
+        t = ease(share)
+        for bone, seated, knelt in zip(rig.pose.bones, *held):
+            for channel, a, b in zip(("rotation_euler", "location", "scale"), seated, knelt):
+                setattr(bone, channel, [x + (y-x)*t for x, y in zip(a, b)])
+        # Up off the seat as the shins fold back over it, leaning on his hands.
+        clear = math.sin(math.pi*t)
+        rig.pose.bones["root"].location.y += .30*clear
+        rig.pose.bones["body"].rotation_euler.x += .30*clear
+        for side in ("left", "right"):
+            rig.pose.bones["leg_" + side].rotation_euler.x += .35*clear
+
     scene.render.fps = 30
     for clip, duration in CLIPS.items():
-        specialist = {"SitUp": "young_man", "FrameCarry": "bearer", "TouchFrame": "jesus"}
+        specialist = {"FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus", "Signal": "simon", "KneelUp": "john"}
         specialist.update({clip: "traveler" for clip in EMOTE_CLIPS})
         if clip in specialist and name != specialist[clip]:
             continue
-        if clip == "BenchSit" and not bench_actor:
+        if clip == "BenchSit" and name not in BENCH_ACTORS:
+            continue
+        if clip == "Wash" and name not in FISHERMEN:
+            continue
+        # These are found seated; only the traveler is ever seen to sit down.
+        if clip == "SitDown" and name in ("amos",) + BOATMEN:
             continue
         rig.animation_data_create()
         rig.animation_data.action = None
         for track in rig.animation_data.nla_tracks:
             track.mute = True
-        steps = duration if bench_actor and clip == "SitDown" else 8
+        steps = duration if name in ("traveler", "villager") and clip == "SitDown" \
+            else 30 if clip == "Rise" and name in RISERS else 18 if clip == "KneelUp" else 8
         action = None
         for step in range(steps+1):
             frame = 1 + duration*step/steps
             rig.animation_data.action = None
-            pose(clip, step/steps)
+            if clip == "KneelUp":
+                kneel_up(step/steps)
+            else:
+                pose(clip, step/steps)
             rig.animation_data.action = action
             for bone in rig.pose.bones:
                 bone.keyframe_insert("rotation_euler", frame=frame, group=bone.name)

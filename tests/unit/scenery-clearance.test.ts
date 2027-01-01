@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { campaignLayout } from '../../src/content/campaign/layouts';
+import { campaignLayout, type Decor } from '../../src/content/campaign/layouts';
+import { capernaumScenery } from '../../src/content/harbor/scenery';
+import { modelVertices } from '../helpers/glb';
 import { buildings, props, trees, type Placement } from '../../src/content/region';
 
 type V = [number, number];
@@ -97,4 +99,37 @@ describe('Scenery', () => {
       );
     expect(inside).toEqual([]);
   });
+});
+
+/** A jar at Nain was sunk a hand deep into the wall it stands by. */
+describe('What stands beside a house stands clear of its wall', () => {
+  const SMALL = ['amphora', 'crate', 'courtyard_planter', 'bench', 'basket_empty', 'flour_sack'];
+  it.each(['capernaum', 'capernaum-lanes', 'nain-gate', 'roadside-farm', 'galilean-road'] as const)(
+    'in %s',
+    (region) => {
+      const placed: readonly (Placement | Decor)[] = [
+        ...(campaignLayout(region)?.decor ?? [...buildings, ...props]),
+        ...(capernaumScenery[region] ?? []),
+      ];
+      const houses = placed.filter((p) => p.asset.startsWith('house'));
+      for (const p of placed.filter((p) => SMALL.includes(p.asset))) {
+        const size = p.scale ?? 1,
+          [c, s] = [Math.cos(p.rotation ?? 0), Math.sin(p.rotation ?? 0)];
+        for (const h of houses) {
+          const scale = h.scale ?? 1,
+            [hc, hs] = [Math.cos(h.rotation ?? 0), Math.sin(h.rotation ?? 0)],
+            [half, deep] = h.asset === 'house_large' ? [2.35, 2] : [1.85, 1.6];
+          const sunk = modelVertices(p.asset).filter((v) => {
+            const x = p.x + size * (v.x * c + v.z * s) - h.x,
+              z = p.z + size * (v.z * c - v.x * s) - h.z;
+            return (
+              Math.abs(x * hc - z * hs) < half * scale - 0.03 &&
+              Math.abs(x * hs + z * hc) < deep * scale - 0.03
+            );
+          });
+          expect(sunk, `${p.asset} ${p.x},${p.z} in ${h.asset} ${h.x},${h.z}`).toEqual([]);
+        }
+      }
+    },
+  );
 });

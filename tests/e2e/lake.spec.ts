@@ -6,6 +6,7 @@ import { lakeStart, sail, dock, coveStart, stormStart } from '../helpers/lake';
 import { STORM_SCENES } from '../../src/game/lake/types';
 import { requiredRegionAssets } from '../../src/content/render-contract';
 import { renderingCadence } from '../helpers/rendering';
+import { LANDINGS, normalizeHeading } from '../../src/game/lake/navigation';
 
 async function dismiss(page: Page) {
   const close = page.getByRole('button', { name: 'Close menu', exact: true });
@@ -73,7 +74,7 @@ test('sail to both shores, compare landmarks in either order, retry, save hints 
   await dismiss(page);
   await page.getByRole('button', { name: 'Review the clues' }).click();
   await expect(page.getByRole('heading', { name: 'Joel’s recollection' })).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Read Through the Roof transcript' })).toHaveCount(
+  await expect(page.getByRole('button', { name: 'Read Through the roof transcript' })).toHaveCount(
     0,
   );
   const contrast = await page.locator('.crossing-evidence').evaluate((el) => {
@@ -132,6 +133,47 @@ test('sail to both shores, compare landmarks in either order, retry, save hints 
   expect(done.state.lake.chapter.stage).toBe('exploring');
   expect(done.state.lake.boat).toMatchObject({ mode: 'ashore', berth: 'capernaum' });
   expect(errors).toEqual([]);
+});
+
+/** The hull took each new bearing in a single frame, spinning like a compass needle. */
+test('the boat comes about over many frames, and lies on its bearing at the landing', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const fixture = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v9-afloat-with-supply.json', 'utf8')),
+  );
+  const { state } = fixture;
+  // Stern on to the landing it is bound for.
+  const landing = LANDINGS['sheltered-cove'].water;
+  const bearing = Math.atan2(landing.x - state.position.x, landing.z - state.position.z);
+  state.lake.boat.heading = normalizeHeading(bearing + Math.PI);
+  await ready(page, state);
+  await dismiss(page);
+  await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLElement>('#game-canvas')!;
+    const seen = [Number(canvas.dataset.boatHeading)];
+    Object.assign(window, { headings: seen });
+    new MutationObserver(() => {
+      const now = Number(canvas.dataset.boatHeading);
+      if (now !== seen.at(-1)) seen.push(now);
+    }).observe(canvas, { attributes: true, attributeFilter: ['data-boat-heading'] });
+  });
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="dock-sheltered-cove"]').click();
+  await expect(page.getByRole('dialog')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { name: LANDINGS['sheltered-cove'].title })).toBeVisible();
+  const turns = await page.evaluate(() => {
+    const seen = (window as unknown as { headings: number[] }).headings;
+    return seen
+      .slice(1)
+      .map((now, i) => Math.abs(Math.atan2(Math.sin(now - seen[i]!), Math.cos(now - seen[i]!))));
+  });
+  // It lay stern on, and has come right round.
+  expect(turns.reduce((sum, turn) => sum + turn, 0)).toBeGreaterThan(2.8);
+  expect(turns.length).toBeGreaterThan(4);
+  // A slow frame may cover a good part of a turn, but never the whole of it.
+  expect(Math.max(...turns)).toBeLessThan(2.2);
 });
 
 test('steering, cancelled routes and menus preserve actual afloat position, heading and carried supplies across reload', async ({
@@ -227,7 +269,7 @@ test('Peace, be still supports all seven scenes, descriptions, pause, leave, rel
   await visit(page, 'storm-viewpoint');
   await act(page, 'enter');
   await page.locator('#scene-controls [data-action="transcript"]').click();
-  await expect(page.locator('.transcript-scene')).toHaveCount(7);
+  await expect(page.locator('.transcript-beat')).toHaveCount(7);
   await expect(page.getByRole('dialog')).toContainText('even the wind and the sea obey him');
   await expect(page.locator('a[href="https://ebible.org/engwebp/MRK04.htm"]')).toBeVisible();
   await dismiss(page);

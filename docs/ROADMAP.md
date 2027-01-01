@@ -18,7 +18,7 @@ The prelude, three discoveries and Ezra's independent story remain playable. See
 2. Profile real mobile GPUs and test Safari/iOS, Android, Firefox and Edge, including storage limits and eviction. Use the diagnostics and model budgets before increasing crowd or region size.
 3. Broaden accessibility review with screen readers and touch hardware, including destination-list navigation, caption focus and small landscape layouts.
 4. Use playtest findings to select the next bounded Gospel episode or region, reusing the terrain, cross-region companion, source, caption and save contracts.
-5. Add region-aware offline caching and an update policy once device/storage behavior is measured.
+5. Measure storage limits and eviction on real devices for the offline copy. The published game now keeps itself for offline play (a service worker that asks the network first, so a new deployment is seen on the next visit with a connection); what remains is device measurement and, if wanted, a visible "new version" prompt.
 
 Additional towns, unrestricted open-water sailing, combat, a crafting economy, voice acting, runtime-generated dialogue and a content editor were outside this milestone. The full Galilee/Judea RPG remains a longer-term project. The repository still needs an explicit project license before open-source distribution; no license or public deployment change is implied by this local implementation.
 
@@ -26,7 +26,7 @@ Additional towns, unrestricted open-water sailing, combat, a crafting economy, v
 
 [RFC-002](rfcs/002-through-the-roof.md) continues the game with Chapter II, Capernaum lanes, an explorable gathering house and bakehouse, eight Mark 2:1–12 scenes, a remembered aftermath, two independent neighborhood stories and six observations. The milestone includes cross-region guidance, contextual verbs, a saved companion walk, one held object, persistent hospitality arrangements, v5 migration, text sizing, regional ambience and a 53-model Blender kit.
 
-Human playtesting of both chapters and physical-device profiling remain priorities. Broader Galilee/Judea travel, sailing, offline caching and a content editor remain future work. The historical/editorial, pacing and real-device review items above still apply; browser automation does not settle them.
+Human playtesting of both chapters and physical-device profiling remain priorities. Broader Galilee/Judea travel, sailing and a content editor remain future work (offline play has since shipped; see Next priorities). The historical/editorial, pacing and real-device review items above still apply; browser automation does not settle them.
 
 ## Implemented: Living Capernaum
 
@@ -42,7 +42,7 @@ The remaining review for this milestone is to measure the two new stories’ 20�
 
 The kit now has 71 original GLBs, fourteen actors, sixteen shared clips and three specialized procession clips within the unchanged asset budget. V7 preserves v1–v6 journeys and supplies five portable review fixtures. New production journeys cover interruptions, both routes, clue orders/endings, Gospel reading, import/export, rendering and phone layouts. Read [verification](VERIFICATION.md) for actual results and the Blender MCP fallback.
 
-Next, prioritize human pacing/editorial review and physical-device/accessibility profiling of this larger build. Additional regions, free sailing, offline caching and broader world systems remain separate milestones.
+Next, prioritize human pacing/editorial review and physical-device/accessibility profiling of this larger build. Additional regions, free sailing and broader world systems remain separate milestones (offline play has since shipped).
 
 ## Implemented: Living Galilee
 

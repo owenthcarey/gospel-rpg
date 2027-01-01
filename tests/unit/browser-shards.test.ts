@@ -3,7 +3,7 @@ import { balanceBrowserTests, SHARD_TARGET_SECONDS } from '../../tools/ci/browse
 import timings from '../../tools/ci/browser-durations.json';
 
 describe('browser CI scheduling', () => {
-  it('spreads the five journeys that exhausted the release deadline across separate groups', () => {
+  it('keeps the five journeys that exhausted the release deadline apart or within the budget', () => {
     const tests = Object.keys(timings.seconds);
     const shards = balanceBrowserTests(tests, timings.seconds);
     const formerlyTogether = tests.filter(
@@ -14,12 +14,22 @@ describe('browser CI scheduling', () => {
           test.includes(' › Neri walks the shade route')),
     );
     expect(formerlyTogether).toHaveLength(5);
-    expect(
-      new Set(
-        formerlyTogether.map((test) => shards.findIndex((shard) => shard.tests.includes(test))),
-      ).size,
-    ).toBe(5);
     const durations: Record<string, number> = timings.seconds;
+    const groups = new Map<number, string[]>();
+    for (const test of formerlyTogether) {
+      const group = shards.findIndex((shard) => shard.tests.includes(test));
+      groups.set(group, [...(groups.get(group) ?? []), test]);
+    }
+    // One group once held all five, about ten minutes of journeys. With every case's runtime
+    // recorded, two of the shorter ones may share a group; together they must fit the target.
+    expect(groups.size).toBeGreaterThanOrEqual(3);
+    for (const together of groups.values()) {
+      if (together.length > 1) {
+        expect(together.reduce((sum, test) => sum + durations[test]!, 0)).toBeLessThanOrEqual(
+          SHARD_TARGET_SECONDS,
+        );
+      }
+    }
     // Catalog growth changes the group count; retain the budget and isolation guarantees.
     for (const shard of shards) {
       expect(shard.tests.length).toBeGreaterThan(0);

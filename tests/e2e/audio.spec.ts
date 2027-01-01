@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import { stormStart } from '../helpers/lake';
 import { transition } from '../../src/game/quest';
-import { readableContrast, ready, dismiss } from '../helpers/connection-browser';
+import { readableContrast, ready, dismiss, settled } from '../helpers/connection-browser';
 import { readFile } from 'node:fs/promises';
 import { CREATURE_CALLS } from '../../src/content/wildlife';
 
@@ -272,7 +272,7 @@ test('storm-to-calm transitions retain one context and retire old voices', async
   await page.locator('[data-action="storm-next"]').click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-checkpoint', 'command');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.soundtrack-note')).toContainText('And There Was a Great Calm');
+  await expect(page.locator('.soundtrack-note')).toContainText('And All Were Amazed');
   await expect.poll(() => page.evaluate(() => window.__audioProbe.activeSources)).toBeLessThan(50);
   expect(await page.evaluate(() => window.__audioProbe.contexts.length)).toBe(1);
   await expect.poll(() => level(page)).toBeGreaterThan(0.0002);
@@ -291,7 +291,8 @@ test('walking produces effects with music and ambience silenced', async ({ page 
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.locator('#game-canvas').focus();
   await expect(page.locator('#game-canvas')).toBeFocused();
-  await expect.poll(() => level(page)).toBeLessThan(0.0001);
+  // Well under what the peak below may be, which is of a shorter moment of the last fade.
+  await expect.poll(() => level(page)).toBeLessThan(0.00003);
   const peak = await capturePeak(page);
   try {
     expect(await peak.read()).toBeLessThan(0.0001);
@@ -329,7 +330,8 @@ test("an animal's word is heard as well as seen, with music and ambience silence
   const call = page.locator('.overhead-chat .animal-call');
   // Begin listening between two of its calls, so the whole of one is caught.
   await expect(call).toHaveCount(0, { timeout: 10_000 });
-  await expect.poll(() => level(page)).toBeLessThan(0.0001);
+  // Well under what the peak below may be, which is of a shorter moment of the last fade.
+  await expect.poll(() => level(page)).toBeLessThan(0.00003);
   const peak = await capturePeak(page);
   try {
     expect(await peak.read()).toBeLessThan(0.0001);
@@ -363,4 +365,98 @@ test('unavailable Web Audio never blocks beginning or settings', async ({ page }
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await expect(page.locator('#quest-card')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+/**
+ * The 44px a finger needs about a volume's groove was set as room, so on a phone the value stood
+ * 31px over its groove and each row had twice the space beneath its words that it had above.
+ */
+test('the playing track is marked without moving its name out of line', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const music = page.locator('.toolbar [data-action="music"]');
+  await (
+    (await music.isVisible()) ? music : page.locator('.toolbar [data-action="settings"]')
+  ).click();
+  const names = page.locator('.music-list button').filter({ visible: true });
+  await expect(names.first()).toBeVisible();
+  const read = () =>
+    names.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const name = document.createRange();
+        name.selectNodeContents(button.firstChild!);
+        return {
+          left: Math.round(name.getBoundingClientRect().left),
+          note: getComputedStyle(button, '::after').content.includes('♪'),
+        };
+      }),
+    );
+  const before = await read();
+  expect(new Set(before.map((track) => track.left)).size).toBe(1);
+  expect(before.filter((track) => track.note)).toHaveLength(1);
+  await names.first().click();
+  await expect.poll(async () => (await read())[0]!.note).toBe(true);
+  expect(new Set((await read()).map((track) => track.left)).size).toBe(1);
+});
+
+test('a volume’s value stands by its groove, in a row as even on a phone', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings', exact: true }).click();
+  const rows = page.locator('.setting-row:has(.audio-control)');
+  await expect(rows).toHaveCount(4);
+  const measured = await rows.evaluateAll((nodes) =>
+    nodes.map((row) => {
+      const middle = (box: DOMRect) => (box.top + box.bottom) / 2;
+      const groove = row.querySelector('input')!.getBoundingClientRect();
+      const value = row.querySelector('output')!.getBoundingClientRect();
+      const words = row.querySelector(':scope > span')!.getBoundingClientRect();
+      const box = row.getBoundingClientRect();
+      return {
+        near: middle(groove) - middle(value) <= 24,
+        even: Math.abs(words.top - box.top - (box.bottom - words.bottom)) <= 2,
+        reach: Math.round(groove.height),
+      };
+    }),
+  );
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  for (const row of measured) {
+    expect(row).toMatchObject({ near: true, even: true });
+    if (coarse) expect(row.reach).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('a volume’s groove is filled as far as its knob, and follows it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings', exact: true }).click();
+  const control = page.getByRole('slider', { name: 'Music volume', exact: true });
+  /** How bright the groove is at each tenth of its length, the knob's own tenths included. */
+  const groove = async () => {
+    const png = (await control.screenshot()).toString('base64');
+    return page.evaluate(async (data) => {
+      const picture = new Image();
+      picture.src = `data:image/png;base64,${data}`;
+      await picture.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = picture.width;
+      canvas.height = picture.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(picture, 0, 0);
+      return Array.from({ length: 10 }, (_, tenth) => {
+        const at = Math.round(((tenth + 0.5) / 10) * picture.width);
+        const [red, green, blue] = context.getImageData(at, picture.height / 2, 1, 1).data;
+        return red! + green! + blue!;
+      });
+    }, png);
+  };
+  for (const level of [0.5, 0.8, 0.2, 0]) {
+    await slider(page, 'Music volume', level);
+    const seen = await groove();
+    // The tenths on either side of the knob are left out: its own stone may cover them.
+    const played = seen.filter((_, tenth) => tenth + 1 < level * 10 - 0.5);
+    const rest = seen.filter((_, tenth) => tenth > level * 10 + 0.5);
+    for (const bright of played) expect(bright).toBeGreaterThan(200);
+    for (const bright of rest) expect(bright).toBeLessThan(150);
+  }
 });

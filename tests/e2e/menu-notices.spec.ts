@@ -122,12 +122,12 @@ test('reading notices reserve space through compact layouts, import errors and m
 
   await page.locator('[data-action="save-slot"][data-value="slot-1"]').click();
   await settled(page);
-  await expect(toast).toContainText('Your journey has been saved.');
+  await expect(toast).toContainText('Your journey has been saved to Journey 1.');
   await expect(toast).toBeVisible();
   await clearReading(page);
   await page.getByRole('button', { name: 'Controls & how to play', exact: true }).click();
   await settled(page);
-  await expect(toast).toContainText('Your journey has been saved.');
+  await expect(toast).toContainText('Your journey has been saved to Journey 1.');
   await expect(toast).toBeVisible();
   await clearReading(page);
   await expect(page.getByRole('button', { name: 'Close menu', exact: true })).toBeFocused();

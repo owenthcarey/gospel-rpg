@@ -24,7 +24,7 @@ const captured = (): WellLabelObservation => ({
       hovered: false,
       focused: false,
     })),
-    nearest: { text: 'Explore The water point', action: 'nearest', hidden: false },
+    nearest: { text: 'Inspect Water point', action: 'nearest', hidden: false },
     ui: { ...canvas },
     canvas: { ...canvas },
     reserved: [
@@ -74,7 +74,7 @@ it('rejects an earlier focused label without consulting final hidden status or s
 
 it('rejects an unknown nearest identity and an incomplete priority snapshot', () => {
   const observed = captured();
-  observed.basis.nearest!.text = 'Explore Something else';
+  observed.basis.nearest!.text = 'Inspect Something else';
   expect(wellLabelError(observed, projected, canvas).error).toBe(Infinity);
   const incomplete = captured();
   incomplete.basis.labels.pop();

@@ -50,7 +50,7 @@ beforeAll(async () => {
   scene = new Scene(engine);
   library = new AssetLibrary(scene);
   await library.load(
-    ['amos', 'traveler', 'jug', 'villager', 'bread_basket', 'gate', 'handcart'],
+    ['amos', 'traveler', 'jug', 'villager', 'bread_basket', 'gate', 'handcart', 'cart_handle'],
     () => {},
   );
 });
@@ -303,7 +303,7 @@ it('grounds actual World reduced Walk0 and preserves paused/first-fresh-normal s
     paused: false,
     reducedMotion: false,
     lastRender: 0,
-    lastFrame: Infinity,
+    following: { due: () => false },
     cadence: new PausedCadence(),
     time: 17,
     pendingRotation: 0,

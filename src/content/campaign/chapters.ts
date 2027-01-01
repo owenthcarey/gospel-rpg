@@ -86,7 +86,7 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
   },
   main: {
     id: 'main',
-    title: 'Into the Deep',
+    title: 'Into the deep',
     label: 'Chapter I · Luke 5:1–11',
     region: 'capernaum',
     optional: false,
@@ -98,7 +98,7 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
   village: {
     id: 'village',
     title: 'An ordinary morning',
-    label: 'Optional · Ezra’s village story',
+    label: 'Optional · Share a morning with Ezra',
     region: 'capernaum',
     optional: true,
     source: null,
@@ -108,7 +108,7 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
   },
   roof: {
     id: 'roof',
-    title: 'Through the Roof',
+    title: 'Through the roof',
     label: 'Chapter II · Mark 2:1–12',
     region: 'gathering-house',
     optional: false,
@@ -197,6 +197,10 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
 };
 export const neighborhoodChapters = ['roof', 'neighbors', 'table', 'belonging', 'rest'] as const;
 export const roadChapters = ['nain', 'trail', 'company'] as const;
+/** The Gospel chapter a journey has reached, as the title names it for a returning traveler. */
+export function titleChapter(s?: GameState): string {
+  return s ? trackedChapter({ ...s, tracking: 'main' }).label.split(' · ')[0]! : 'Chapter I';
+}
 export function trackedChapter(s: GameState): ChapterDefinition {
   return chapters[
     ['main', 'nain'].includes(s.tracking) && s.road.chapter.stage === 'complete'
@@ -207,6 +211,23 @@ export function trackedChapter(s: GameState): ChapterDefinition {
           : 'roof'
         : s.tracking
   ];
+}
+/** The Gospel chapter still ahead of a finished story, or nothing once every chapter is read. */
+export function chapterAhead(s: GameState): ChapterDefinition | undefined {
+  const chapter = trackedChapter({ ...s, tracking: 'main' });
+  return chapter.complete(s) || !chapter.available(s) ? undefined : chapter;
+}
+/**
+ * What a story list's track button says for one story: "Tracked" on the story the card shows,
+ * whichever track led there, and nothing on a finished chapter that would only hand on to the
+ * next. The main story follows its newest chapter, so its button says so.
+ */
+export function trackLabel(s: GameState, id: StoryTrack): string | undefined {
+  const shown = trackedChapter(s).id;
+  const follows = trackedChapter({ ...s, tracking: id }).id;
+  if (id === 'main') return follows === shown ? 'Main story tracked' : 'Track main story';
+  if (id === shown) return 'Tracked';
+  return follows === id ? 'Track this story' : undefined;
 }
 export function storyStatus(
   s: GameState,

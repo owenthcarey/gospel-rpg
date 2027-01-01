@@ -21,6 +21,9 @@ test('full spring inspections remember each clearance and the carried or returne
   await act(page, 'galilee-action', 'spring-note-basins');
   await visit(page, 'spring-tools');
   await act(page, 'galilee-action', 'spring-borrow');
+  // Taking the scoop in hand ends the work at the rack; it is looked at again on a return.
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await visit(page, 'spring-tools');
   await act(page, 'work-inspect');
   await expect(narration).toContainText('rack is empty while you carry the wooden scoop');
   await expect(narration).not.toContainText('scoop lies on a low rack');
@@ -62,7 +65,7 @@ test('full spring inspections remember each clearance and the carried or returne
   await act(page, 'galilee-action', 'spring-return');
   await act(page, 'work-inspect');
   await expect(narration).toContainText('scoop lies on a low rack');
-  await expect(narration).toContainText('Turn the channel sections with free hands');
+  await expect(narration).toContainText('Turn the channel sections with both hands free');
   await expect(narration).not.toContainText('rack is empty');
   await expect(narration).not.toContainText('Put the scoop back');
   await page.keyboard.press('Escape');

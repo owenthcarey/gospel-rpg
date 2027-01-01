@@ -32,7 +32,7 @@ function studio() {
   }
   const menu = new Surface();
   const visit = new Surface();
-  visit.textContent = 'Visit Lake boat';
+  visit.textContent = 'Board Lake boat';
   const examine = new Surface();
   examine.textContent = 'Examine Lake boat';
   examine.box.top = 144;

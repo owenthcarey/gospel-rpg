@@ -1,21 +1,75 @@
 import type { Point } from './types';
 import { distance, findPath, type WalkGrid } from './pathfinding';
 
-/** Order approach cells by actual route length, including alternatives around obstacles. */
-export function approachPath(grid: WalkGrid, from: Point, target: Point, radius = 2.25): Point[] {
-  const paths: Point[][] = [];
+/**
+ * Order approach cells by actual route length, including alternatives around obstacles.
+ * A cell `avoid` names, such as the inside of a low stone channel, is stood in only when no
+ * other cell within reach has a route; the way there may still cross it. None nearer the
+ * target than `beyond` is stood in at all.
+ */
+export function approachPath(
+  grid: WalkGrid,
+  from: Point,
+  target: Point,
+  radius = 2.25,
+  avoid?: (p: Point) => boolean,
+  beyond = 0,
+): Point[] {
+  const paths: { path: Point[]; avoided: boolean }[] = [];
   for (let x = -2; x <= 2; x++) {
     for (let z = -2; z <= 2; z++) {
       const candidate = { x: Math.round(target.x) + x, z: Math.round(target.z) + z };
       if (!grid.walkable(candidate) || distance(candidate, target) >= radius) continue;
+      if (distance(candidate, target) < beyond - 0.001) continue;
       const path = findPath(grid, from, candidate);
-      if (path.length) paths.push(path);
+      if (path.length) paths.push({ path, avoided: !!avoid?.(candidate) });
     }
   }
   const length = (path: Point[]) =>
     path.reduce((sum, p, i) => sum + distance(i ? path[i - 1]! : from, p), 0);
-  paths.sort((a, b) => length(a) - length(b));
-  return paths[0] ?? [];
+  paths.sort((a, b) => Number(a.avoided) - Number(b.avoided) || length(a.path) - length(b.path));
+  return paths[0]?.path ?? [];
+}
+/** Nearer than this, two people are standing in one another rather than side by side. */
+const ELBOW_ROOM = 0.8;
+/**
+ * People and animals can be walked through, so the traveler may be standing in the very one
+ * they turn to. As in the classic games they step out before anything is said: to the nearest
+ * place a pace off. Nowhere, if they are not in anyone, or there is no such place.
+ */
+export function stepOut(grid: WalkGrid, from: Point, who: Point): Point[] {
+  if (distance(from, who) >= ELBOW_ROOM) return [];
+  return approachPath(grid, from, who, undefined, undefined, 1);
+}
+/** How near the traveler has to stand to speak to someone or use something. */
+const REACH = 2.4;
+/**
+ * What the end of a walk comes to: whoever or whatever it led to is met, or, someone having
+ * moved from the spot it was aimed at, they are followed to where they stand now. Anyone who
+ * has moved at all is followed: a step of 20cm can take them out of reach as surely as a long
+ * one, and the walk would end beside them with nothing said.
+ */
+export function walkEnd(
+  position: Point,
+  target: Point & { kind: string },
+  aimedAt?: Point,
+  reach = REACH,
+): 'met' | 'follow' | 'over' {
+  if (distance(position, target) < reach) return 'met';
+  const moved = !!aimedAt && distance(target, aimedAt) > 0.01;
+  return target.kind === 'person' && moved ? 'follow' : 'over';
+}
+/**
+ * Whether someone who has moved from where a walk was aimed is met on the way there. The traveler
+ * ran past the very person they were going to, to where that person had been, and came back.
+ */
+export function metOnTheWay(grid: WalkGrid, position: Point, who: Point, aimedAt?: Point): boolean {
+  return (
+    !!aimedAt &&
+    distance(who, aimedAt) > 0.01 &&
+    distance(position, who) < 1.6 &&
+    clearLine(grid, position, who)
+  );
 }
 export interface NavigationStep {
   position: Point;

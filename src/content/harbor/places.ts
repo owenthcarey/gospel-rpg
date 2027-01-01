@@ -5,7 +5,7 @@ export const harborPlaces: Interactable[] = [
   {
     id: 'eliab',
     name: 'Eliab',
-    role: 'A clear way to the water · An original dock worker',
+    role: 'A clear way to the water · Dock worker',
     kind: 'person',
     asset: 'villager',
     x: 0.1,
@@ -24,6 +24,7 @@ export const harborPlaces: Interactable[] = [
     name: 'Marks on the landing',
     role: 'Notice the wet stone',
     kind: 'place',
+    verb: 'Look-at',
     x: HARBOR_CENTER.x + 2.3,
     z: HARBOR_CENTER.z,
   },
@@ -54,10 +55,23 @@ export const harborPlaces: Interactable[] = [
 ];
 /** Identity stays authored; physical targets follow the same arrangement as the models. */
 function harborPlacement(place: Interactable, h: HarborState): Interactable {
-  if (place.id === 'harbor-plank') return { ...place, ...plankPosition(h) };
+  const role = settledRole(place.id, h);
+  const settled = role ? { ...place, role } : place;
+  if (place.id === 'harbor-plank') return { ...settled, ...plankPosition(h) };
   if (place.id === 'harbor-nets' || place.id === 'harbor-jars')
-    return { ...place, ...cargoPosition(h, place.id === 'harbor-nets' ? 'nets' : 'jars') };
-  return place;
+    return { ...settled, ...cargoPosition(h, place.id === 'harbor-nets' ? 'nets' : 'jars') };
+  return settled;
+}
+/** Once the landing is clear, its places say how it was left rather than what to do. */
+function settledRole(id: string, h: HarborState): string | undefined {
+  if (h.stage !== 'complete') return undefined;
+  if (id === 'harbor-entrance') return 'A clear way to the water';
+  if (id === 'eliab') return 'The way kept clear · Dock worker';
+  if (id === 'harbor-water' && h.plank !== 'rack') return 'The wet stone, crossed by the plank';
+  if (id === 'harbor-plank' && h.plank !== 'rack') return `Laid at the ${h.plank} crossing`;
+  if (id === 'harbor-nets') return h.cargo.nets ? 'Stowed in its bay' : 'Waiting by the landing';
+  if (id === 'harbor-jars') return h.cargo.jars ? 'Stowed in its bay' : 'Waiting by the landing';
+  return undefined;
 }
 export function activeHarborPlaces(h: HarborState): Interactable[] {
   return harborPlaces

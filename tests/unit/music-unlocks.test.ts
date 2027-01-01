@@ -4,7 +4,8 @@ import { MUSIC_UNLOCK_KEY, MusicUnlocks } from '../../src/audio/unlocks';
 import { journeyTracks } from '../../src/content/audio/cues';
 import { musicTracks } from '../../src/content/audio/music';
 import { parseSave } from '../../src/persistence/schema';
-import { musicPanel } from '../../src/ui/views/audio';
+import { audioSettings, musicPanel } from '../../src/ui/views/audio';
+import { DEFAULT_SETTINGS } from '../../src/game/types';
 
 function memory(initial?: string) {
   const values = new Map<string, string>(initial ? [[MUSIC_UNLOCK_KEY, initial]] : []);
@@ -75,9 +76,51 @@ describe('a journey’s own music', () => {
     expect(html).toContain('data-action="music-play" data-value="gathering-wind"');
     // A fresh journey on a fresh device has only its first score.
     expect(musicPanel(fixture('v1-arrival'), new Set()).match(/<li class="heard/g)).toHaveLength(1);
+    // Beneath the list, the tally of scores found.
+    const total = Object.keys(musicTracks).length;
+    expect(musicPanel(fixture('v1-arrival'), new Set())).toContain(`Unlocked: <b>1 / ${total}</b>`);
+    expect(musicPanel(fixture('v1-arrival'), new Set(['small-sails']))).toContain(
+      `Unlocked: <b>2 / ${total}</b>`,
+    );
+    // Phones keep the list in Settings, with the same tally.
+    expect(audioSettings(DEFAULT_SETTINGS, fixture('v1-arrival'))).toContain(
+      `Unlocked: <b>1 / ${total}</b>`,
+    );
     // What this browser heard in other journeys stays green too.
     expect(musicPanel(fixture('v1-arrival'), new Set(['small-sails']))).toContain(
       'data-value="small-sails"',
     );
+  });
+});
+
+/** Imported into a new browser, a finished journey announced its old music as newly unlocked. */
+describe('a resumed journey’s music', () => {
+  const fixture = (name: string) =>
+    parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))).state;
+
+  it('is kept quietly, so only music the journey never played is announced', () => {
+    const storage = memory();
+    const unlocks = new MusicUnlocks(storage);
+    const state = fixture('v9-across-the-lake-complete');
+    unlocks.know(journeyTracks(state));
+    for (const track of journeyTracks(state)) expect(unlocks.unlock(track), track).toBe(false);
+    expect(new MusicUnlocks(storage).list().sort()).toEqual([...journeyTracks(state)].sort());
+    expect(unlocks.unlock('bread-and-embers')).toBe(!journeyTracks(state).has('bread-and-embers'));
+  });
+
+  it('writes nothing when it adds nothing, and survives blocked storage', () => {
+    let writes = 0;
+    const storage = { ...memory('["first-light"]'), setItem: () => void writes++ };
+    new MusicUnlocks(storage).know(['first-light']);
+    expect(writes).toBe(0);
+    const blocked = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    const unlocks = new MusicUnlocks(blocked);
+    unlocks.know(['small-sails']);
+    expect(unlocks.unlock('small-sails')).toBe(false);
   });
 });

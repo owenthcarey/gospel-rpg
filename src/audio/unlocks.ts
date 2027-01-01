@@ -19,6 +19,20 @@ export class MusicUnlocks {
   list(): string[] {
     return [...this.heard];
   }
+  /**
+   * Quietly keep tracks a resumed journey already earned, so returning to it, or carrying it
+   * to another browser, announces only music it has never played.
+   */
+  know(ids: Iterable<string>): void {
+    const before = this.heard.size;
+    for (const id of ids) this.heard.add(id);
+    if (this.heard.size === before) return;
+    try {
+      this.storage?.setItem(MUSIC_UNLOCK_KEY, JSON.stringify([...this.heard]));
+    } catch {
+      // The session still remembers the tracks.
+    }
+  }
   /** True the first time a track is heard. */
   unlock(id: string): boolean {
     if (this.heard.has(id)) return false;

@@ -366,6 +366,6835 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## Room for an answer's notice · 2026-12-14
+
+Returning Ruth's pouch raised the red line "You give Ruth her pouch again." in her dialogue; it now reads "back". In a 1280×800 window that notice's row pushed the dialogue's source line 16 px past the window's 48% cap, so the reading scrolled and its scroll shadow lay across the notice. The neighbour's dialogue may now take 52% of the window (at most 460 px), which holds the answers, the notice and the source line together, and holds Leah's speech at the Large reading size without a scroll. Shorter windows still scroll the speech behind the answers, as before. The dialogue, notice, source and classic-interface specs pass on desktop and phone.
+
+## Faces in conversation · 2026-12-14
+
+The conversation camera kept the player's side and only turned until neither person stood in front of the other, so a neighbour nearer the camera than the traveler, Leah at the farm, spoke with her back to it. It now also turns until the speaker's face is no more than 75° from the camera, the least it can from the side it was on. A neighbour also counted as in the way only within 0.34 m of the line to a face, so one standing a shoulder's width aside covered Miriam's chest at her stall; the reach is now 0.5 m, and the shot may turn as far as both people stay in sight to see past them. `tests/unit/conversation-side.test.ts` covers the speaker never framed from behind and a shoulder in the way; the dialogue, presence, life and connection specs pass on desktop and phone.
+
+## Scripture references whole in every window · 2026-12-14
+
+Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
+
+## Keyboard rings whole at the frame's edges · 2026-12-14
+
+In the desktop frame the stone tabs stand on the foot of the screen and the compass and minimap at its head, and the keyboard ring drawn 3px outside each lost the edge that fell off screen: a tab's ring had no bottom and the compass's no top. In the frame these rings are now drawn 4px inside. `tests/e2e/focus-ring.spec.ts` focuses each tab, the compass and the minimap and keeps every ring on screen.
+
+## A place named once on arrival · 2026-12-14
+
+As the loading veil lifted over half a second, its "The journey continues · Capernaum lanes" faded across the middle of the world while the arrival plaque already named the same place at the top. The veil's words now leave in 150ms as it starts to lift, and only its tint fades over the world. `tests/e2e/veil-eyebrow.spec.ts` samples the veil a quarter of a second into the lift: the tint remains and the words are gone.
+
+## A finished story named in the journal · 2026-12-14
+
+With the way home complete, the story card still showed it, complete, while the journal's overview said "You are not following a story just now." The overview now names the finished story: "The way home is complete. Choose another story below, or revisit your memories." It keeps the old line only when the followed story is not one it can show. `tests/unit/journey-overview.test.ts` checks both.
+
+## A phone's guidance in two lines · 2026-12-14
+
+On a phone the opening guidance shares a column barely 70px wide with the camera pad, so "Your satchel keeps what you collect. Try the map." stood in four cramped lines. A touch screen now has short lines of its own, each two lines there at most: "Find the rest on the map.", "Simon is by the boats." and "Tap Simon’s name to speak." The desktop chat bar keeps the longer lines. `tests/unit/opening-guidance.test.ts` checks every touch line's length.
+
+## Three dots in bold · 2026-12-14
+
+Way Pixel's bold face inks each pixel's right neighbour, which closed the one-pixel gaps of its ellipsis, so every bold "…" was a short bar: Tamar's "A split olive, and two pale stones…" overhead ended in what looked like an underscore, as did "Start a new journey…". The bold ellipsis is now drawn as three bold periods, and the double prime as two bold primes; every other glyph is unchanged. `tests/e2e/type-sizes.spec.ts` draws the bold ellipsis and counts three dots as wide as three periods.
+
+## Things and places headed by where they stand · 2026-12-14
+
+Every window opened on a thing or a place, from the scoop rack to the place at the gate, was headed "PEOPLE & PLACES", which said nothing of either. People keep their own titles; a thing or a place is now headed by the region it stands in: "THE GALILEAN ROAD" over the scoop rack, "CAPERNAUM" over the pouch's resting place, "THE GATE OF NAIN" over the place at the gate.
+
+## The story the card follows, marked Tracked · 2026-12-14
+
+Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
+
+## Save slots name Chapter I · 2026-12-14
+
+A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
+
+## The floor behind Hannah’s worktable can be walked · 2027-01-01
+
+**Before:** Six cells of the bakehouse’s floor, between the worktable and the far wall, were open ground that could not be got to. The table’s solid closed the row behind it by 2 cm, and a click there was refused.
+
+**After:** The solid stands 5 cm nearer the table’s own bench, which shuts that side already. The table is drawn where it was, and the floor behind it is joined to the room at both ends.
+
+**Seen:** Every other place, the shore and the lake, in 47 saved journeys: none had ground cut off.
+
+**Test:** `open-floor.test.ts` looks for cut-off ground in all of them.
+
+## A refused walk no longer sends everyone to the village · 2027-01-01
+
+**Before:** A click on the radar too far past the edge of a place is refused, and the notice said “Try the village paths” in the bakehouse, on the road and at the sheltered cove alike. A start that failed for an unforeseen reason said “The village could not be loaded”, wherever the journey stood.
+
+**After:** The first says to try nearer ground or choose a place on the map, as the boat’s does. The second says the game could not be loaded.
+
+**Seen:** Of 904 sampled radar clicks in each of eight places, between 69 and 335 were refused.
+
+**Test:** `walk-command.test.ts` reads the notice; `pause-page.spec.ts` fails a start and reads the page.
+
+## The landing’s work is seen whole in a half-screen and a low window · 2027-01-01
+
+**Before:** The rows of a work panel were drawn closer only in the full desktop frame. Beside another window, at 900×700, the cargo’s work scrolled by 23px and the plank’s by 129px. At the landing’s entrance a small laptop’s window, 1280×631 or 1366×641, was 24 or 14px short.
+
+**After:** With a mouse they are drawn closer from 641px wide, and in a window up to 700px tall the panel’s head, foot and rows give up a few pixels more. All of these are in view.
+
+**Seen:** Every talk and bench in ten saved journeys at twelve window sizes and both reading sizes. At 1366×641 and 1280×631 the plank’s work, with three things to do, still runs 18 and 28px past, and says so.
+
+**Test:** `panel-room.spec.ts` opens the entrance, the cargo and the plank at these sizes.
+
+## The radar points the way · 2027-01-01
+
+**Before:** The radar reaches 24m from the traveler. A next stop further off was not on it, and nothing on it said which way to go.
+
+**After:** A yellow arrow stands just inside the rim and points to it, as the classic minimap’s does, and turns with the map. It steps inward where the compass, the map’s orb or the run orb would cover it, and goes once the stop’s own mark is in view.
+
+**Seen:** In eight saved journeys on the shore, the road, the reed landing and the lake, on a desktop’s radar and a phone’s.
+
+**Test:** `minimap.spec.ts` turns the view four times with a stop out of reach, then loads one within it; `minimap.test.ts` covers where the arrow stands.
+
+## The next stop is easy to find on the map · 2027-01-01
+
+**Before:** The tracked story’s next stop was a tan dot in a pale ring. Next stops are mostly on roads, which are tan: at Nain’s gate, on the Galilean road and at the farm it was the hardest mark on the map to find, and the one most looked for: the two colours stood at 1.02 to 1.
+
+**After:** It is red in the same pale ring, on the map, on the radar, in the list and in the key, as the words “Next stop” are red in the list.
+
+**Seen:** The maps of Nain, the Galilean road, the lake crossing and Capernaum, each with its next stop.
+
+**Test:** `campaign-map.spec.ts` compares the four marks, and the mark with the road.
+
+## An upright window shows a scene whole · 2027-01-01
+
+**Before:** In a window 641 to 900px wide, held upright, a Gospel scene’s leaf could take 52% of the height. Most scenes needed a little more: “Describe this scene” lost the foot of its frame, or was left below the fold. A way on long enough for two lines, “Remain with the room a moment”, was centred, and every other begins at the left.
+
+**After:** In a window over 800px tall the leaf may take 59%, and it is only as tall as its words. The way on begins at the left in two lines as in one.
+
+**Seen:** Every scene of the four accounts at eleven window sizes and both reading sizes. At 641, 700 and 768px wide eighteen of them ran past by 40px or less before; five do now, four of those by blank margin alone.
+
+**Test:** `scene-fold.spec.ts` replays “When the Lord saw her” at 720×900 and 768×1024, and “He arose” at 960×1000.
+
+## The lake’s name is written in the water · 2027-01-01
+
+**Before:** On Capernaum’s map “Sea of Galilee” stood where the shore bulges furthest into the lake. On a phone’s map, or a small laptop’s, the name began on the beach, its pale letters over pale sand, and ran out over the water.
+
+**After:** It stands a little lower, under the fishing spot, where the lake is widest, and in the middle of the water there.
+
+**Seen:** At twenty-one window sizes, from 320×568 to 1440×900, and both reading sizes: none of it on land, past the map’s edge or under a mark.
+
+**Test:** `campaign-map.spec.ts` asks the map’s own shore at three sizes on a desktop and three on a phone.
+
+## A narrow scene’s foot is tidy · 2027-01-01
+
+**Before:** In a window between 901 and about 945px wide a Gospel scene’s third quiet link fell under the first while the second stood at the far side. Where the reading stopped just above “Describe this scene”, an empty strip of that note’s frame stood over “More below”.
+
+**After:** The three links stand in two columns there, as a replay’s four do. A note’s frame that would show none of its words is left below the fold, as a card’s is.
+
+**Seen:** A scene at Nain’s gate and one on the stormy lake, at eight window widths from 900 to 960px.
+
+**Test:** `scene-fold.spec.ts` opens the one at the gate at 920×700.
+
+## The map’s list shows its next stop whole · 2027-01-01
+
+**Before:** The map’s list opens scrolled to the tracked story’s next stop. Where that lay below the fold, the scroll was worked out before the list was shortened to whole entries, and the list was shortened as though it stood at its start. Of 84 openings, 14 cut an entry at the fold, all but one in large text, and in seven of those the entry cut was the next stop itself.
+
+**After:** The start and the end are worked out together: the list starts on the earliest entry that leaves the next stop whole, and stops on the last whole entry from there. It keeps to that as the window changes size, until the reader scrolls it.
+
+**Seen:** The same 84 openings, from seven saved journeys at six window sizes and both reading sizes: no entry is cut.
+
+**Test:** `scene-fold.spec.ts` opens two journeys’ maps in large text and changes the window’s size; `reading-fold.test.ts` covers the working out.
+
+## The plank’s work is seen whole on a laptop · 2027-01-01
+
+**Before:** At the landing’s crossing plank, where there are three things to do, the work panel ran 24px past its window at 1100×700, 75px at 1280×720 and 30px at 1024×768, and its foot cut the last folded heading. Its rows were drawn closer only in windows up to 700px tall.
+
+**After:** They are drawn closer up to 780px, and a little closer still, and the panel gives up the blank margin under its last heading. All of it is in view at those three sizes, with no scroll bar.
+
+**Seen:** Six pieces of work, at the landing, the spring and the farm, at eleven window sizes and both reading sizes. At 1366×641 the plank’s still runs 55px past, and says so.
+
+**Test:** `panel-room.spec.ts` opens the plank’s work at the three sizes.
+
+## A scene in large text shows all it holds, or says more is below · 2027-01-01
+
+**Before:** With Reading size at Large, a Gospel scene’s “Describe this scene” could show as a sliver of its box above the button that goes on, and “More below” was not shown. Large text lets the whole panel scroll, and the cue asked the panel, which had room, rather than the reading inside it, which did not. A replay’s four quiet links stood in two rows 44px tall, in a window used with a mouse too.
+
+**After:** The cue asks whichever of the two scrolls. With a mouse the links’ rows are 28px tall, and the reading has the room; a finger still has its 44px.
+
+**Seen:** Every scene of the four accounts at eleven window sizes from 641×900 to 1440×900, at both reading sizes, measured before and after. Wherever a scene’s words ran past by 40px or less, the cue now shows; the two places it does not had only blank margin below.
+
+**Test:** `scene-fold.spec.ts` replays “Asleep on the cushion” in large text at three window sizes.
+
+## The title’s place name stands clear of its box · 2027-01-01
+
+**Before:** In an upright window from 700 to 799px wide, the plaque “Capernaum · The shores of Galilee” stood in from the corner of the title view and lay across the lower corner of the box, and further up it for a returning traveler, whose box is longer.
+
+**After:** The plaque keeps 10px from the corner, as it does on a desktop, and a tablet held upright has room for both. In a lower window that narrow it gives way to the box, as it does on a phone.
+
+**Seen:** The title at 162 window sizes from 360×640 to 1440×1366: for a new traveler, and for a returning one with “Where you left off” open, at both reading sizes, and a returning one again on a touch screen, whose larger buttons make the box taller. The two never meet.
+
+**Test:** `opening.spec.ts` compares the two boxes at five upright sizes, with the recap closed and open.
+
+## A beach is heard underfoot, and a road to its end · 2027-01-01
+
+**Before:** The reed landing and the sheltered cove have beaches of sand, but a step on either sounded of grass: only Capernaum’s beach was known to the footsteps. In the lanes the cross road’s last two metres at each side sounded of grass too, since the footsteps knew the road only as far as it once went.
+
+**After:** A step sounds of the ground as it is drawn, sand on every shore and earth on every road to the edge of the walkable land. The way down to a jetty is worn through its beach, and sounds of earth.
+
+**Seen:** Every half metre a traveler can stand on in the six outdoor places beyond the village was compared with its drawn ground: 78 points of sand at each of the two landings, and 66 of road in the lanes, had sounded of grass. Nobody has listened to it through a speaker.
+
+**Test:** `footing.test.ts` walks both shores and the ends of the lanes’ road.
+
+## The map’s key is read whole in half a screen’s window · 2027-01-01
+
+**Before:** With Reading size at Large, in a window 641 to 767px wide and 900px tall, the local map’s page ran 13 to 27px past its foot, which cut the key’s second line through, and “More below” was not shown. A window grows into place as it opens, and the cue measured the contents at that smaller size against the page at its full one, so a little past the foot was counted as in view.
+
+**After:** The list beside the map gives up what large text takes, and the whole key is in view. The cue allows for a window still growing, as the folds of talks and lists already did.
+
+**Seen:** The map measured at fifteen window sizes from 641×640 to 1366×768, at both reading sizes, before and after. Only the large-text windows under 768px wide changed. At 641×640 and 700×640 large text still runs 28 and 34px past, and says so.
+
+**Test:** `reading-fold.test.ts` asks for the cue at three scales; `campaign-map.spec.ts` opens the map at four narrow sizes, at both reading sizes.
+
+## Large words keep their lines beside the volumes · 2027-01-01
+
+**Before:** With Reading size at Large, a window from 641 to 768px wide set Settings in two narrow columns, and the words beside each volume were squeezed by its groove: “Master / volume / All game / audio”, and captions over three lines.
+
+**After:** In a column that narrow each groove runs the column’s width beneath its words, its value at its left, and every groove starts at the same place.
+
+**Seen:** Settings at large and standard sizes at nine window widths from 360 to 1280px. At 641px the page is 60px shorter than it was, and at 768px 72px longer; standard text is laid out as before.
+
+**Test:** `settings-refresh.spec.ts` measures the words and the grooves at 360, 641 and 768px.
+
+## Nothing grows in the shore road where it runs on · 2027-01-01
+
+**Before:** Capernaum’s road was drawn on over the hills past the last corner it used to end at, and what stood on the hillside there was left where it was: a cypress in the middle of the road, 2.5 m past that corner, and tufts of grass about it. The test for trees in the roads, and the grass itself, kept off the roads only as far as they once went. In “Into the deep” another cypress stood in the lane between two homes, and in “Through the roof” an olive’s trunk was on the edge of the back lane.
+
+**After:** The cypress stands on the grass between the road and the beach, and nothing grows on the road for as far as it is drawn. The two trees in the accounts stand clear of their lanes.
+
+**Seen:** The village’s north end from two places close to, and the village from far off, low, on two sides, at the highest quality.
+
+**Test:** `village-paths.test.ts` holds every tree and house off the village’s roads as drawn, and `worn-ways.test.ts` every tree off the ways of all the other places and accounts; `world-in-light.test.ts` holds the grass off them.
+
+## The banks of the crossing are green with more than paint · 2027-01-01
+
+**Before:** Rowing over the lake, the traveler passed two long shores with a few trees and rocks on them and not a tuft of grass, then stepped out at landings that are full of it.
+
+**After:** Both banks have grass, shrubs and flowers from the back of the beach inland, clear of the trees, the rocks, the house and the shelter.
+
+**Seen:** The crossing from five places on the water, at the highest quality.
+
+**Test:** `world-in-light.test.ts` finds plants all along both banks and none on the sand; `harbor.test.ts` holds what the crossing loads.
+
+## The accounts stand in grass like the places they happen in · 2027-01-01
+
+**Before:** In “At the gate” no plant grew inside Nain’s walls, though the traveler walks the same town among tufts and flowers. In “Into the deep” and “Through the roof” the grass stopped on a straight line behind the nearest homes, with flat paint beyond, and in “Peace, be still” the cove the boats put out from had none. And where two worn ways met, an edge that ran under the other way was left out by its middle and took its corners with it, so flecks of green, from 0.01 to 0.06 m² each, showed in the trodden ground at six crossings: two in Capernaum, two on the road, and one in each of those two accounts. A seventh, at Nain, lay between two ways’ rounded ends.
+
+**After:** All four accounts are planted as far as the places the traveler walks, the first three up the rising land behind and the cove’s shore so that its grass draws off with it, with no block of open ground bare and nothing growing in a wall or a house. An edge under another way is left out piece by piece, so every crossing is whole.
+
+**Seen:** Scenes of all four accounts at the highest quality, the cove’s on a phone as well; six crossings in Capernaum, on the road, at Nain and at the farm from close to, with no dark line across any of them; the Nain reference picture, which was renewed.
+
+**Test:** `account-grass.test.ts` counts the bare blocks in all four accounts and looks for plants in Nain’s walls and houses; `worn-ways.test.ts` looks for shut-in flecks among every way in the game, 8 cm at a time.
+
+## Grass grows all over Capernaum’s lanes · 2027-01-01
+
+**Before:** The lanes’ tufts, flowers and shrubs fell by chance in a way that left 9 of their 28 open blocks of ground bare, the whole south-west among them, where no other place has more than 2 such blocks.
+
+**After:** The lanes have a scatter of their own, which leaves no block bare. They stay a little sparser than open country, being trodden more.
+
+**Seen:** The lanes from four places close to, and from far off and low on two sides, at the highest quality.
+
+**Test:** `world-in-light.test.ts` counts the bare blocks in all six open places the traveler walks.
+
+## Roads have easy edges, and the ground about the accounts runs on · 2027-01-01
+
+**Before:** A worn way’s edge moved by chance at every 0.7 m and in proportion to its width, so the widest roads, in the lanes and about the house of “Through the roof”, had edges like a saw’s. In that account the mottled grass stopped on a straight line 18 m out, with flat green past it, and the street stopped there as well.
+
+**After:** Every way’s edge wanders in waves 2.4 m long, as much as it did and no more sharply than feet wear it. About the house and before Nain’s gate the grass eases into the land’s broad paint as it does everywhere the traveler walks, and the street and the road run on over the hills.
+
+Also: the line under a neighbor’s talk that says whose words they are kept 8 px under it for nothing to stand in, so Ruth’s talk scrolled by that much on a phone 412 px wide; it ends the page now.
+
+**Seen:** The village, the lanes, the road and Nain from close to, and all the scenes of “Through the roof” and “At the gate”, at the highest quality; the two reference pictures, which were renewed.
+
+**Test:** `presence.test.ts` follows both edges of four widths of road; `roof-house.test.ts` matches the paint where the fine ground meets the hills, and how far the ways run, for both accounts; `presence.spec.ts` holds Ruth’s talk whole.
+
+## The boat on the beach has its floor · 2027-01-01
+
+**Before:** The boat drawn up on Capernaum’s beach leaned 4° with its floor 5 cm thick and a metre across, so the low side of the floor lay under the sand: seen from above, the boat had sand for half its bottom, and the worn way ran in under the bow.
+
+**After:** It leans 2° and sits 6 cm higher, its floor whole and its hull still on the sand from end to end.
+
+**Seen:** The boat from four sides, close to, at the highest quality.
+
+**Test:** `moored-boats.test.ts` lays the model’s own planks in the sand: none of their upper face lies below the sand or the way, and no edge stands 2 cm clear.
+
+## Every shore has its lapping edge, and reeds stand in the shallows · 2027-01-01
+
+**Before:** The landings’ water laps the sand along a pale line, but Capernaum’s own did not, nor the shore in Luke 5’s account: the shallows and foam were measured from the shore, and the bank goes under 0.8 m farther out, so the line lay hidden under the sand. The shore the boats leave in Mark 4’s account had no shallows at all: deep water met the beach. Along all three the reeds stood on dry sand.
+
+**After:** The shallows and foam begin where each bank goes under, and in Mark 4’s account they fall back with the shore. The reeds stand 0.35 m out from the water’s edge, rooted under it, as at the landings.
+
+**Seen:** Capernaum’s shore from two places close to; the last scene of Luke 5’s account; and the evening, the other boats, the storm and the calm of Mark 4’s, all at the highest quality.
+
+**Test:** `capernaum-beach.test.ts` measures where the built bank meets the water against where the foam begins, and where the reeds stand; `departure-shore.test.ts` follows the shallows as the shore falls back.
+
+## The lake below the road has a shore like its others · 2027-01-01
+
+**Before:** East of the Galilean road the grass ran straight into the lake. The ground fell by a contour of its own while the water followed two straight edges, up to a metre and a half apart, so the pale band at the water’s edge thinned out and vanished along most of it; flowers and tufts of grass grew in the shallows. Fifty metres out from every landing and from the road the fine floor ended, and the lake took wedges out of the coarse hills past it.
+
+**After:** One coast, wandering as the others do, is read by the water, the ground, the beach, the plants and both maps. A beach 1.8 m broad rises evenly from the water to the ground as it lay, and nothing grows on it. Nobody walks within 4 m of it: the walked ground is the same to nine decimals at each of 25,929 points. Strips of floor in the same metre cells carry each beach on to the far hills.
+
+**Seen:** The road’s lake from three places close to, and the road and the reed landing looking low across the water on four sides, at the highest quality.
+
+**Test:** `road-lake.test.ts` and `coast.test.ts`, which now crosses the road’s floor and the far strips with the water as well; both fail with the old ground. `layout-map.test.ts` finds the beach on the map.
+
+## The jetties reach the water, and feet stand on their boards · 2027-01-01
+
+**Before:** The jetty at the reed landing and at the cove, which Examine calls “a wooden jetty reaching out over the water”, stood wholly ashore, its end half a metre short of the lake, and the boat behind it lay with its stern on the sand. On its boards, and on the village jetty’s, the traveler stood on the ground beneath, in the planks to the ankles with the ring hidden under them. The reed landing’s beds of reeds stood in straight rows beside a coast that wanders: seven of nine were on dry sand, up to 1.4 m from the water, each on a dark slab of mud. A duck could put its bill through one.
+
+**After:** The jetty stands out over the shallows on piles that go down into the bed, can be walked to its end, and has the boat afloat beyond it; the boat is boarded from the boards. Feet, the ring, the yellow marker and the route’s dots all lie on a jetty’s boards, with a step up to them. Each bed of reeds finds the water’s edge nearest its place and lies along the shore there, its mud half under water, and the ducks keep a metre and a half from it. On the crossing, Capernaum’s stage had stopped short of its beach with a strip of lake between; a second length of boards now runs on to the sand.
+
+**Seen:** The traveler on the boards and on the path, the boat, the reeds on all three sides of the landing and the cove’s one bed, at the highest quality.
+
+**Test:** `decks.test.ts`, with `lake.test.ts` for the reeds, `landing-pier.test.ts` for the piles and `moored-clearance.test.ts` for the crossing.
+
+## The lake meets its shores along one clean line · 2027-01-01
+
+**Before:** At the reed landing, the cove and every shore of the crossing the shallows ended in saw teeth along the grid, and the pale band at the water’s edge was twice as wide in one place as in the next. The land fell to the water on one even slope, but the lake bed turned down four times as steeply at the coast itself, so each cell of the floor that the waterline crossed was bent there and met the water by its own amount: up to 0.53 m inland of the coast at the landing and 0.48 m on the crossing.
+
+**After:** The bed keeps the land’s slope for 1.75 m out from the coast, more than any cell is across, and only then drops away. The landing’s waterline keeps within 0.05 m of its coast. The islet and the headland’s strand, which are small and tightly rounded, have cells of half a metre or less; the great banks’ rise begins behind the beach at their far ends instead of at the water.
+
+**Seen:** The reed landing, the cove, the islet, the strand and the east bank at the highest quality, before and after.
+
+**Test:** `coast.test.ts` crosses each cell of all six floors with the water and measures how far from the coast it meets; it fails on the old bed.
+
+## A note says which page it wrote · 2027-01-01
+
+**Before:** Looking closely at a place answered “A new memory has been added to your journal.”, “An observation has been added to your journal.” or “A neighborhood memory has been added to your journal.”, and never which. At the reed landing, “Remember the open shore” answered “You stand a while by the landing.” The map’s list goes on to say “Noted in your journal” of the road’s markers, the lake’s shores and Ruth’s clues; the landing, the boat, the nets, the threshold, the roof beams, the oven and the longer way went on asking to be looked at. A place noted in the lanes said “Remembered in your journal.” in the small print of its own text, where the road and the lake say “Noted in your journal.” in green.
+
+**After:** “Added to your journal · The work before the bread.”, by the title the page has there, for all fourteen. The seven places say “Noted in your journal” on the map with the same title, as do the well, the olives and the shore, and a noted place in the lanes says so as the others do.
+
+**Seen:** The oven noted, and the bakehouse’s map after it, in a desktop and a phone browser.
+
+**Test:** `noted-places.test.ts` writes each page and checks the notice, the map and the window against its title; all three cases fail on the old code.
+
+## Every place’s window is captioned alike · 2027-01-01
+
+**Before:** The opening, the transcripts, the talks and the lake’s places say whose words they are in one quiet line, “Original narration” or “Original dialogue”. The windows of places on land said it in bold capitals standing hard on the words beneath, “ORIGINAL NARRATION”, and on the road, at the farm and at Nain with “ARTISTIC INTERPRETATION” after it. Of the three viewpoints an account is told from, the gathering house alone did not offer the account’s transcript, and its button read “Witness the account in the house” where the others say “Witness Mark’s account” and “Witness Luke’s account”. “Note this marker” was the one main button that did not fill its row.
+
+**After:** One line over every place’s words, with the story’s name after it at the spring, the olives and the landing, as before. The gathering house offers its transcript and names its account, and the road markers’ button fills its row. The quiet line stands 8 px further from its words than the capitals did, which put the last of the courtyard table’s page below the fold at 1280×631; in windows 700 px tall or less it rises into the page’s margin instead.
+
+**Seen:** Leah’s and Hannah’s talks and the three viewpoints in a browser, before and after.
+
+**Test:** `page-captions.test.ts` reads every neighbor’s and place’s page in every saved journey, and the transcript at each viewpoint; both fail on the old code.
+
+## Ezra’s morning wears the other stories’ card · 2027-01-01
+
+**Before:** Ezra’s was the one optional story whose quest card was headed “VILLAGE STORY” and closed with “An optional story · Your own pace”; the rest say “OPTIONAL STORY” and “Optional · Original traveler story”. Chapter I closed with “PRELUDE COMPLETE · Luke 5:1–11” where later chapters name their account and the World English Bible.
+
+**After:** Every card takes both lines from the same place. The first errand, which comes before its account, still says “Inspired by Luke 5:1–11”.
+
+**Test:** `story-way-on.test.ts`, “closes and heads every optional story’s quest card alike, Ezra’s morning too”, which fails on the old code.
+
+## One way on from every story’s page · 2027-01-01
+
+**Before:** The journal’s overview offers “Follow the path” for a story, which tracks it and sets off. On a story’s own page that step was called “Go to the next stop” in the first chapter, “Meet Ezra”, “Find the next memory” or “Return to Ezra” in the village, and “Find the next stop” at the landing, the spring and the resting place, and none of these tracked the story. The pages of the lanes, the road and the lake offered no way on at all. A finished story of the lanes said only “Your choices are remembered.”, and three pages were headed in words of their own (“VILLAGE STORY · OPTIONAL”, “ORIGINAL SHORE ADVENTURE”, “ORIGINAL CLOSING INTERLUDE”).
+
+**After:** Every unfinished story’s page offers “Follow the path”, which does what the overview’s does. Finished stories of the lanes say how things stand now, as the others do, and every page wears the heading the story list gives it.
+
+**Seen:** Nine story pages in a browser, before and after.
+
+**Found on the way:** With “Follow the path” beside “Track main story”, the first chapter’s transcript begins a row of its own on a phone, in line with the first button. `panel-room.spec.ts` had measured it against the button before it, at the row’s other end, and now measures it against the first; it still fails when a second button is kept off the card’s edge.
+
+**Test:** `story-way-on.test.ts` reads the pages of fourteen stories in every saved journey and fails on the old code; `journey.spec.ts` walks Ezra’s morning by its page’s own way on.
+
+## A locked story says which story it is · 2027-01-01
+
+**Before:** Every story can be opened in the journal before its time. Seven of the thirteen that wait for another showed a single small line, “Chapter II opens after your reflection in Into the deep.” or “Across the lake opens after your reflection at Nain.”, with nothing to say which story had been opened. The other six showed a card, worded in three ways.
+
+**After:** All thirteen show one card: the story’s name, “Unavailable” and the story it waits for. The three Gospel accounts among them offer their transcripts there too, which the page’s own note says can be read in Stories.
+
+**Seen:** Nine of the pages before and six after, side by side in a browser.
+
+**Test:** `journal-refresh.spec.ts`, “a story opened before its time says which it is and what it waits for”, which fails on the old code; `locked-stories.test.ts` holds the story each one names to the rule that opens it, in every saved journey.
+
+## Every story ends the same way · 2027-01-01
+
+**Before:** Each finished story adds a closing page to the journal. Ten of their last lines showed the quill and lit the Journal tab; those of Amos’s walk, the table, the bench, the spring, the resting place and the first errand showed the scroll and did not. “Company on the road” ended “You sit a while together.”, without the word “complete” that ends the rest.
+
+**After:** All show the quill and light the tab, and Neri’s reads “Company on the road complete · Neri rests in the courtyard now.”
+
+**Seen:** The last line of every story, side by side.
+
+**Test:** `interface-hud.test.ts`, “marks every finished story alike”, over sixteen last lines; it fails on the old code.
+
+## The lake’s pages are in the traveler’s voice · 2027-01-01
+
+**Before:** The journal is the traveler’s own account, but two pages of “A sheltered way” gave orders: Joel’s recollection was printed without his name (“Look for the place protected by the stone…”), and “Beyond the headland” said to “dock at the sheltered cove” long after the traveler had. The lake’s pages were tagged “Original traveler story” among Memories tagged “Original traveler memory”, and the recap printed that tag where it prints a reference to Scripture.
+
+**After:** “Joel shared his recollection: “…””, as Tamar’s page reads; the headland’s page says where the way leads; and only pages with a reference to Scripture carry one.
+
+**Seen:** Every page of the journal, read in the order a journey writes them.
+
+**Test:** `journal-voice.test.ts`, two tests over all pages, which fail on the old code.
+
+## The way home keeps its visits in the chatbox · 2027-01-01
+
+**Before:** Each of the three return visits on the way home writes a page in the journal. It was the one memory that left no line in the chatbox and did not light the Journal tab.
+
+**After:** “Leah’s company remembered.”, and Hannah’s and Miriam’s in their turn.
+
+**Seen:** Leah’s window after an answer, at 360×640, 844×390 and 1366×641: the line stands at the window’s foot, as Ruth’s does.
+
+**Test:** `visit-notices.test.ts` covers the three, and that each names whoever speaks there.
+
+## A visit after an account says whom or where · 2026-12-31
+
+**Before:** Each account is followed by a few visits. Listening to Adina answered “You take a quiet moment. Your journal has been updated.”, as did standing at the gate and sitting in the courtyard, and all three at the cove “Your lake memory is in the journal.” Miriam’s and Ezra’s visits were noted without the chime the others ring. At Eliab’s landing a clear passage, and one his cargo blocks, showed a place’s pin where the rest of the work shows the scroll.
+
+**After:** “Adina’s company remembered.” and “Dalia’s welcome remembered.”, as Ruth’s, Hannah’s, Miriam’s and Ezra’s already read, and “You stand a while by the gate.”, “by the landing.” or “by the lookout.” at the places. All of them chime, and the landing’s work shows the scroll.
+
+**Seen:** Every notice, mark and sound of a journey played through the game’s own rules, listed in order.
+
+**Test:** `visit-notices.test.ts`, two tests over all eleven visits, which fail on the old code.
+
+## The Satchel tab lights for what is new in it · 2026-12-31
+
+**Before:** The Satchel tab flashes while something new waits in it, but it went by the mark on the notice, which a thing set down shares with a thing taken up. Setting the filled jug on the courtyard table left the tab flashing over empty hands until it was opened. Filling the jug also raised “+1 Item”, though it is the same jug.
+
+**After:** The tab and the “+1 Item” both go by what has come into the satchel or the hands. The tab goes dark when everything has been set down or handed over, and when another journey is begun or loaded.
+
+**Seen:** In a browser, the jug set on the courtyard table: the tab flashed before, and does not now. Taking up the mended net still lights it.
+
+**Test:** `tab-flash.spec.ts`, “a thing set down never lights the Satchel tab”, which fails on the old code; `gains.test.ts` for the count.
+
+## Water sounds only where there is water · 2026-12-31
+
+**Before:** Every reach of the hand played the jug’s splash: looking over a resting place, moving Eliab’s nets and jars, trying his crossing and making room in the gathering. Ruth’s two clues, her pouch known by its stitching, the spring’s two observations, Tamar’s recollection and the landmark it leads to, and the visits after “Through the roof” and “At the gate” were noted in silence, where the same things on the lake, at the landing and for the two road markers ring a chime. “Peace, be still” opened with that chime, and the other three accounts with nothing.
+
+**After:** Filling the jug and testing the channel splash; the rest knock as a thing set down. Whatever is noted rings the chime. All four accounts, and a replay of any, open with the turn of a page.
+
+**Seen:** The sound chosen for every authored action of the lanes, the farm and the road, listed side by side. The sounds themselves are as they were; nobody has listened to them through a speaker since.
+
+**Test:** `audio.test.ts`, three new tests: where water is heard, what rings, and how an account opens.
+
+## The answers to one question wear one mark · 2026-12-31
+
+**Before:** Choosing a rope lashing for the landing bench showed a place’s pin, and choosing a wooden brace the story’s scroll. Neri’s choice of routes showed the pin where Amos’s and Hannah’s showed the scroll. At Eliab’s landing a moved cargo showed the pin and a moved plank the scroll. A journey loaded again showed the scroll, where one saved or imported showed the disk.
+
+**After:** The choices and the landing’s work show the scroll. A loaded journey shows the disk.
+
+**Seen:** The mark inferred for every authored notice of the lanes, the farm, the road and the neighbors, listed side by side.
+
+**Test:** `interface-hud.test.ts`, “marks the answers to one question alike”, which fails on the old code.
+
+## A story taken up wears the story’s mark · 2026-12-31
+
+**Before:** A notice’s mark is inferred from its words. “Story tracked · A way remembered.” showed the quill of a memory written down, as did “Village story begun · An ordinary morning…”, and “Into the deep · Make room on the shore.” showed a place’s pin. Every other story tracked shows the scroll.
+
+**After:** All of them show the scroll. A story’s completion, which writes a memory, keeps the quill.
+
+**Seen:** The mark inferred for all sixteen stories when tracked, before and after.
+
+**Test:** `interface-hud.test.ts`, the test of a notice’s kind, which fails on the old code.
+
+## The words about guidance have their column’s width · 2026-12-31
+
+**Before:** In Settings, wherever the page has two columns, the words under “Exploration guidance” stood beside a menu as wide as its longest choice: at 700px wide they had 102px of 303, and in large text ran to eleven lines. The songs’ names stayed at 12px in large text.
+
+**After:** In a column up to 400px wide, and up to 480px in large text, the words take the whole width and the menu stands beneath them, as on a phone. The songs are 18px in large text, in Settings and in the Music tab.
+
+**Seen:** In Chromium with a mouse from 700 to 1366px wide and by touch from 360 to 1024px, in both sizes. The Music tab at 1024×560 to 1440×900: no name wraps, and the tab is as tall as the others.
+
+**Test:** `type-sizes.spec.ts`, the new test that the words about guidance have the width of their column, which fails on the old styles.
+
+## Large text reaches the scenes and places to choose · 2026-12-31
+
+**Before:** With Reading size at Large, the names in the Gospel scene library stayed at 12px beside headings of 18, and so did the places a neighbor’s talk lists and its “Show a more specific hint”. In a piece of work’s own window the same list was already 18px. On a phone a scene’s name on two lines was set left, with the others centered.
+
+**After:** All of them are 18px, the scene numbers too, and every scene’s name is centered.
+
+**Seen:** In Chromium with a mouse at 1366×768 and 1100×700 and by touch at 390×844 and 360×740, in the library, with Eliab and with Tamar.
+
+**Test:** `type-sizes.spec.ts`, the new test for the scenes and places there are to choose, which fails on the old styles.
+
+## The route’s bar keeps to one line on a short screen · 2026-12-31
+
+**Before:** An earlier change on this branch evened the lines of the saved route’s bar with `text-wrap: balance`, which also undid the rule that keeps it to one line on a short screen. At 844×390 it grew from 68 to 83px, squeezed the list above it by four, and left “More below ↓” up with nothing below.
+
+**After:** Only the style of wrapping is set there, and the bar is 68px again.
+
+**Seen:** In Chromium at 844×390, with the list and the bar measured before and after.
+
+**Test:** `nearby-actions.spec.ts`, the test that “More below” goes when the notice that raised it does. It failed in a production run on the earlier change, and passes now.
+
+## A saved route’s dot ends its line · 2026-12-31
+
+**Before:** On a touch tablet 1024px wide the saved route’s bar broke as “The scoop rack” over “· It is close by.”, the second line starting with the dot. Windows, notices and the chatbox already kept the dot at the end of the first line.
+
+**After:** The route’s bar does too.
+
+**Seen:** In Chromium by touch and with a mouse at eight widths from 360 to 1366px. With a mouse that line did not wrap at any of them.
+
+**Test:** `route-recap.spec.ts`, the new test that no line begins with the dot, which fails on the old code by touch at 1024px; `travel-status.test.ts` checks the words.
+
+## A large tablet names its own gesture · 2026-12-31
+
+**Before:** On a touch screen over 1200px wide, the row at the foot said “Right-drag to look”, while Help on the same screen says “Drag with two fingers”. While that row said “Tap a name to speak.”, both hints broke over two lines.
+
+**After:** It says “Two fingers to look” by touch and “Right-drag to look” with a mouse. Its column is 448px wide there instead of 400, so each hint keeps one line, and a notice beside it still keeps clear.
+
+**Seen:** In Chromium and WebKit by touch at 1280, 1366 and 1600px wide, ashore; on the water in Chromium.
+
+**Test:** `tablet-foot.spec.ts`, the new test for a large tablet, which fails on the old code; the test that the list and the notice leave the traveler in sight now covers 1366×1024 too.
+
+## The story filter keeps its line on a smaller phone · 2026-12-31
+
+**Before:** The journal’s story filter stands on its two buttons’ line from 700px of width. On a phone held sideways at 667×375 it took a line of its own, with half the row empty beside it, and no memory was in view below.
+
+**After:** It stands on that line from 600px.
+
+**Seen:** In Chromium from 480 to 844px wide, by touch and with a mouse. With a mouse’s scrollbar at 600px there is not quite room, and it goes to a second line as before.
+
+**Test:** `panel-room.spec.ts`, the test that the journal’s buttons keep their place, now at 667×375 too; it fails on the old styles.
+
+## “Open story” opens on the story · 2026-12-31
+
+**Before:** “Open story” went to the top of the journal’s Stories page, and the story lay below the page’s tabs and filters. On a phone held sideways those filled the window, and nothing of the story was in view; at 360×640 its name was, and not one of its steps.
+
+**After:** Where the tabs and filters take half the page and the story does not fit in the rest, the page opens at the story’s head, with the tabs a short way above. On a larger window nothing moves.
+
+**Seen:** In Chromium with “Through the roof”: from its head at 844×390, 667×375, 390×844, 360×640 and 1280×640; below the filters, as before, at 1440×900 and 768×1024.
+
+**Test:** `journal-refresh.spec.ts`, “a story opened by name is in view, with the filters above it where there is room”; it fails on the old code.
+
+## A large talk has room on phones and tablets · 2026-12-31
+
+**Before:** With Reading size at Large, a talk’s window grew on a desktop alone. On a phone 390×844, 353px of the screen stood open above Simon’s words and two of his three answers were out of sight; on a tablet 1024×768 the last was cut.
+
+**After:** In a window taller than 700px a large talk may take 69% of the height, up to 500px on a tablet. Lower windows are as they were: there a taller box hid the people speaking.
+
+**Seen:** In Chromium’s phone emulation, Simon’s talk goes from 140px past its window to 39px at 390×844 (the line saying where the words come from), and to none at 430×932, 768×1024, 820×1106 and 1024×768. Ezra’s fits at each of those, and at 360×740, where Simon’s still scrolls. Simon or Ezra and the traveler stand in view above the box at every size looked at, from 360×740 to 1024×768.
+
+**Test:** `panel-room.spec.ts`, “a story’s talk in large text has the room a phone or a tablet can give”; it fails on the old styles.
+
+## Large text reaches a word about a thing · 2026-12-31
+
+**Before:** With Reading size at Large, a talk with a person is set at 24px, answers and all. A word about the well, the olive trees or the drying rack was not: on a laptop its answer stayed at 18px under 24px words, and on a phone or a tablet choosing Large changed nothing in it.
+
+**After:** Both are set alike. A window too low for it, or the narrowest phone, keeps 18px for both.
+
+**Seen:** In Chromium at 1920×960, 1366×641, 1280×720, 1024×600, 900×560, 768×1024, 390×844, 360×640, 844×390 and 320×568, at the rack, the well and the olive grove: none of the three scrolls.
+
+**Test:** `type-sizes.spec.ts`, “the large reading size reaches a word about a thing, and its answer”, on both projects; both fail on the old styles.
+
+## A long talk’s words keep clear of its scrollbar · 2026-12-31
+
+**Before:** In the classic frame a neighbor’s talk that scrolls had its bar inside the window’s margin, with nothing between: the answer’s frame touched the bar, and Neri’s words came within a pixel of it. Every other window’s page leaves 14 to 22px.
+
+**After:** The bar stands at the window’s edge, as the journal’s does, with 20px between it and the words. No talk’s words are any narrower.
+
+**Seen:** In Chromium with Eliab and Neri at 1280×640 and 1024×600, and with Simon and Hannah, whose talks there need no bar.
+
+**Test:** `stone-scrollbar.spec.ts`, “a long talk’s words keep clear of its scrollbar”; it fails on the old styles.
+
+## A story’s small line breaks evenly · 2026-12-31
+
+**Before:** In the journal’s Stories on a phone 390px wide, the small line over a story’s name took two lines for eight of the sixteen, with a last word such as “POUCH” alone on the second.
+
+**After:** Such a line breaks evenly, as headings and buttons do.
+
+**Seen:** In Chromium’s phone emulation at 320, 360, 390 and 430px wide, on Your journey and Stories: no optional story’s second line is shorter than three quarters of its first but “Optional · Walk with Amos” at 320px. At 430px none wraps.
+
+**Test:** `pixel-grid.spec.ts`, “the small line over a story’s name breaks evenly”, on both projects; both fail on the old styles.
+
+## A scene steps away for the satchel too · 2026-12-31
+
+**Before:** In the classic frame a scene’s page steps away whole when Emotes or Music opens in its corner. For the satchel, in the same corner, it stayed: half of it showed beside the satchel, out of use until the satchel was closed. And a route kept for later said “Your destination is in this region.”, with “region.” alone on a second line.
+
+**After:** It steps away for all three, and Escape gives back the page and its button. The journal, the map or the controls opened from the satchel have the page behind them again. The route says “It is close by.”, and where such a line does wrap it breaks evenly.
+
+**Seen:** In Chromium at 1440×900 in the account at the gate, with Emotes, the satchel, Music and the journal opened and closed in turn.
+
+**Test:** `emotes.spec.ts`, “a scene’s reading steps away from the docked satchel too”; it fails on the old code. `travel-status.test.ts` and `navigation-pause.spec.ts` hold the route’s words.
+
+## Large text reaches the chatbox · 2026-12-31
+
+**Before:** With Reading size at Large, the chatbox’s messages and the traveler’s own line stayed at 12px, though it is there that a notice already gone is read again.
+
+**After:** Both are 18px in the same frame, which shows five such lines. The state of the save beside them stays a caption.
+
+**Seen:** In Chromium at 1440×900 and 1024×600: lines that are too long wrap, the box scrolls and keeps to its newest line, and a sentence longer than the field moves along as it is typed. At 18px letters the field’s old height shaved a row of pixels from the top of “b” and “f”; it is two pixels taller, and its row is not.
+
+**Test:** `type-sizes.spec.ts`, “large reading reaches the chatbox and the line said there”; it fails on the old styles.
+
+## Large text reaches notices · 2026-12-31
+
+**Before:** With Reading size at Large, a notice stayed at 12px, though it is gone in a few seconds, and so did the words of the Rest tab and most of Settings itself: the notes beside the saved journeys, and what each choice is called and does. On upright windows 641 to 840px tall a scene in large text rises nearly to the menus, and even the small notice lay over its heading, by 23px at 641×640.
+
+**After:** Notices, those words in Settings and the Rest tab’s are 18px; the tab’s stay small in a window under 600px tall, where they just fit. On a phone narrower than 360px, in a window lower than 600px, in the top bar, and over a scene in those upright windows a notice keeps its small letters. Over such a scene it stands right beneath the menus.
+
+**Seen:** In Chromium and its phone emulation, a 95-character notice over the world, the journal, a story’s talk, work at the landing, a neighbor’s talk, a Gospel scene, the Emotes panel and the lake, at up to five desktop sizes and six phone and tablet sizes. None was cut or left the screen, and none lay over the menus, the talk, the work or the scene.
+
+**Test:** `type-sizes.spec.ts`, “large reading reaches notices, the notes beside the saved journeys and the Rest tab”, and `scene-landscape.spec.ts`, “a notice clears a scene’s heading in large text”. The first fails on the old styles on both projects, the second on the desktop.
+
+## Large text reaches the local map’s places · 2026-12-31
+
+**Before:** With Reading size at Large, the journal’s people and places and the journey chart’s grew, but the list beside a local map stayed at 12px under a line of 18px.
+
+**After:** Its names and notes are 18px too. The maps’ keys stay small captions, as the chart’s is. On a phone under 480px wide the list stands in one column at that size, rather than two with a word or two to a line.
+
+**Seen:** The shore’s and the road’s maps at 1440×900, 1280×800, 1280×720, 1366×641 and 1920×1080 in Chromium, and at 320×568, 390×844, 844×390 and 820×1180 in its phone emulation. No entry runs off the side, and the desktop window itself still does not scroll.
+
+**Test:** `type-sizes.spec.ts`, “large reading reaches an empty satchel, both maps’ places and the journey map’s note”, on both projects; both fail on the old styles.
+
+## A talk in large text is seen whole · 2026-12-31
+
+**Before:** In the classic frame a talk in large text was held to the height a small one is. Simon’s, with three answers, needs 495px and had 432 at 1440×900 and 440 at 1920×1080, so the window’s foot cut the box its answers stand in.
+
+**After:** In large text a talk may take 500px, or 69% of a lower window.
+
+**Seen:** Simon’s talk in Chromium at 1440×900, 1280×800, 1280×720, 1600×900 and 1920×1080 is whole; at 1366×641 all three answers are, and the line under them scrolls. Nobody in the scene was covered. Of the 21 first talks in a third of the kept saves, those that scroll at 1440×789 fell from five to two, both of them Eliab’s with the landing’s plan.
+
+**Test:** `panel-room.spec.ts`, “a story’s talk in large text is seen whole”; it fails on the old styles.
+
+## A story’s answers come with their heading · 2026-12-31
+
+**Before:** In the story’s own talks “Select an Option” stood over an empty box while the answers faded in, over 0.26s after a wait of 0.12s. A neighbor’s answers came at once.
+
+**After:** The story’s do too.
+
+**Seen:** The beached boat’s observation at 1024×768 in Chromium: both answers were at no opacity when the box appeared, and are at full opacity in the first reading now.
+
+**Test:** `panel-room.spec.ts`, “a story’s answers stand under their heading from the first”, on both projects; both fail on the old styles.
+
+## A map speaks of people only where there are some · 2026-12-31
+
+**Before:** Every local map was headed “Local people and places” and asked the traveler to “Choose a person or place”. Out on the lake and at the reed landing there are only places.
+
+**After:** There they read “Local places” and “Choose a place to approach it.” The other maps are unchanged.
+
+**Seen:** The lake’s and the reed landing’s maps with the old words, in Chromium’s phone emulation; the new words were read by the test.
+
+**Test:** `campaign-map.spec.ts`, “a map speaks of people only where there are some”, on both projects; both fail on the old code.
+
+## Dark surfaces scroll on a stone bar under a finger · 2026-12-31
+
+**Before:** Under a mouse every bar is stone. Under a finger all of them were the parchment’s tan, so a pale strip stood beside the work on a phone, the list of actions held sideways, the opened story card and the title card.
+
+**After:** Those four scroll on the stone bar’s colors. Windows on parchment keep their tan one.
+
+**Seen:** The working landing and the list of actions at 844×390 in WebKit’s phone emulation, before and after. The story card’s and the title card’s bars were read from their styles, as neither needed one at that size. Firefox has its own rule for this and was not looked at.
+
+**Test:** `nearby-actions.spec.ts`, “under a finger a dark surface scrolls on a stone bar”; it fails on the old styles.
+
+## A landing’s three choices share one row · 2026-12-31
+
+**Before:** Coming in to a landing by boat, “See the landing” stood on a row of its own under “Dock and step ashore” and “See connected places”, with room for it beside them. On a sideways phone the window’s fold cut it in two and the page scrolled by 33px; on an upright phone it stood 14px below the others’ 10px.
+
+**After:** It is one of the same row of choices, and wraps with them at the same gap.
+
+**Seen:** Capernaum’s landing from the boat, in Chromium at 844×390, 667×375, 390×844, 820×1180, 1280×720 and 1366×641: one row at every width but 390, where the three stand 10px apart, and nothing scrolls at any of them.
+
+**Test:** `type-sizes.spec.ts`, “a landing seen from the boat keeps its three choices in one row”, on both projects; both fail on the old code.
+
+## What is carried is a plain line in a phone’s talk · 2026-12-31
+
+**Before:** With something in the traveler’s hands, a talk on a phone put “In your hands: Filled jug” in a box between the speech and the answers. At 390×844 the answer’s frame covered its foot, and at 430×932 Ruth’s talk scrolled by 2px.
+
+**After:** It is a plain small line under the words in every frame, as the classic frame’s talk already had it.
+
+**Seen:** Ruth’s talk with the filled jug, in Chromium’s phone emulation: at 390×844 the line ends 16px above the answer, where the box ended 10px below its top; at 430×932 nothing scrolls. Also pictured at 360×740, 844×390 and 820×1180.
+
+**Test:** `panel-room.spec.ts`, “what is carried is a plain line clear of the answers on a phone”; it fails on the old styles.
+
+## What is within reach is dark stone on a phone too · 2026-12-31
+
+**Before:** On a phone, a tablet and a sideways phone the list of what is within reach lay on a reading menu’s parchment, a pale slab between the story card, the nearby action and the hints, which are dark stone. The classic frame’s list already matched them. In every frame a pressed choice gave no sign, though the action beneath it sinks a pixel.
+
+**After:** The list wears the same stone, orange heading, yellow choices and cyan things everywhere, its cut edge on a sideways phone matches its new border, and a pressed choice sinks a pixel.
+
+**Seen:** Pictures at 390×844, 320×568, 844×390 and 820×1180 in the bakehouse and at the landing, in Chromium’s phone emulation. The list’s ground went from rgb(196, 176, 135) to rgb(62, 53, 41), beside a story card of rgb(52, 45, 35).
+
+**Test:** `nearby-actions.spec.ts`, “what is within reach is the same dark stone as the action beside it”, on both projects; both fail on the old styles.
+
+The bar this list scrolls on under a finger, between a phone’s width and the classic frame, kept the parchment’s tan at first; it is now the stone bar’s colors, seen in WebKit’s phone emulation at 820×600 and read by the same test.
+
+## Work at the landing is seen whole on a small laptop · 2026-12-31
+
+**Before:** At 1280×631 the pages of work beside the landing ran past the panel: the wet stone’s by 26px and the cargo’s by 52px, for two folded headings at their foot, and the crossing plank’s by 158px, with the end of the plan among what was hidden.
+
+**After:** Under a mouse, in windows up to 700px tall, the rows of a piece of work stand closer. The wet stone’s and the cargo’s pages are seen whole, and the other two show the whole plan. Large text and touch keep their room.
+
+**Seen:** On the dev server, all five pages at 1280×631. The spring’s and the farm’s pages of work already fitted there.
+
+**Test:** `panel-room.spec.ts` measures two of the pages in three windows.
+
+## The courtyard table is read whole on a small laptop · 2026-12-31
+
+**Before:** With the jug in hand the table’s page ran 22px past a 1280×631 window, and its last button, “Work in the world”, was cut in two.
+
+**After:** The one line about what is carried takes 12px less, and on a short window the gap under it closes up. The page is seen whole from 1280×631.
+
+**Seen:** On the dev server at 1280×631. The other places’ pages were measured there too, from twelve saved journeys: only the way home’s pages at the farm and the shore, which are long, still scrolled.
+
+**Test:** `panel-room.spec.ts` measures the table’s page in three windows.
+
+## A neighbor’s words are read whole on a small laptop · 2026-12-31
+
+**Before:** A neighbor’s talk was held to about half the window, though the story’s own dialogue may take 64% of a short one. At 1280×631 the line that says where Ruth’s words come from lay 28px below the fold, for the price of a scroll bar and “More below”. With the jug in hand, “In your hands: Filled jug” stood in a box of its own between her words and the answer, and pushed that line further down.
+
+**After:** Both kinds of dialogue have the same limit in a short window, and take only what they need. What is in the traveler’s hands is a small centered line, as a neighbor’s other notes are.
+
+**Seen:** On the dev server, the first words of 68 talks from the saved journeys at five sizes of window, from 1280×600. At 1280×631 only long talks of Eliab, Joel, Tamar and Neri still scrolled.
+
+**Test:** `panel-room.spec.ts` reads Ruth’s words from two saves in three windows.
+
+## A map’s key names only the marks on it · 2026-12-31
+
+**Before:** The local map’s key always listed “People” and “Story to begin”, on the open lake and in the reeds as well, where there is neither. The journey map’s key explained “Visited” to a traveler who had been nowhere else, and “Not yet visited” to one who had been everywhere.
+
+**After:** Each key lists the marks its own map has. A blue dot stands in place of a person’s yellow one, so where every person has a story to begin, “People” is not listed.
+
+**Seen:** On the dev server, the local maps of the crossing, the farm, the gathering house, the bakehouse, the lanes and the shore, each beside its key.
+
+**Test:** `campaign-map.spec.ts` compares three local maps with their keys, and `campaign-map.test.ts` four journey maps.
+
+## The side tabs keep their height, and the shore’s key is whole · 2026-12-31
+
+**Before:** Beside the working landing four things are within reach, a list too tall to stand over even the smallest side tab on a small laptop, so it steps away. Its height was still counted: at 1280×631 the satchel, Rest, Emotes and Music all shrank to 170px for a list out of sight, with open water above them. In the bakehouse, with a list and a nearby action both standing, the last row of gestures was cut by 47px. And once there was a next stop, the key to the shore’s map ran to a second line, which the foot of a laptop’s window cut through.
+
+**After:** A side tab gives up height only for what still stands above it. Where it is that short, the gestures go five to a row, whatever the window. The map’s key closes up a little in windows up to 780px tall, and is read whole from 631px.
+
+**Seen:** On the dev server: the satchel and Rest beside the landing and Emotes in the bakehouse at 1280×631, and the shore’s map from three saves in fifteen sizes of window.
+
+**Test:** `emotes.spec.ts` measures three tabs beside the landing and the gestures in the bakehouse, `campaign-map.spec.ts` the key in four windows, and `under-side.test.ts` the height given up.
+
+## Every gesture in view under a list of what is within reach · 2026-12-31
+
+**Before:** The Emotes panel gives up height to the list of what is within reach, as the satchel does, and with that list above it “Yes” and “No” were cut: by 13px at 1280×631 and by 6px at 1100×700.
+
+**After:** On a small laptop each gesture gives up a little of the room about its picture, and the panel goes to four and five in a row a little sooner, by how short the list can make it. All fourteen are in view from 570px tall.
+
+**Seen:** On the dev server in twenty sizes of window, with the pouch’s resting place in reach. Music and Rest were measured too: Music fits from 616px tall, Rest from 569px.
+
+**Test:** `emotes.spec.ts` measures the panel under the list in seven windows.
+
+## A laptop’s docked satchel fits, and stops saying “More below” · 2026-12-31
+
+**Before:** The docked satchel gives up height to the list of what is within reach. With something in hand at 1280×631, 23px of it were out of sight, most of “Find the return point” among them, and between 666 and 719px tall it grew a scroll bar for a few pixels. As the list left and the tab grew back, “More below” stayed where its foot had been, across the words of a page shown whole.
+
+**After:** In that shorter frame the gaps between the lines close up, and the empty strip of spaces steps aside, so both ways on are in view. “More below” is looked at again whenever the tab changes height. Below about 630px tall the tab still scrolls while the list is there, and says so.
+
+**Seen:** On the dev server with five carried things in eleven sizes of window.
+
+**Test:** `satchel-menu.spec.ts` rows clear of a landing with the satchel open, and measures the tab in five windows.
+
+## The title card stands whole in a laptop’s window · 2026-12-31
+
+**Before:** A returning traveler’s title card was a few pixels too tall for the window a laptop’s browser leaves: 21px at 1280×631, 11px at 1366×641 and up to 30px between 690 and 719 tall. It grew a scroll bar and “More below” for them, with every button already in view.
+
+**After:** Lines that a returning traveler has read before step aside one after another as the window gets lower: the opening’s words, “A quiet adventure”, then the note on the four chapters. From 560px tall, in any window wider than 700px, the card needs no scroll bar, with an interrupted replay from 590px. Opening “Where you left off” still scrolls and says so.
+
+**Seen:** On the dev server at heights from 540 to 800px and widths from 500 to 1440px, with a first traveler’s card and three saved journeys.
+
+**Test:** `opening.spec.ts` measures the card at eleven heights.
+
+## The storm breaks up the rings about the boats · 2026-12-31
+
+**Before:** In “Peace, be still” the disciples’ boat sat inside smooth, evenly spaced rings at the height of the storm, drawn stronger than on calm water. The two other small boats had none, even in the great calm.
+
+**After:** All three boats have rings while they rest on quiet water, as boats do everywhere else in the game. The rings fade as the wind rises and come back with the calm.
+
+**Seen:** On the dev server at high quality, all seven scenes of the account.
+
+**Test:** `departure-shore.test.ts` reads the rings about each boat in every scene.
+
+## Boats leave a wake, and all of them ride the swell · 2026-12-31
+
+**Before:** Boats off Capernaum bobbed at their moorings, but the traveler’s boat, and the one waiting at each landing, lay as still as if they were built on the lake. A boat under way left nothing behind it, and at high quality carried the rings of a boat lying still along with it.
+
+**After:** Every boat afloat rides the same swell in its own time, the traveler’s broad hull rolling a little less so that no water shows over its boards. A boat under way leaves short painted strokes parting from either side of its stern. They lie where it passed, bend where it came round, and fade in two seconds. Its rings fade as it gathers way and come back as it lies still. So do the boats of the lake account, and those putting out in the storm account until the wind rises. With motion paused there is neither.
+
+**Seen:** On the dev server, the crossing and all the scenes of both accounts in which boats move.
+
+**Test:** `wake.test.ts` rows, drifts, turns and goes astern; `departure-shore.test.ts` finds the storm account’s wakes left behind with the shore, and gone once the wind rises; `rowing-restart.test.ts` finds the traveler’s hull on the swell, and level with motion paused.
+
+## The traveler’s boat gathers way and runs on · 2026-12-31
+
+**Before:** On the lake the boat went as someone on foot does: at its full 3.25 meters a second in the frame a key was pressed, and dead still in the frame it was let go. It stopped as short against the bank, and its wake sprang up and dropped with it.
+
+**After:** It gathers its pace over about two thirds of a second and, once the oars rest, runs on for about a meter. It slows as it comes to its mark, which it still reaches exactly, and as it nears the land, and is carried a little wide of a corner where there is water. The wake keeps to its pace. With motion paused it goes and stops as before.
+
+**Seen:** Rowed about the open lake on the dev server, its pace rose and fell evenly with every press.
+
+**Test:** `rowing-restart.test.ts` sets off, runs on, holds a course and rows at the bank, with no leap in pace between frames.
+
+## The healed man reaches home without turning about · 2026-12-31
+
+**Before:** Coming to the end of the lane he went home by, in Mark 2, the man with his mat stood exactly on his mark and was still asked to face it: he turned right about, to where he had come from.
+
+**After:** Over the last of the way he keeps his heading, and stands so.
+
+**Test:** `roof-house.test.ts` follows him all the way home, however early the page is turned, and finds him facing along the lane.
+
+## Butterflies fly the way they face · 2026-12-31
+
+**Before:** A butterfly coming down to its flower stopped dead in the air, then slid sideways onto it, and left the same way. In flight it now and then came almost to a stop and was whipped round, by as much as 164° in one frame.
+
+**After:** It rounds its flower with a flutter to either side, slows as it comes down, faces the flower as it does, shuffles round while it basks and leaves the way it faces. It never turns more than 11° in a frame.
+
+**Test:** `butterflies.test.ts` follows each for a minute: no leap in pace, no snap round, and no flying askew.
+
+## Animals edge off a wall instead of being thrown from it · 2026-12-31
+
+**Before:** An animal that turns beside a wall is moved back so that its nose stays out of it. It was moved as fast as the quickest trot, and at a corner the push changed its mind about which side to use: a sheep by Nain’s gate shot a meter sideways in a third of a second. Over four minutes in four places there were a hundred and eleven such jolts.
+
+**After:** It keeps to the side it began on, gives way at a gentle pace, and its legs step as it goes. Three short ones are left, and no nose comes nearer a wall than before.
+
+**Test:** `wildlife-scene.test.ts` already kept noses out of walls and people in four places; it now also allows less than a second of hurried pushing in six minutes of each.
+
+## A hurrying dog reaches out instead of blurring its legs · 2026-12-31
+
+**Before:** An animal’s legs kept strict time with the ground at every speed. A dog trotting after the traveler took nearly five strides a second, and a frightened hen as many, so that their legs whirred.
+
+**After:** At a walk the feet still keep to the ground. Past the pace a body of its size steps at, an animal covers more ground with each stride, as people here do when they run: the dog takes about three a second.
+
+**Test:** `wildlife.test.ts` holds every kind’s walk to its stride and its strides to a smooth rise with speed; `wildlife-scene.test.ts` counts a dog’s strides as it trots after a traveler.
+
+## Animals come to their pace, and slow from it · 2026-12-31
+
+**Before:** An animal went at its whole pace in the first frame of a walk and stood dead still in the last. It showed most in the village dogs: one that took to the traveler was trotting at nearly three meters a second at once, and stopped from that in one frame at their heel, on the way home, or when it had had enough.
+
+**After:** Each comes to its pace over a third of a second and slows to a stand over as long. A dog slows toward the traveler’s heel, walks along behind someone slower than itself at their pace, and falls behind over the last of its ground rather than halting at the edge of it.
+
+**Seen:** The market dog on the shore, its speed read frame by frame: it sets off gradually. Coming round close beside a wall its body still swings a hand’s breadth, as it turns about its nose there.
+
+**Test:** `wildlife.test.ts` follows an animal through five minutes of walks, and a dog to the traveler’s heel, along behind them, by a way found for it, tired on the way and led off its ground, and allows no leap in its pace.
+
+## Amos and Neri turn to their way before they take it · 2026-12-31
+
+**Before:** Waiting for a traveler who had fallen behind, Amos and Neri look round for them. Once the traveler caught up, each set off that instant with his back to where he was going, and came round as he went.
+
+**After:** He takes half a second to turn to his way, and then goes. It is the same half second with motion paused, so an escort still goes exactly as far either way.
+
+**Test:** `companion-leash.test.ts` and `npc-locomotion-clearance.test.ts` stand the traveler behind each of them and allow no step against the way he faces; the first also compares the walk with motion paused, step for step.
+
+## Whoever was greeted turns before walking on · 2026-12-31
+
+**Before:** A greeting over, a street neighbor or the well’s tender went on at their whole pace in the first frame, whichever way they had turned to the traveler: sideways, or backward from someone behind them, until they had come round.
+
+**After:** They stand until they are turned to the way they go, and come to their pace over the first steps.
+
+**Test:** `activity-motion.test.ts` follows both on from a greeting, one of them from behind, and allows no step against the way they face and no leap in pace.
+
+## The notice names the errand the card names · 2026-12-31
+
+**Before:** Going back to the main story before the first errand was done said “Main story tracked · Into the deep”, beside a card headed “A place by the water”.
+
+**After:** The notice says “A place by the water” until that errand is done, as the card does.
+
+**Seen:** The two names side by side in a new journey, before.
+
+**Test:** `track-label.test.ts` compares the notice with the card’s heading before and after the errand.
+
+## The shore’s things lie there from the first day · 2026-12-31
+
+**Before:** A basket of spare cord by the well and a sewing pouch by the nets appeared together in the frame the first chapter was completed in, a few steps from the traveler.
+
+**After:** Both are there from the start of a journey, and answer Examine as what they are until somebody has a use for them. The neighbors who come up to the gathering, one of whom would have walked through the basket, go round it, and straighter than before.
+
+**Seen:** Both from close by in a new journey at 1280×800.
+
+**Test:** `work-brings-people.test.ts` finds the same things lying on the shore in a new journey as at the end of the chapter; `shore-gathering.test.ts` keeps everyone clear of the basket.
+
+## Loose ropes lie in loops · 2026-12-31
+
+**Before:** The rope Simon asks to have coiled was a thin zigzag in nearly the path’s own color, hard to find at any distance. The one across the entrance to Eliab’s landing was a stick with a bend in it.
+
+**After:** Each is as thick as a rope, darker than what it lies on, and falls in loops: one from its post across the path, the other over the landing’s first stone.
+
+**Seen:** Both from close by in a new journey at 1280×800.
+
+**Test:** `loose-rope.test.ts` has them lying flat and drawn in short lengths, with no corner in the line a rope takes.
+
+## A traveler comes down to the cove’s fire · 2026-12-31
+
+**Before:** The traveler who rests by the cove’s shelter was on the bench in the frame that the crossing or Mark’s account was finished in, a few steps from whoever finished it.
+
+**After:** They come down through the olives behind the cove, in past the end of the bench, and sit to the fire. Come back to later, or with motion reduced, they are there already.
+
+**Seen:** The account’s reflection chosen at 1280×800, and the traveler watched from the olives to the bench.
+
+**Test:** `work-brings-people.test.ts` finishes the crossing and the account and follows them down.
+
+## Whoever the traveler is going to is met on the way · 2026-12-31
+
+**Before:** Sent to someone who was walking, the traveler went to where they had been when they were clicked. Meeting them halfway, the traveler ran past them, and came back.
+
+**After:** The walk ends where the two meet, a step and a half apart and with nothing between them.
+
+**Test:** `navigation.test.ts` for what counts as meeting; `talk-to.test.ts` has a neighbor walk toward the traveler, who used to pass them.
+
+## James and John walk onto the shore · 2026-12-31
+
+**Before:** As the talk with Simon closed on “I’ll help make room on the shore”, James, John, an empty basket and a loose rope were there in one frame. Simon had just said that the basket and the rope were lying about.
+
+**After:** The basket is by Miriam’s stall and the rope across the path from the start, and each answers Examine as what it is. James comes down the lane from the north, and John along the shore from the south, to where they stand. Their names go with them, and either can be talked to on the way. Come back to later, or with motion reduced, they are there already.
+
+**Seen:** The talk with Simon taken to its end at 1280×800, and both watched to their places; James followed and met on his way.
+
+**Test:** `shore-gathering.test.ts` has the basket and the rope lying there in a new journey, and follows James and John over ground that can be walked to the places they are found in later.
+
+## A neighbor on the way stops to answer · 2026-12-31
+
+**Before:** Greeted on their way to a bench or a table, a neighbor walked on without a look, saying that the bench they had not reached was a good one.
+
+**After:** They stop, turn to the traveler and give a neighbor’s greeting, and then turn back and set off again. What they have to say of the place is kept until they are there.
+
+**Seen:** One of the two on their way to Hannah’s table greeted just inside the door, at 1280×800: she stopped and answered, and then went on to the table and stood by the bench.
+
+**Test:** `work-brings-people.test.ts` greets each of them two seconds in, and holds them standing and turned to the traveler, and still brings them where they were going; `talk-to.test.ts` holds what is said on the way and after.
+
+## Finished work brings people to it on foot · 2026-12-31
+
+**Before:** The neighbors for whom a piece of work is done were there in the frame it was finished in. One was suddenly on the mended landing bench beside the traveler sitting on it to try it; two were at Hannah’s table, two at Leah’s resting place, one kneeling at the spring, two at the door on the way home, and one on the bench of the gathering house as the account there was reflected on.
+
+**After:** They come. One strolls along the shore to the bench, two step in at Hannah’s door and round the bench to her table, two turn in from the road at the farm, one comes down the road and round to the basin that was filled, two walk up the lane from the west, and one steps in at the gathering house’s door. Each then sits, kneels or stands as before. Come back to later, or with motion reduced, they are there already. Leah, who said there was “company” at the place before anyone had reached it, now says that travelers can stop there.
+
+**Seen:** All six finished in the game at 1280×800 and watched until they were settled.
+
+**Test:** `work-brings-people.test.ts` finishes each, with the spring let either way and the resting place on either side, and follows everyone frame by frame: in from a way off, no step longer than a walking one, over ground that can be walked, and to the very place they are found in later. All eight fail on the old code.
+
+## Amos sits down in the courtyard · 2026-12-31
+
+**Before:** With their walk done, Amos “rests in the shade by the courtyard wall”, said the quest card, his journal page and he himself. He stood in the middle of the lane, in full sun, some way from any wall; and he had asked for company because he was going there to sit. Neri does sit at the end of his road, but was put on his bench in a single frame, in the close view of the talk that finishes it. Ruth called the open courtyard “cool in the shade”.
+
+**After:** Each stays standing until the talk closes, then turns, walks to the bench and sits, and is found sitting there afterwards. With motion reduced he is simply on it. Amos has the near end of the bench by the courtyard table, and his words, his journal and the map say so. What is saved of their walks is unchanged.
+
+**Seen:** Both walks finished and spoken of again at 1280×800, and Amos on his bench from four sides close to, clear of Ruth beside him.
+
+**Test:** `walked-to-a-bench.test.ts` finishes both walks and follows each man frame by frame: no step longer than a walking one, and at the end the bench under him. It fails on the old code.
+
+## Arriving at the place that is there · 2026-12-31
+
+**Before:** The line under a place’s name as it opens promised things it does not have. The Galilean road had “a working spring”, which is choked until the traveler clears it; the lanes had “shared bread ovens”, though the only oven is Hannah’s, indoors; the cove lay “under split rock”, which stands on an island out in the lake; and the farm’s “place to rest” is what two of its stories go on to look for and to make.
+
+**After:** Each line tells of what stands there from the first visit to the last: a small spring, the smell of bread, the farm’s wheat and hives, the cove’s fire.
+
+**Seen:** The four arrivals at 1280×800.
+
+**Test:** `world-in-light.test.ts` holds each claim against what the place is built from. It fails on the old lines.
+
+## The first chapter describes its scenes too · 2026-12-31
+
+**Before:** Every scene of the later chapters can be opened to “Describe this scene”, which tells what is drawn. The ten scenes of Into the deep had “Pause and notice” instead: a thought about the passage and the journal’s summary of the verse, with nothing of the picture. Whoever could not see the boats, the net or the crowd was not told of them.
+
+**After:** All ten are described, in the scene and in the transcript, under the same words as the other three accounts.
+
+**Seen:** The ten scenes replayed at 1440×900, ten seconds into each, and described from what stood there. The opened fold was looked at in “More than the net can hold” at 1440×900, 844×390 and 390×844.
+
+**Test:** `scene-descriptions.test.ts` opens every scene of all four accounts and both places the description is given. It fails on the old first chapter.
+
+## Two scenes described as they are drawn · 2026-12-31
+
+**Before:** “Describe this scene” is all that some readers have of a picture. In “Other small boats” it said that oars rest beside the gunwales, while a rower was pulling each of the small boats. In “Words before the waiting room” it looked down through an opened roof that is no longer drawn by then, and left out the four who carried the man, who stand around him.
+
+**After:** Both tell what is there.
+
+**Seen:** All twenty-one scenes of the storm, the roof and Nain, replayed at 1440×900 and read against their descriptions. The other nineteen agreed.
+
+**Test:** `words-keep-up.test.ts` holds both. It fails on the old words.
+
+## Greetings that suit the place · 2026-12-31
+
+**Before:** Neighbors with no name share a few common greetings, said in turn wherever they are. So someone at the bakehouse table could tell the traveler “There is fresh bread at the bakehouse”, or warn of goats indoors; and a wayfarer by the fire at the cove, which is reached by water and lies in evening light, asked whether the road was dry and was “glad of the shade”. The travelers at Leah’s open patch, which has none, were glad of it too.
+
+Examine had slips of the same kind: goats, which keep to the road, the farm and the far shores, “would eat the nets too”; gulls watched nets where none hang; and at the cove a traveler “on the road” sat by a “field shelter” on the beach.
+
+**After:** Each greeting is left out where it would be wrong, and the last wayfarer is glad of the company. The Examine lines hold wherever they are read: the goat would eat your satchel, and the gull watches the water.
+
+**Seen:** Not looked at in the drawn game: only which of the lines are said has changed.
+
+**Test:** `chatter.test.ts` reads the greetings of each place, and the Examine line of every animal against where it lives; `talk-to.test.ts` greets someone in the bakehouse nine times over. The last two fail on the old code.
+
+## The README names what is on the screen · 2026-12-31
+
+**Before:** The README and the playtest guide sent the reader to “The road into Capernaum”, “Board for the lake”, “The familiar landing” and “Finish with summary”. None of these is written anywhere in the game any longer.
+
+**After:** They name “Continue to the lanes”, the “Lake boat”, “The familiar shore” and “Finish with a summary”.
+
+**Test:** `readme-names.test.ts` looks up in the game’s own source every name the README’s walk-through and the playtest guide put in bold as something to choose. It fails on the old README and the old guide.
+
+## What has been noted says so in its window · 2026-12-31
+
+**Before:** A road marker already recorded reads “Noted in your journal.” in its window. The lake’s two landmarks and its two shores only lost their button, and Ruth’s cloth still said its pattern would be “easy to remember once you have looked”.
+
+**After:** The landmarks and the shores carry the same line, the shores’ places in the list say so too, and the cloth tells that its pattern is remembered.
+
+**Seen:** The reed bank’s window at 1280×800, 390×844 and 844×390, with the line in the road’s green. The shores and the cloth were not looked at in the drawn game.
+
+**Test:** `words-keep-up.test.ts` opens each before and after it is noted. It fails on the old words.
+
+## The loose bench is not called a place to rest · 2026-12-31
+
+**Before:** The map and the menus called the landing bench “A place to rest” from the first, while Examine said it rocks on a loose support and nobody could sit on it.
+
+**After:** Until it is mended it reads “Inspect · One support is loose”; once mended, “Its support is mended · Sit and check it”; and a place to rest from then on.
+
+**Seen:** Not looked at in the drawn game: one line of the place list.
+
+**Test:** `settled-places.test.ts` goes through every stage of the repair. It fails on the old words.
+
+## The dry channel says it is dry · 2026-12-31
+
+**Before:** With the spring running, the map and the menus said “The water runs through it now” of all four channels. The water takes one way out, to the north or the south, and Examine rightly said the other channel was dry.
+
+**After:** The channel the water passes by says “Dry · The water runs the other way”.
+
+**Seen:** Not looked at in the drawn game: one line of the place list.
+
+**Test:** `settled-places.test.ts` sends the water each way in turn. It fails on the old words.
+
+## Ruth’s clues are noted once seen · 2026-12-31
+
+**Before:** The road’s markers and the lake’s landmarks each say “Noted in your journal” once studied. Ruth’s blue thread and mending cloth went on saying “Inspect” until her pouch was home.
+
+**After:** Each says it is noted as soon as it is remembered, and what was seen there: “A deep blue thread”, “Two stitches together”.
+
+**Seen:** Not looked at in the drawn game: these are two lines in the place list, of about the length of those they replace.
+
+**Test:** `settled-places.test.ts` remembers one clue at a time. It fails on the old words.
+
+## The cove and the farm keep their secret · 2026-12-31
+
+**Before:** Joel and Tamar each ask the traveler to work out a place from two landmarks, and nothing on the frame, the maps or the places themselves may point to it first. But anyone who walked in early was told outright: at the cove, “This is the sheltered landing Joel remembered”, and at the farm, “These are the details Tamar remembers”, while the question was still being asked. The road’s own map went further: from the first day it wrote “Tamar’s resting place” beside the way to the farm. The journey chart described the farm by “a dry shelter, a split olive” and the cove by “an inward-facing landing”, which are the clues themselves. The way to the farm also went on promising “Company for the road” to a traveler who had walked with Neri but not yet helped Tamar.
+
+**After:** Until the way is worked out, the cove and the farm say only what is there to be seen. After that they name whose place it is, as before. The way to the farm speaks of Leah’s olives until then, and of company only while Neri still waits. The chart tells of Leah’s olives and wheat, and of Dalia’s fire and the lookout.
+
+**Seen:** The road’s map and the journey chart at 1280×800 and 390×844. The windows at the cove and the farm were not looked at in the drawn game: a sentence is left out of each, and nothing else changes.
+
+**Test:** `joel-progress.test.ts` and `words-keep-up.test.ts` hold both places at every stage, `settled-places.test.ts` the way to the farm and `journey-places.test.ts` the chart. All four fail on the old words. `road-dialogue-views.test.ts` had asked for the farm’s giveaway, and now asks that it stay away.
+
+## Smoke over Miriam’s roof, and a new shared picture · 2026-12-31
+
+**Before:** The big house beyond Miriam’s was moved some time ago, and stood behind the smoke from her oven: pale puffs before a pale wall, not to be seen in the first view a new journey has of Capernaum. The picture that a shared link shows still had the village as it was on 22 December, with the houses in their old places and everyone in their old clothes.
+
+**After:** The smoke rises from the west end of her roof, before the grass and trees. The shared picture was taken again with `tools/site/capture-share-card.ts`.
+
+**Seen:** The opening view at 1200×630 over twelve seconds, before and after, and the new picture itself.
+
+**Test:** `capernaum-smoke.test.ts` follows the puffs from the opening camera and finds no other house behind them. It fails with the smoke in its old place.
+
+## Tamar answers, and nobody talks from inside a neighbor · 2026-12-31
+
+**Before:** Choosing the way that fits both markers got no answer. Tamar asked for the place all over again, word for word, though a way that did not fit had a reply of its own; and she went on wondering aloud about a split olive and two pale stones after the place was found. People can be walked through, as in the classic games, but a talk begun while standing in someone’s spot was held there, the two drawn as one figure.
+
+**After:** Tamar takes up the western farm and sends the traveler to look for the split olive; what she remembers stays below to be read again. She wonders aloud only until the way is worked out. The traveler steps out of whoever they are standing in, a pace off, before a word is said to a named neighbor or a passer-by, or a donkey is petted. Where there is no place to step to, they talk where they are.
+
+**Seen:** Tamar’s window before and after the choice, in the drawn game at 1280×800 and 390×844; and the traveler placed in Tamar’s spot at 1280×800, stepping out on E and turning back to face Tamar. The same was watched with the lanes’ donkey, petted from beside its nose, and with the neighbor at the well.
+
+**Test:** `words-keep-up.test.ts` holds Tamar’s answer and `chatter.test.ts` what she says aloud. `navigation.test.ts` holds where the step ends, and `turning-round.test.ts` that nothing is said, and no donkey petted, until it is taken. The first, second and last fail on the old code.
+
+## Places that say what has been seen there · 2026-12-31
+
+**Before:** On the map and at a look, each of the four viewpoints still offered its account to be witnessed after it had been, until the whole chapter was closed. The mooring rope asked for the path to be cleared once it lay coiled, and the gathering for room that had been made; the button beside it offered to join what had been joined.
+
+**After:** A viewpoint is a place to remember from as soon as its account has been witnessed. The rope and the gathering say that they have been seen to, and the gathering is then looked at.
+
+**Seen:** The names and descriptions of every place in ten regions were printed at twelve points of the journey and read through. The map’s lists on the shore and at the cove were opened in the drawn game at 1280×800 and 390×844; the button was not, after its change.
+
+**Test:** tests/unit/words-keep-up.test.ts, two cases, both failing on the old words.
+
+## A place kept in Mark’s accounts · 2026-12-31
+
+**Before:** Left halfway, the accounts in the gathering house and over the lake were offered at their viewpoints as if they were new, the house’s button included. The lake’s was still an invitation after it had all been witnessed. The house asked what the traveler would carry away before there was anything to choose. The lake’s buttons had no arrow where the same buttons elsewhere have one.
+
+**After:** Both say that the place is kept and offer “Resume Mark’s account”, as Nain does with Luke’s. After the account each names the visits still to make, and asks once the reflections are there to choose. The lake’s windows have their arrows.
+
+**Seen:** The house, the cove, Joel’s talk and the boarding window were opened in the drawn game at 1280×800 and 390×844.
+
+**Test:** tests/unit/words-keep-up.test.ts, two cases, both failing on the old words. The arrows are held only on the resume button.
+
+## Words that keep up with the work · 2026-12-31
+
+**Before:** Eliab asked for the marks on the stone to be read after they had been, and for a plank to be laid that was already down. Leah asked for a look at both resting places when one or both had been seen. With water running into a basin, the source still said that it would only reach one if the open ends met, and each section asked to be turned and tested; a look at either branch found water in it, the dry one too. At Nain, the place at the gate asked again for moments already spent.
+
+**After:** Each speaks of what is left. The source names the basin the water has reached, and each section says, spoken to or looked at, whether the water runs through it or turns aside.
+
+**Seen:** The lines written for the lanes, the farm, the road, Nain and the landing were read through in the source. Eliab, Leah, the spring and the gate were opened in the drawn game at 1280×800 and 390×844, as were the windows of the bending and south channels. The full inspection of a section was not.
+
+**Test:** tests/unit/words-keep-up.test.ts, six cases, all failing on the old words.
+
+## Words that keep up with the morning · 2026-12-31
+
+**Before:** All through the preparations on the shore, the page by the water still sent the traveler to Simon to begin them. Simon and the viewpoint asked for all three tasks when two were done, or for the basket already in the traveler’s hands. Miriam told someone who had just taken Simon her bread where to look for him. Back from the lake, the viewpoint asked again for visits already made. The gathering spoke of a shore still to be made ready when it was, the coiled rope was still called loose, and Ezra sent the traveler to the well who had just come from it.
+
+**After:** Each asks only for what is left. Miriam knows that her bread is with Simon, and that the basket beside her stall is the one he wants. Ezra names only the places not yet remembered, and with all three behind the traveler asks about them there and then.
+
+**Seen:** The words of everyone on the shore were printed at seven moments of the morning and read through. Simon’s, Miriam’s and the page by the water were then opened in the drawn game at 1280×800 and 390×844, and fit.
+
+**Test:** tests/unit/episode.test.ts, six cases, all failing on the old words.
+
+## Reading on in the middle of a walk · 2026-12-31
+
+**Before:** Turning the page while people were still walking to their places at Nain, or while the boats were still crossing the lake, stopped every one of them dead for a frame, from as much as 4 meters a second, before they set off again for the next scene.
+
+**After:** Whoever is walking goes on at the pace he had, and takes his last step at it if he is nearly there. A boat runs on as it was going while its new course gathers, and only so far as leaves the two hulls no less water between them.
+
+**Seen:** Measured every 25 milliseconds with the page turned every 0.4, 1, 1.8, 2.6, 3.4 and 4.3 seconds. At 0.4 seconds to a page the boats still check, where they lie too close to run on.
+
+**Test:** tests/unit/still-pages.test.ts and tests/unit/courses.test.ts; the first fails on the old code of either account.
+
+## Oars that swing aft gently · 2026-12-31
+
+**Before:** Where the two boats on the lake lie close, an oar trails aft to clear the other hull. It went from still to its fastest in one frame and stopped as suddenly, so the blade jumped to some six meters a second.
+
+**After:** It gathers way over half a second and loses it as gently, beginning a little sooner so that it is still clear in time. One still swinging as the boats arrive comes to rest before they do.
+
+**Seen:** Measured sixty times a second between every two scenes of the account: the greatest change of pace from one frame to the next is less than a quarter of what it was.
+
+**Test:** tests/unit/courses.test.ts; it fails on the old code.
+
+## Neighbors who come to listen · 2026-12-31
+
+**Before:** Making room in the gathering brings neighbors down to the water. They walked up in step like a squad, started and stopped in one frame, and two of them went through each other. Once there they stood looking the way their last step had pointed rather than at Jesus. Two had been given ground the bench stands on, and every return to the shore made them walk up from the well again.
+
+**After:** They set off one after another, the foremost first, and gently, with none crossing another’s way, and turn to Jesus as they arrive. All of them have open ground about the bench and the mat. Come back to, they are there already.
+
+**Seen:** Watched in the game at low quality, where three of the six come, from the choice to their places and again after a reload. All six were followed every 25 milliseconds on the shore’s own ground.
+
+**Test:** tests/unit/shore-gathering.test.ts, two tests; both fail on the old code.
+
+## Setting off and coming to a stand · 2026-12-31
+
+**Before:** In the lake account the four went aboard and ashore at up to 2.2 meters a second from a standstill, and stopped as suddenly, while their legs went at the pace of a stroll whatever their speed, so their feet slid over the sand. In the house at Capernaum the healed man set off and stopped in the same way, and then stood at the door in the middle of a stride for as long as the page was read.
+
+**After:** All of them come to their pace over a third of a second and slow to a stand as gently, and those at the lake take 4.8 seconds to board rather than 3.5. Their legs keep the pace they are really going. At the door the healed man stands on both feet with his mat and breathes. Read on before he is there, he goes on without a break.
+
+**Seen:** Followed every 25 milliseconds on the game’s own models. The boarding was watched in the replay from the sand to the oars, and the healed man from the floor until the message box hid him, short of the door.
+
+**Test:** tests/unit/still-pages.test.ts, two tests; both fail on the old code.
+
+## A crowd that walks · 2026-12-31
+
+**Before:** At the gate of Nain everyone reached his place in the same three seconds, however far it was. Those at the back of the multitude ran at up to 3.7 meters a second behind a teacher walking at 1.5, all set off and stopped dead, and one of them went straight through a disciple.
+
+**After:** Each takes the time his own way asks, at a walk, setting off and stopping gently, and so does the bier. The places the multitude comes to are dealt so that none crosses another’s way.
+
+**Seen:** Followed every 25 milliseconds on the game’s own models: nobody goes faster than 1.8 meters a second or comes within half a meter of another. Watched in the replay at one-second intervals.
+
+**Test:** tests/unit/still-pages.test.ts; it fails on the old code.
+
+## Companions who look round · 2026-12-31
+
+**Before:** When the traveler fell behind, Amos in the lanes and Neri on the road stopped where they were and stared ahead, their backs turned, for as long as it took.
+
+**After:** Waiting, each turns about on his feet and looks round for whoever he is walking with, and to the way again as he goes on. With reduced motion he stands as he did.
+
+**Seen:** In the running classes on the game’s own models: left seven meters behind, the traveler was squarely behind Amos’s back, and is now squarely before him within a second and a half. Where either companion walks and stops has not changed.
+
+**Test:** tests/unit/npc-locomotion-clearance.test.ts, one for each; both fail on the old code. Four recorded measurements of Neri setting off moved by about a tenth of a millimeter.
+
+## There and back on foot · 2026-12-31
+
+**Before:** The street neighbors in the lanes, and the water tender on his way from the well, set off and stopped at full pace, and at the far end turned back in a single frame: the way they went flipped at once while the body took a third of a second to follow, so each slid home backwards first.
+
+**After:** Each turns to the way he will go, strolls off, eases to a stop at the far end, turns about on his feet, and comes home. A neighbor’s walk takes three fifths of his round rather than half, so nobody hurries.
+
+**Seen:** Followed over 25 seconds at 60 frames a second: no change of pace over a tenth of a meter a second between frames, where it was 0.67 at every start, and nobody moving against the way he faces.
+
+**Test:** tests/unit/activity-motion.test.ts; it fails on the old code. The times at which its other tests look in on these walks moved with them.
+
+## People who turn round · 2026-12-30
+
+**Before:** A neighbor who noticed the traveler behind him went off at more than 800 degrees a second in his first frame, both feet turning under him like a figure on a stand. So did whoever was spoken to, and again as he turned back to what he was doing. So did the four in “Into the deep” as they stood up to step ashore.
+
+**After:** He gathers pace over a fifth of a second, comes round at an even one and eases to a stop, lifting one foot and then the other as he goes: a little under a second for a half-turn. Those already walking steer round a corner as they go, as before.
+
+**Seen:** The water tender in the lanes, turned about beside his well and drawn from close by every 70 milliseconds: no knee comes through his robe.
+
+**Test:** tests/unit/clip-motion.test.ts, on four of the models, and tests/unit/turning-round.test.ts for someone turning back after a talk; both fail on the old code.
+
+## Animals that turn round · 2026-12-30
+
+**Before:** Every animal turned at a hen’s pace: a sheep about to walk off spun at 290 degrees a second from its first frame, its nose going nine centimeters a frame. The legs kept time only with the ground covered, so while it spun they hardly stirred.
+
+**After:** Sheep, goats and dogs each turn at a pace of their own, set off into the turn, ease out of it, and step round with their feet as they go. A dog that stops beside the traveler steps round to look up in the same way. Hens and cats are as quick as before.
+
+**Seen:** Measured on the game’s own models over 100 seconds in every region that has animals. The dog finds its way home about as soon as before in 54 wanders of twenty minutes; in two of them something stood in its way and it waited, 15 seconds in all, so the limit in that test went from 15 to 20 seconds.
+
+**Test:** tests/unit/wildlife.test.ts for the turn, tests/unit/wildlife-scene.test.ts for the feet; both fail on the old code.
+
+## On their feet before they walk · 2026-12-30
+
+**Before:** In “Into the deep”, called aboard, Simon and the brothers went from kneeling over their nets to a full stride in a sixth of a second. At the close, the boats brought to land, all four did the same from their seats.
+
+**After:** Each gets to his feet first and then walks: about 0.6 seconds for either. Boarding takes 3.5 seconds rather than 3, and stepping ashore 2.6 rather than 2, so nobody hurries to make up for it.
+
+**Seen:** Measured on the game’s own models every 25 milliseconds: at the close, a head was 35 centimeters short of its standing height at the first step, and is now within 10.
+
+**Test:** tests/unit/still-pages.test.ts, one for each end of the account; both fail on the old code.
+
+## Standing with a load · 2026-12-30
+
+**Before:** In Mark 2 the four who carry the mat came to the house and went from mid-stride to standing in one frame, their feet and robes jumping 26 centimeters. Then they stood like statues, as the traveler did wherever they stopped with a jug, a basket or a tool in their hands; the traveler’s upper body also came to that stop at once, up to six centimeters.
+
+**After:** Anyone who stops with a load comes to rest over the same moment as anyone else, and stands breathing, the four each in a moment of his own. A talk opened as the traveler stops still finds the arms at rest at once, and a pause holds the breath where it is.
+
+**Seen:** The figures above, measured frame by frame on the game’s own models. The legs of the traveler already settled by themselves.
+
+**Test:** tests/unit/still-pages.test.ts for the four, tests/unit/traveler-grounding.test.ts for the traveler; both fail on the old code.
+
+## At rest in the boat · 2026-12-30
+
+**Before:** When the traveler’s boat stopped, the oars and arms were at rest one frame after mid-stroke: a quarter second into a stroke the blade jumped 36 centimeters. At rest the traveler did not move at all, though everyone ashore breathes and looks about.
+
+**After:** The stroke is brought to rest by the shorter way, within .6 seconds, and the resting traveler breathes and looks about. A window opening, or reduced motion, still shows the rest at once.
+
+**Seen:** The figures above, measured on the game’s own models.
+
+**Test:** tests/unit/rowing-restart.test.ts, where no blade may move more than six centimeters in a frame as the boat stops. Two of its tests fail on the old code. The wake’s contract is unchanged.
+
+## Oars pulled by the hands that hold them · 2026-12-30
+
+**Before:** Simon, John and the rowers of the other small boats held the left oar in the right hand and the right in the left, the looms crossed through their laps. In Luke 5 the oars also swung on a clock of their own, one round to more than two of the arms’. In every boat, the traveler’s included, the blade slid down one slope through the water and back up it, dragging forward.
+
+**After:** One stroke serves all three. Each hand holds the oar on its own side, the blade answers it as a lever does whichever way the rower faces, and it goes round: into the water, astern through it, out, and ahead through the air. The oars in Luke 5 take a second and a half to be taken up or shipped instead of under one.
+
+**Seen:** Close pictures of Simon and of a rower in the storm account at four points of a stroke, before and after: the looms crossed before and do not now. By measurement, in the first boat of Luke 5 the middle of each blade passes both above and below the water.
+
+**Test:** tests/unit/still-pages.test.ts, tests/unit/lake-staging.test.ts and tests/unit/presence.test.ts; they fail on the old code.
+
+## Steps heard as the feet land · 2026-12-30
+
+**Before:** Footsteps were sounded every 1.3 meters, whatever the feet did, and none within .28 of a second of the last. In twenty seconds of running the feet landed 82 times and 42 steps were heard; strolling with a companion, 40 and 20. The dust kept a third time. The oars’ splash came by distance too, anywhere in the stroke.
+
+**After:** The walk itself says when a foot lands, and the sound and the dust follow it. The splash comes as the blades go into the water. Going round to a bench, which was silent, is heard too, and the sound of sitting waits for the seat; it came at the click, before the walk.
+
+**Seen:** The counts above, from the game’s own sound code at 60 frames a second. They now agree at 30, 60 and 120. Nobody has listened to it through a speaker.
+
+**Test:** tests/unit/clip-motion.test.ts holds each sounded step to the legs’ widest reach, strolling, walking and running; tests/unit/movement-audio.test.ts counts what is heard; tests/unit/footing.test.ts keeps each ground’s own sound.
+
+## Those who sit breathe too · 2026-12-30
+
+**Before:** People standing breathed, shifted their weight and glanced about. Anyone seated or kneeling was one held pose, as still as the bench: the company at the courtyard table, travelers resting by the road, the scribes, and all who sat in the boats, scene after scene.
+
+**After:** They breathe and look slowly about as the standing do, each at a moment of his own. The man on the mat and Jesus asleep in the stern breathe as they lie. The widow’s son lies still. With reduced motion everyone holds the pose as before.
+
+**Seen:** Measured on the shipped models, a seated head moves between 4 mm and 3 cm over a breath, never more than 2 mm in a frame, and the feet stay within a centimeter of where they were.
+
+**Test:** `clip-motion.test.ts` follows a guest on a bench, Jesus seated and Simon kneeling for thirty seconds each, and finds the held pose unchanged at the end of it. `still-pages.test.ts` does the same for the man on the mat, for Jesus asleep and for the widow’s son.
+
+## Strides that match the ground · 2026-12-30
+
+**Before:** The walk was drawn for the traveler’s brisk pace, and played slower for anyone slower. A neighbor strolling in the lanes took four seconds over one round of it, legs in slow motion and feet sliding: 2.7 meters went by for the 1.35 that two of their steps reach. So did companions on the road, the four who come ashore, the bearers and mourners at Nain, and the healed man on his way home.
+
+**After:** Up to a stroll the feet keep to the ground they cover. From there to the traveler’s own pace the strides lengthen into the spring they were drawn with, which is as it was, and so is running.
+
+**Seen:** The head of a villager walking at a companion’s pace rises and falls four centimeters, by one centimeter at most in a thirtieth of a second, less than the traveler’s does.
+
+**Test:** `clip-motion.test.ts` measures how far a foot reaches on five of the models and holds the meters gone in a round of the walk to it at four strolling speeds. The tests that held the walk to a plain proportion of speed now hold it to this rule.
+
+## Standing at the landing · 2026-12-30
+
+**Before:** On the last page of “Into the deep” Jesus and the three fishermen came ashore, reached their places and went on walking on the spot for as long as the page lay open. The last of the way was worked out by a sum that came to a hair under the whole, so they had never quite arrived.
+
+**After:** They arrive, and stand facing the crowd.
+
+**Seen:** In Chromium on the development server at 1280 × 800, all four stood in the same places in four pictures taken a third of a second apart, 16 seconds after the page opened.
+
+**Test:** `still-pages.test.ts` turns to the last page, waits sixteen seconds, and finds each of the four listening, no two of them breathing in step.
+
+## The net beside the boat · 2026-12-30
+
+**Before:** At “The net goes down” the ring of corks was a full round whose near side lay under the boat. As the hull rose and fell a cork came up through the floor by Jesus’ feet. The ring was also levelled as if the boat were as narrow as its model, so it never lay quite flat on the water.
+
+**After:** The net lies along the boat’s side as an oval, clear of the planks from the moment it is let down until it is drawn in round the catch, and level with the lake.
+
+**Seen:** In Chromium on the development server at 1280 × 800, 390 × 844, 820 × 1106 and 844 × 390 the whole ring shows beside the boat, above the panel or next to it.
+
+**Test:** `presence.test.ts` follows both nets through fifteen seconds of each scene they are worked in, and finds no part of either within a boat between its floor and its gunwale.
+
+## A company that does not keep step · 2026-12-30
+
+**Before:** People doing the same thing in an account did it as one. The whole crowd that “never saw anything like this” raised its hands together every two seconds, and went on for as long as the page lay open. At Nain every hand went up in the same frame. Three fishermen washed their nets stroke for stroke. The four on the roof paid out cord in step, and went on paying it out after the mat had stopped, seven seconds in.
+
+**After:** Each begins at a moment of his own. A gesture is made for some seconds and then he stands, as at Nain already. Teaching the crowd on the shore, Jesus pauses and goes on. On the roof the hands go as fast as the cord does, slow with it, and hold it once the mat hangs still. Simon does the same with the net at “The net goes down”, and still strains at the full one.
+
+**Seen:** In Chromium on the development server at 1280 × 800, the height of every hand was followed for four seconds on each page. In the roof account the hands that had peaked in the same frame now peak up to three seconds apart, and 16 seconds after a page opens none moves more than 3 cm. The people at Nain likewise begin apart.
+
+**Test:** `still-pages.test.ts` compares the hands of every pair in the amazed crowd, at Nain and at the nets, and finds the crowd standing afterward and Simon’s hands at rest. `roof-house.test.ts` follows the four on the roof until the mat hangs, and on to thirty seconds.
+
+## A page turned with the motion stopped · 2026-12-30
+
+**Before:** “Pause motion” in a first reading stopped the picture for good. The words went on page after page over the scene where it was pressed: “He arose” over the man still lying on his mat, “The waves beat into the boat” over calm blue water, and “Boats brought to land” far out on the lake. In a replay the motion began again with every page, and had to be stopped each time.
+
+**After:** The motion stays stopped, from page to page, until the reader lets it go on or leaves the account. Each page then shows its own picture at once, played out and held still. The healed man is caught on his way out with his mat. “Resume motion” goes on from what is shown.
+
+**Seen:** In Chromium on the development server at 1280 × 800, four to six pages of each of the four accounts in a first reading, before and after the change, with the motion stopped on the first.
+
+**Test:** `still-pages.test.ts` turns the pages of all four accounts with the motion stopped, and finds the view and everyone in it changed at once and then unmoving. `connection.spec.ts` reads the storm so in the browser, and the replays keep their button.
+
+## Reading on before a move is done · 2026-12-30
+
+**Before:** The four accounts moved smoothly for a reader who waited. Read on in the middle of a move, they did not. In “Into the deep” a boat halfway round was turned straight ahead in one frame, a net half let down lay spread at once, and Simon and John began their washing over. In “Through the roof” the man still getting up was found at the door, over six meters off. At Nain the four with the bier were turned to it from the road and stepped off again. In the storm the wind was at once at its height or gone, the other crews’ oars out or shipped. And as the boats were boarded, Jesus and the brothers were found facing the water, turned right round in a frame.
+
+**After:** People, boats, nets, oars and wind all go on from where they were. The healed man finishes rising, takes up his mat and walks out whichever page is open. However the storm is hurried, it is at its height by the time Jesus has risen to rebuke it.
+
+**Seen:** In Chromium on the development server at 1280 × 800, each account was read on every 0.9, 1.9 and 2.6 seconds, with every part’s place compared from frame to frame. In “Into the deep” moves of over 20 cm in a frame fell from 887 to 1, the first step of James rising to walk. The storm and Nain had none, and nor had the roof account after its two deliberate cuts.
+
+**Test:** `presence.test.ts`, `roof-house.test.ts`, `nain-staging.test.ts` and `lake-staging.test.ts` read each account on at several moments. `courses.test.ts` begins each voyage from six points of the one before, with the hulls clear.
+
+## A plaque with no time left · 2026-12-30
+
+**Before:** The plaque naming a place went on with its time behind an open window. Closing the window at the end of that time uncovered it for a frame or two.
+
+**After:** Uncovered with less than a second left to stand, the plaque does not come back. With longer left it does.
+
+**Seen:** In Chromium on the development server, in the desktop and phone projects, the journal was opened over a new journey’s plaque and closed late and early.
+
+**Test:** `arrival-clearance.spec.ts` watches eight frames after each.
+
+## One walk at a time in the bar · 2026-12-30
+
+**Before:** With a new place chosen in the middle of a walk, the bar joined the two for a few frames, as in “Continue to the road · Approaching Neri”. On a phone the longer line pushed the button above it up and let it down again.
+
+**After:** The bar keeps its words until the traveler turns to the new place, then names that.
+
+**Seen:** In seeded random play in Chromium on the development server, at 390 × 844 with the phone project, every frame watched, that line and the hop it caused did not come again.
+
+**Test:** `travel-status.test.ts` chooses a route during a walk to a person and during a walk to a spot of ground.
+
+## From window to window · 2026-12-30
+
+**Before:** Opening one window from another, as with J or M, took the dimming away and brought it in again from nothing. The world flashed bright between them.
+
+**After:** The new window takes the old one’s place at once, and the world behind stays dim. A window opened over the bright world still comes in as before.
+
+**Seen:** In seeded random play in Chromium on the development server at 1280 × 800, with every part of the interface watched in every frame, the dimming no longer dropped out.
+
+**Test:** `window-redraw.spec.ts` goes from the journal to the map, and from the docked satchel to the journal.
+
+## Still while they talk · 2026-12-30
+
+**Before:** Each page of a talk is as tall as its words, and the view made room for every one afresh. In a low window it swung up and down with each answer, more than a meter in the first frame.
+
+**After:** Once the view has made room for a page it keeps it, for as long as the two talk in the same window. The cut that opens a talk is also whole now: it used to land some 15 degrees short and drift round for half a second.
+
+**Seen:** Eight pages with Miriam, the camera measured in every frame, in Chromium on the development server at 1280 × 800 and 800 × 600. At the first nothing moved. At the second the view made room once.
+
+**Test:** `conversation-opening-framing.test.ts` turns to taller and shorter pages, to another kind of window and to another talk, and opens talks from four sides.
+
+## A hand on a moving view · 2026-12-30
+
+**Before:** Turned, tilted or zoomed while still on its way home from a talk, or on its way down at the opening, the view was thrown the rest of the way in one frame: twenty meters, for a click and a turn just after a talk.
+
+**After:** The view keeps to its way, and the hand is added to it. It ends where the player has put it, within the ordinary limits. The wheel counts for its usual share of the distance, however near the talk was seen from.
+
+**Seen:** In Chromium on the development server, the wheel and a right drag just after a talk with Ruth, and during the opening view. The longest step in any frame was under two meters.
+
+**Test:** `camera-keyboard.test.ts` adds a held key, a drag and the camera buttons to a way home, draws one nearer from its first moment, and draws one too far. `classic-interface.spec.ts` rolls the wheel as a talk closes.
+
+## The first step of a journey · 2026-12-30
+
+**Before:** A new journey opens on a wide view over the shore that comes down to the traveler in four seconds. The first step taken meanwhile threw the view the rest of the way in one frame: 15 meters in the case measured.
+
+**After:** The view hurries down in seven tenths of a second, along one path.
+
+**Seen:** A new journey at 1440 × 900 in Chromium on the development server, setting off 1.6 seconds in, frame by frame, before and after. Automated browsers skip this view, so the test page was made to look like an ordinary one.
+
+**Test:** `camera-keyboard.test.ts` sets off at three moments of the descent.
+
+## Drawing back from work · 2026-12-30
+
+**Before:** Closing a work bench snapped the view back in one frame, where a talk’s is glided out of. Opening one cut the angle and distance but slid the aim across after them, and shifted by about 20 pixels a frame later, when its panel was first measured. Every glide home, a talk’s too, was also tugged off its path by the pull that follows the traveler.
+
+**After:** Work opens in one cut, already beside its panel, and draws back in one movement from the very picture it was seen in. On the way home, it is home that follows the traveler. On a phone held sideways, where the ordinary view is raised above the prompts, it is raised as it comes back and not all at once.
+
+**Seen:** The spring’s entry channel opened and closed at 1440 × 900, 390 × 844 and 844 × 390 in Chromium on the development server, in pictures and by the place of one point on the screen in every frame.
+
+**Test:** `camera-keyboard.test.ts` compares the picture before and after the bench is let go and follows it home.
+
+## Drawing back from a talk · 2026-12-30
+
+**Before:** As a talk closed, the view leapt back ten meters in one frame, hung there for a third of a second, and only then went home: the ordinary view’s nearest distance was put back before the glide that begins inside it. Speaking to someone else on the way home also made that halfway view the one gone back to.
+
+**After:** The ordinary limits wait until the view is home, so it draws back in one movement. A second talk on the way still ends at the view from before the first.
+
+**Seen:** Leaving Ruth in the lanes at 800 × 600 in Chromium on the development server, frame by frame and in pictures, before and after.
+
+**Test:** `conversation-opening-framing.test.ts` follows the view out of a talk and into a second one. It fails on the earlier code.
+
+## On from where it stood · 2026-12-30
+
+**Before:** Each time a window closed in the open world, the view skipped up to 19 cm in one frame, and a traveler set walking at that moment skipped with it. Behind a window the world is drawn only now and then, and the time since it last was drawn was spent all at once.
+
+**After:** The world’s clock starts afresh as play goes on, as it already did in the story scenes.
+
+**Seen:** The camera measured frame by frame in Chromium on the development server, at the bakehouse, the road, the lake and the opening village, before and after. The skip as the window closed was there before and gone after.
+
+**Test:** `rowing-restart.test.ts` opens a window for four lengths of time and closes it. It fails on the earlier code.
+
+## One view into the next · 2026-12-30
+
+**Before:** In the roof, Nain and storm accounts the picture hopped as each scene gave way to the next, by up to 29 cm in the storm: the held view’s drift and shake were added a second time. A panel that grew during the move also gave the view a small jerk.
+
+**After:** The next view starts from exactly the picture that was held, and a destination that changes on the way is made up smoothly.
+
+**Seen:** The camera of all four accounts, measured frame by frame on the development server in Chromium at one desktop size. The only jumps left are the roof account’s two deliberate cuts.
+
+**Test:** `shots.test.ts` reads on at twelve moments of the drift, calm and in the storm, and moves the destination midway. All three cases fail on the earlier code.
+
+## The partners in view all the way · 2026-12-30
+
+**Before:** Rowing round Simon’s bow to help him, the partners went out of the picture behind the words for about a second. At the end of every crossing the view’s slow drift was added in one frame.
+
+**After:** The view goes out with the partners and comes in with them as they draw alongside. The drift is part of what the view comes to.
+
+**Seen:** The crossing, seven pictures at 1280 × 800 in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows all four on the screen at a desktop size and on a phone held either way, and the turn of the view. It fails on the earlier code at each size.
+
+## The net drawn in · 2026-12-30
+
+**Before:** As the catch began, the ring of corks spread on the water was gone at once, and Simon’s cords ran down to bare water until the laden net came up. As Simon fell at Jesus’ knees, the laden net was gone at once too. The nets left drying on the sand vanished while still in view. The oars swung aft from a nearby hull as much as sixty centimeters in one frame, and the partners’ lines were in their hands from nowhere.
+
+**After:** The ring is drawn in as the catch rises under it, and the laden net takes its place at the surface. Emptied into the boats, the net comes in to the gunwale before it is stowed. The nets on the sand stay there. Each oar is drawn in ahead of the other hull at a rower’s pace, the strokes build and ease, and the lines are taken up and let go.
+
+**Seen:** The net’s changes, picture by picture, at a desktop size in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows the ring, the nets, the cords’ ends, and every oar through the account, and `courses.test.ts` the oars’ swings between any two scenes. A probe of the running game listed everything in view that appeared, vanished, or jumped between two frames: fifty-seven on the lake before and a handful after, each small or out of sight, and none but deliberate cuts in the other three accounts. The tests fail on the earlier code.
+
+## Leaning into a run · 2026-12-30
+
+**Before:** Setting off at a run, the traveler was tipped forward into the lean in one frame, before the legs had moved, and the head went some fifteen centimeters with it.
+
+**After:** The lean comes in as the legs take up the run.
+
+**Seen:** Measured in eight places on the development server in Chromium, a minute in each: apart from the traveler’s own turns, nobody’s limbs moved more than ten centimeters between two frames.
+
+**Test:** `run-lean.test.ts` follows the head from standing to a run and back. It fails on the earlier code.
+
+## Hands that jumped at Nain and in the storm · 2026-12-30
+
+**Before:** At Nain a hand was found some thirty-six centimeters away from one frame to the next as Jesus opened his hand to the widow, as he gave her son back, and as the people glorified God and grew still again. The bearers’ hands jumped thirty as they set the bier down. In the storm the crews of the other boats had their hands on the oars in one frame and in their laps in the next. There and on the lake the swell, the strokes, and the drifting view began again from nothing at every scene.
+
+**After:** Each comes to what he does next over about half a second. The swell runs on from one scene into the next, and lightning, which had lit the first moment of every scene in the storm, comes at its own times. Reduced motion, a restored scene and turning back still show everyone in place at once.
+
+**Seen:** The son restored to his mother at Nain, thirty-four pictures at a desktop size in Chromium on the development server. The storm from the other boats to the close, six pictures of each scene. The rowers’ hands are small there and were measured.
+
+**Test:** `nain-staging.test.ts` follows both hands of everyone there through the whole account, and `lake-staging.test.ts` the hands of the other crews through the storm, and the ride of all three boats from scene to scene. Its lightning test now opens scenes too. All four fail on the earlier code.
+
+## A hand held out is lowered · 2026-12-30
+
+**Before:** In the account of the man let down through the roof, hands jumped some eighteen centimeters as a gesture began, and again if the next scene came before it had ended.
+
+**After:** One movement gives way to the next, as it does for people in the village. Where the view cuts, everyone is found whole in what they do there.
+
+**Seen:** The man rising and taking up his mat, twelve pictures at a desktop size in Chromium on the development server. The hand itself was measured, not filmed.
+
+**Test:** `roof-house.test.ts` reads on while Jesus’ hand is out and follows it down. It fails on the earlier code.
+
+## Out into the deep, and nobody found in a new place · 2026-12-30
+
+**Before:** “Put out into the deep” lay a dozen steps off the beach, which stayed in the picture through the catch. In the boats each of the four was found in his next place between one frame and the next: Simon from his oars to his feet, and from the net to Jesus’ knees. The oars vanished from the hands to the floor.
+
+**After:** The boats go five meters farther out, at a rower’s pace however far it is, and the shore is out of the picture once they are there. Each of the four stands, sits, turns or kneels over about a second, and the oars are shipped and taken up as he does.
+
+**Seen:** Every scene of the account from the teaching to the landing, seven pictures of each, at a desktop size in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows the head and body of each through every change in the boats and measures how far out they lie. It fails on the earlier staging. `courses.test.ts` now allows a turn by the second, since longer crossings take longer.
+
+## John climbs to his knees, and the disciples turn to one another · 2026-12-30
+
+**Before:** At the waking the three disciples spun half round on their seats in one frame, and John was on his knees where he had been sitting. When Jesus rose, John was as suddenly seated again. At “Who then is this?”, which they “said to one another”, nobody turned to anyone.
+
+**After:** They sit facing the stern throughout, as rowers do, and their heads follow the account: about them at the other boats, out at the waves, to Jesus, and at the last to one another. John climbs to his knees on the thwart to wake him and sits again as he rises. The last scene’s description says that they look to one another.
+
+**Seen:** John’s movement in ten steps from the side in Blender, and the crossing from the second scene to the last at a desktop size in Chromium on the development server. Their heads are small in the last, wide view, so which way they look there was measured rather than seen.
+
+**Test:** `lake-staging.test.ts` follows the three heads through every scene and checks where Simon and James look at the end. It fails on the earlier staging.
+
+## The man let down through the roof stays in sight · 2026-12-30
+
+**Before:** The mat reached the floor in five seconds, behind the edge of the roof. Whoever read on looked at four men holding ropes into an empty hole.
+
+**After:** The four let him down more and more gently and he stays in view through the opening. The next scene cuts, as before, to the mat on the floor. The view looks down a little more steeply.
+
+**Seen:** The scene for ten seconds and the one after it, at a desktop size in Chromium on the development server.
+
+**Test:** `roof-house.test.ts` looks from the camera to his head and body past the roof, for up to a minute. It fails on the earlier staging.
+
+## The young man is let down, stands, and goes to his mother · 2026-12-30
+
+**Before:** At Nain the young man sat up on the bier at the bearers’ waists. A moment later he stood on the ground inside its frame and walked out through the pole. The four then carried the empty bier to the roadside. People also snapped round to a new heading as they set off and as they arrived.
+
+**After:** He sits up while they hold it, they set it down with him on it, and he stands up from it, steps over the pole and goes to his mother. The bier stays where it was set down. Jesus stays at the corner he touched and holds out an open hand toward the two of them. Mother and son stand across the view, so neither hides the other. Everyone turns over a moment. The scene’s description says the same.
+
+**Seen:** The whole tableau and the one after it, every quarter of a second, at a desktop size in Chromium on the development server.
+
+**Test:** `nain-staging.test.ts` follows the young man and the bier through the tableau, and `getting-up.test.ts` now covers his model.
+
+## Whoever lay down gets up · 2026-12-30
+
+**Before:** Jesus rising to rebuke the wind, and the man rising from his mat, tipped upright on their heels like planks. Jesus was on his feet within about half a second. John, seated facing him, had his shins through the platform he slept on.
+
+**After:** Each sits up with his hips where they lay, draws himself forward over his feet and stands. Jesus takes two seconds over it, and the wind’s ceasing, seen and heard, waits for him as before. The platform and cushion lie a little nearer the stern, which leaves room for John’s feet.
+
+**Seen:** Both movements in ten steps from the side in Blender, and both scenes every quarter of a second at a desktop size in Chromium on the development server.
+
+**Test:** `getting-up.test.ts` follows hips, head and feet through the clip in both models, and `lake-staging.test.ts` keeps John’s legs in front of the platform. Both models fail it on the earlier clip.
+
+## James and John look on, and stand clear of the thwarts · 2026-12-30
+
+**Before:** Luke 5:9–10 has James and John amazed with Simon. As he fell at Jesus’ knees John stood with his back to them. Whoever stood in a boat’s stern, James in three scenes and Jesus at the calling, stood through the thwart there.
+
+**After:** The brothers stand side by side on the open floor between the thwarts, turned to Jesus and Simon, and haul from the same places. At the calling Jesus stays seated, with Simon at his knees.
+
+**Seen:** The catch, the partners, Simon’s answer and the calling at 1280×800 in Chromium on the development server.
+
+**Test:** `presence.test.ts` checks which way each of them faces, and that he is between the thwarts. It fails on the earlier staging.
+
+## Simon beckons to the partners · 2026-12-30
+
+**Before:** With the catch the narration says the partners “see the signal for help,” as Luke 5:7 has them beckoned to. Simon hauled with both hands, nobody signaled, and James and John looked away, one to the bow and one to the stern.
+
+**After:** Simon holds both cords in one hand and waves with the other, looking round at the partners’ boat, and the two of them look across to him. When they have come alongside he hauls with both hands again.
+
+**Seen:** The catch at 1280×800 in Chromium on the development server, before his holding hand was given a slight strain. The other people’s models rebuilt byte for byte the same.
+
+**Test:** `presence.test.ts` checks that his free hand is raised on the partners’ side, that both cords meet the other hand, and that James and John face him.
+
+## The lake scenes show everyone they speak of · 2026-12-30
+
+**Before:** “The crowd remains near the shore while Jesus sits in the boat” showed two of them at the picture’s edge, and “Look toward the partners’ boat” pointed at a boat nearly out of sight at the top. In the first scene the last of the crowd was cut by the left edge.
+
+**After:** In the teaching the boats lie nearer the shore, “a little from the land,” framed from the crowd to both boats; the catch is framed from the net to the partners’ boat, and the shore scene a little wider.
+
+**Seen:** The teaching and the catch at 390×844, 844×390, 1366×641 and 1280×800, and the shore scene at the first three, in Chromium on the development server. The shore scene was widened a little further afterwards and measured only.
+
+**Test:** `presence.test.ts` projects the crowd and the partners, as well as Jesus and Simon, into the picture beside the reading panel at three sizes. It fails on the earlier framing.
+
+## Three disciples in the boat, and one bending over him · 2026-12-30
+
+**Before:** The storm account’s description has “several disciples aboard,” and two sat in the long boat. The oars, said to rest beside the gunwales, lay well inboard. At the waking John knelt on the floorboards with a thwart through his body.
+
+**After:** James sits beside Simon in the bow and John behind them; the oars lie close under the rails, clear of everyone; and at the waking John kneels on the boards at Jesus’ feet, bending over him. The description of that moment now counts the others too.
+
+**Seen:** All seven scenes at a desktop size in Chromium on the development server, and the waking close up.
+
+**Test:** `lake-staging.test.ts` measures the three apart from one another, inside the hull and clear of both oars through every scene, and John above the thwart at the waking. It fails on the earlier staging, which had no James.
+
+## The filled boats begin to sink · 2026-12-30
+
+**Before:** Luke 5:7 says both boats were filled “so that they began to sink,” and the scene’s own note says they sit lower in the water. They sat four centimeters lower, which could not be seen, because any deeper would have put the lake through their floors.
+
+**After:** Each boat goes down as its own baskets fill, until its rail stands about a forearm above the water, and stays so until they come to land. An unseen lid at the rail keeps the lake out of the hull. The net floats at the lake’s surface beside them, and the partners’ boat lies a little farther off so that it is clear of both hulls.
+
+**Seen:** The catch, the partners, Simon’s answer, the calling and the landing at a desktop size in Chromium on the development server; the partners again with High quality asked for in Chromium, Firefox and WebKit.
+
+**Test:** `presence.test.ts` checks that a laden floor lies well under the surface while the rail stays above the highest wave, that the lid is drawn between what is aboard and the water, and that the net is outside both hulls. It fails on the earlier staging.
+
+## James and John haul on the net they came to help with · 2026-12-30
+
+**Before:** Luke 5:7 has the partners come and help. Alongside Simon’s boat, James and John pulled at the air, one facing the bow and the other the stern, while Simon alone had lines to the net.
+
+**After:** They stand side by side at the gunwale the net lies under, turned to it, each with a line through both hands, over the rail and down to the net’s near edge.
+
+**Seen:** The scene at rest at a desktop size, before and after, in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows each partner’s line from the hands as drawn to the net through every scene with a working net, and checks which way he faces. It fails on the earlier staging, which had no such lines.
+
+## An arm stretched out over the water · 2026-12-30
+
+**Before:** At “Peace! Be still!” the scene’s description has Jesus standing near the stern with one arm extended. He stood with a teacher’s small gesture that hardly showed from the camera, as if speaking in a room.
+
+**After:** Risen, he stretches out his arm over the water, holds it while the wind and the waves give way, and lowers it as the calm begins. With reduced motion the arm is already out.
+
+**Seen:** The command with his arm out against the lake at a desktop size, in Chromium on the development server, and the model from four sides in Blender. The lowering was measured, not watched.
+
+**Test:** `lake-staging.test.ts` checks that the hand is held out at the height of the shoulder until the scene moves on, and comes down in the calm without a jump. It fails on the earlier staging.
+
+## The fishermen wash their nets, and people sit in the boats · 2026-12-30
+
+**Before:** As Luke 5 opens, the three fishermen stood upright pulling at the air, their nets lying apart on dry sand. In every boat, in Luke 5, in the storm and on the traveler’s own crossings, a seated person’s robe stuck straight out from the lap like a plank.
+
+**After:** The three kneel on the wet sand between the two boats with their hands in the nets, Simon at his own and James and John at one they share, and go aboard from there. In the boats everyone sits on the thwart with their feet on the boards and the robe hanging from the knees, and a rower’s lap stays level as his back leans to the stroke.
+
+**Seen:** The washing and the boarding, four later scenes of Luke 5 and six of the storm at a desktop size, and the traveler rowing on the open lake; and the opening at 390×844, 844×390 and 1366×641, where the crowd, the nets and both boats are in view; in Chromium on the development server. The models were also looked at from four sides in Blender.
+
+**Test:** `presence.test.ts` checks that each fisherman washes with both hands at a net, and, in every scene of Luke 5, that those seated have their feet on the boards and their hems hanging. It fails on the earlier staging and models.
+
+## Whoever is on a bench looks round at a visitor · 2026-12-30
+
+**Before:** Spoken to on a bench, a person stared straight ahead for the whole talk. Neri, on the road and at Nain, and the traveler at the cove never glanced at anyone who came near, as every other neighbor does.
+
+**After:** A person seated on a bench turns their head to whoever talks with them, and back afterwards. Neri and the cove’s traveler are among those who glance at the traveler nearby.
+
+**Seen:** Neri on the bench at Nain with his face to the traveler during a talk, in Chromium on the development server. The glances outside a talk were not looked at separately.
+
+**Test:** `bench-support.test.ts` measures the turn of the head during a talk and after it. It fails on the earlier code.
+
+## The cove’s resting traveler sits on the bench · 2026-12-30
+
+**Before:** The traveler who rests by the shelter in the sheltered cove had the boat’s seated pose too, and was sunk through the plank to the waist.
+
+**After:** The traveler sits on it as every neighbor on a bench does, feet on the ground.
+
+**Seen:** The bench at the cove from three sides, before and after, in Chromium on the development server.
+
+**Test:** `bench-support.test.ts` places the cove’s traveler at the bench laid out there and checks the pose, that nothing enters the plank, and that the robe rests on it. It fails with the earlier pose and height.
+
+## Neri sits on the bench at Nain · 2026-12-30
+
+**Before:** Resting in the courtyard at the end of the road, Neri was sunk through the bench to the waist, his robe swung out stiff before it and no legs beneath. His model had only the boat’s seated pose, which is made for a low thwart. The journal said he rested by the bench.
+
+**After:** His model has the pose the other neighbors sit on benches in. He sits on the plank with his feet on the ground and his robe over his knees, stays seated while spoken to, and the journal and his story say he rests on the bench.
+
+**Seen:** Neri at the gate of Nain from three sides, and seated while talking with the traveler, in Chromium on the development server.
+
+**Test:** `bench-support.test.ts` checks that his feet meet the ground and no part of him enters the bench, and that whoever is spoken to on a bench stays sitting. The second fails on the earlier code, where a talk stood the speaker up; the first could not be posed there at all.
+
+## Carried things are in the hands that carry them · 2026-12-30
+
+**Before:** The coil of cord, the folded mat, the wood brace and the cart’s handle hung as much as thirteen centimeters below the traveler’s hands, the handle’s ends inside the robe. The spring’s scoop floated by itself before the belt. The jug, the pouch and the reed screen stood ten centimeters out from the fingers.
+
+**After:** Each is gripped at the height of the hands, the handle clear of the robe, and the scoop is held by its handle in one hand.
+
+**Seen:** Each of the nine carried shapes from two sides in Capernaum, before and after, in Chromium on the development server, shown by hand on one save.
+
+**Test:** `held-things.test.ts` poses the traveler with each of the eleven things and measures from both hands to its surface. Ten of the eleven fail on the earlier places.
+
+## The four walk with the bier at Nain · 2026-12-30
+
+**Before:** The four who carry the bier glided sideways out of the gate with their legs still, and glided so again as they bore it aside. It then dropped from their hands to the grass from one frame to the next.
+
+**After:** They walk out beside it, facing the road, a hand on each pole, and turn in to it where they stop. Borne aside, two walk forward with it and two step back before them, and all four stoop to set it down. The son lying on it goes where it goes.
+
+**Seen:** The replayed account from the approach to the restoring, at half-second steps, in Chromium on the development server at 1280 × 800. The Nain picture test passes there.
+
+**Test:** `nain-staging.test.ts` plays every tableau in twentieths of a second. While the bier moves, each bearer must be walking with a hand at a pole, and the bier may never drop more than thirteen centimeters in a step. It fails on the earlier staging. A survey of all four Gospel accounts in the same steps found no one else who slides, treads in place or walks backwards, beyond a single step’s change of pose.
+
+## The mat is carried, let down and lain on · 2026-12-30
+
+**Before:** In the account of Mark 2 the paralysed man lay from the middle of his mat on, his head and shoulders past its end and the foot half of it bare. Let down, the mat stopped seventeen centimeters over the floor. The four who carried him held their hands out a forearm short of its poles, and on the roof the ropes came up at their feet and into nobody’s hands. Healed, he stooped with his back to the mat, went out of the house backwards, and trod in place outside the door.
+
+**After:** He lies along the mat, and rises from where he lay. The mat comes down to the floor. The four walk at its poles, two before and two behind, the near hand of each on a pole. Each rope runs from its knot on the mat through both hands of the man who lets it down, its slack on the roof beside him. Healed, the man turns to his mat, takes it up, turns to the door and walks out facing it, then across the street and home down the lane.
+
+**Seen:** The replayed account from the house to his going out at the door, before and after, in Chromium on the development server at 1280 × 800.
+
+**Test:** `roof-house.test.ts` measures the man against his mat, the mat against the floor, and the hands against the poles and ropes, and follows the man home, facing the way he goes. All three new cases fail on the earlier staging. In `presence.test.ts` the expected places in this account follow the new staging.
+
+## Things rest on what carries them · 2026-12-30
+
+**Before:** On the bakehouse’s shelf the empty jug stood inside a rolled mat, and a basket stood inside the shelf’s own jars. The bread, the jug and the bread board hovered three centimeters over their tables and shelves, the folded net fifteen over the path by the drying rack, the lost pouch five or six over the ground, and the harbor’s nets and jars three over the landing stones.
+
+**After:** The jug has the middle of the top board to itself, the basket stands between the bowls and the jars, and the mat lies on the lowest board. Everything rests on its table, shelf, stones or ground. The heights of tables and shelves are written once, in `surfaces.ts`.
+
+**Seen:** The bakehouse shelves and the net by the rack from four sides, before and after, in Chromium on the development server. The bakehouse prop and scene picture tests pass there.
+
+**Test:** `things-rest.test.ts` sets out the real models where the rooms and the stories’ own code put them. Nothing raised may stand clear of what is under it or share its space. Three of its five cases fail on the earlier places.
+
+## Everything on a model is held up by it · 2026-12-30
+
+**Before:** The roof over the farm’s beehives hung nine centimeters above them on nothing. The branches carved on the road’s two marker stones were flat signs, which stood out past the stones’ edges by up to six centimeters. The well’s crank was not joined to its roller, the handle of the jug stopped short of its shoulder, the top of the olive’s crown sat clear of its trunk, the olives floated in their basket by the mill, and the fronds hovered over the farm’s shelter.
+
+**After:** Four posts hold up the hives’ roof. Each carved branch is cut where its stone turns and lies on every face it crosses. The crank turns on the roller’s axle, both ends of every handle are in the clay, and the rest sit on what carries them. The marker studies and the jug’s two icons are drawn again.
+
+**Seen:** Each of these models enlarged, before and after, and in the game the farm’s shelter and the well in Capernaum’s lanes, in Chromium on the development server.
+
+**Test:** `held-parts.test.ts` joins the pieces of a model that touch and finds no group that hangs clear of the ground and the rest. Seven of its ten cases fail on the earlier models. `markers.test.ts` now asks that every point of a mark lies on its stone, and both cases fail on the earlier stones.
+
+## Masonry is closed where its parts meet · 2026-12-30
+
+**Before:** From beside the outside stair its treads were thin sheets over a dark slit. The ledge under the battlements of Nain’s gate was hollow from below, and its arch stones stood two centimeters clear of the vault. Patches of plaster that met at a corner stood out by different amounts, so fine bright lines showed along the seams of the houses.
+
+**After:** Each tread is a slab with two ends, the ledge has an underside, the vault comes out to the arch stones, and patches share their corners. The houses weigh what they did; the stair is 3 kB larger and the gate less than one.
+
+**Seen:** The stair, the gate from two sides and a house wall enlarged, before and after.
+
+**Test:** `closed-masonry.test.ts` finds two ends on all fourteen treads, the whole underside of the ledge, the vault’s edges at the arch stones, and one place for every shared corner of the plaster. All five cases fail on the earlier models.
+
+## A moustache rests on the lip · 2026-12-30
+
+**Before:** On the two men with short beards, the bearer and the man who was healed, the moustache hung a centimeter in front of the face. On everybody’s left shoulder a corner of the mantle’s hanging end came out through the fold above it as a small fleck.
+
+**After:** The moustache lies on the lip, and the hanging end starts well inside the fold. The portraits are drawn again.
+
+**Seen:** The bearer, the healed man, Simon and Miriam enlarged from four sides, before and after.
+
+**Test:** `worn-clothes.test.ts` takes each person apart and finds nothing that stands clear of them, and no hanging end that reaches the top of the fold. It fails on all fifteen earlier models.
+
+## Leaves and fruit hang from their plants · 2026-12-30
+
+**Before:** A single leaf and the grapes hung in the air beside each vine. A third of the rib of every palm frond was missing between its leaflets, so the ends of the fronds came apart into arrowheads. A branch of the split olive stopped short of its leaves, some of the fig’s outer leaves touched nothing, and the loom’s threads ended above their weights.
+
+**After:** Leaves start inside the bank they grow from, and the grapes hang out of it. A frond’s rib is whole from the crown to its tip. The olive’s branch runs into its leaves, and the threads reach their weights. No model is larger than before.
+
+**Seen:** The palm, vine, olive and loom enlarged from four sides, and in the game the shore’s palms, the road’s vineyard and fig tree, in Chromium on the development server.
+
+**Test:** `plant-parts.test.ts` takes the vine, palm, fig, split olive and loom apart and finds nothing off the ground that stands clear of the rest. It fails on all five earlier models.
+
+## An animal’s ears grow from its head · 2026-12-30
+
+**Before:** The ears of the goat, the sheep and the donkey touched nothing: they hung beside the head, and a grazing goat’s lay on its neck. Eyes stood off the face like blocks, plainest on the cat. The goat’s beard was widest at its tip, the hen’s wattle hung clear of her throat, and the pale belly of the donkey and the breast of the hen were loose plates with square ends.
+
+**After:** Ears are rooted in the skull. Each eye is set on the skull’s own surface and turned to lie flat there. The beard tapers down, the wattle hangs from the beak, and belly and breast run into the coat.
+
+**Seen:** All the animals but the gull enlarged from four sides, standing, walking and grazing, and in the game the goat of the cove, the farm’s cat and the market’s donkey, in Chromium on the development server.
+
+**Test:** `animal-parts.test.ts` takes each animal apart into its solids and finds none that stands clear of the rest. It fails on the earlier goat, sheep, donkey and duck.
+
+## Neighbors speak plainly in their own windows · 2026-12-30
+
+**Before:** Miriam, Ezra and the others of the first chapter spoke plainly, while Eliab, Joel, Dalia, Tamar and Neri, and all three return visits, put the same kind of line in quotation marks, though each window already names who is speaking.
+
+**After:** A line that is all a neighbor’s own words has no quotation marks. They are kept where the telling shares the line, as in “Here we are,” Amos says. Scripture is as it was.
+
+**Seen:** Eliab, Joel, Miriam and Miriam’s return visit at the shore, in Chromium at desktop and phone sizes on the development server.
+
+**Test:** `own-words.test.ts` reads every neighbor in every region from every saved journey and finds no line that is one quotation. It fails on the earlier code.
+
+## Eyes lie on the face, and pictures are clean to their outline · 2026-12-30
+
+**Before:** Eyes and brows were set square to the front of the face, just past where it slants away, so in profile they stood out beside it like pegs. Portraits were first saved with loss: flat skin and cloth had pink and green smudges, and the eyes were soft. Putting the black outline on then brightened every edge pixel, so a rim of light specks ran round each portrait and item. The items had a second, older outline behind them that came through the side of a jug, the sewing pouch and the wooden brace as black patches.
+
+**After:** Eyes and brows lie on the slant of the face, with nearly level brows. Portraits and item icons are saved without loss, keep their own color up to the edge, and have one outline. The two marker studies in the journal are drawn again the same way.
+
+**Seen:** All the portraits, icons and studies, enlarged, before and after. Eliab, Joel and the guest on the gathering house’s bench from four sides, in Chromium on the development server.
+
+**Test:** `worn-clothes.test.ts` holds each person’s eyes and brows to the plane of the face. `pixel-icons.spec.ts` reads the pixels of five portraits and five icons and allows no rim of light specks and no black patches. Both fail on the old files.
+
+## A belt stays on when its wearer sits · 2026-12-30
+
+**Before:** The waist of every robe folded away with the skirt when somebody sat or rowed, so the back of the robe sank and the belt stood out behind like a shelf. Leah, Ruth and Tamar had a strip of hair across the middle of the forehead, with skin above and below, that read as one long eyebrow.
+
+**After:** The waist belongs to the body and rests on the seat, inside the belt. A mantle hangs to the belt, clear of the bench. The three women’s hair runs up under their scarves.
+
+**Seen:** The guest on the gathering house’s bench and the traveler rowing, from four sides, in Chromium on the development server; and all the portraits.
+
+**Test:** `bench-support.test.ts` holds the robe’s waist to the belt, seated and rowing. `veiled-heads.test.ts` allows no bare brow above the hair. Both fail without the change.
+
+## People’s clothes lie on their robes · 2026-12-30
+
+**Before:** Belts, sashes, mantles and aprons were laid out for a flatter body and ran inside the robe. A belt showed as two stubs, a sash went in at the chest and came out below like a blade, a corner of the mantle poked through as a white fleck, and an apron could not be seen at all. Neighbors in dyed robes had brown smudges where a few points of cloth had kept their first color.
+
+**After:** The belt goes right round. The sash, the satchel’s strap, the mantle and the apron follow the robe’s surface, and the robe slopes in under the shoulders. Every point of a dyed robe takes the dye. The portraits are drawn again from the same models.
+
+**Seen:** Eliab, Joel, Leah and other neighbors from four sides, standing, walking and seated, in Chromium on the development server, and all the portraits.
+
+**Test:** `worn-clothes.test.ts` finds each person’s belt on all eight sides and the traveler’s strap outside the robe. `crowd-dress.test.ts` finds no cloth left in its old color. Both fail without the change.
+
+## No animal has its nose in a wall · 2026-12-30
+
+**Before:** A wandering animal’s way was found for its middle alone, and a dog’s nose is more than half a meter ahead of that. The market dog stopped facing a house with its muzzle through the wall, and stood by Miriam with it inside her robe. Hens, sheep and goats did the same with walls, trees and people.
+
+**After:** Each wandering animal is stood off whatever its head or tail would be in, easing back as it turns or arrives. It keeps its distance from people as it does from other animals, and goes round them. Tethered animals stay exactly where they were placed.
+
+**Seen:** The market dog for most of a minute from above, by a house and beside Miriam, in Chromium on the development server.
+
+**Test:** `wildlife-scene.test.ts` watches the animals of four regions for six minutes each, with somebody standing near every one. No resting animal’s nose, neck or tail may be inside a solid thing or a person, and none may leap. It fails without the change.
+
+## Standing stones and seats rise out of the ground · 2026-12-30
+
+**Before:** The split rock and the stone seats each stood on a turfed mound with a flat rim. Where the land fell away, the mound lay on it like a lid, with a black slit under its edge.
+
+**After:** The rim is under the ground, and the turf comes up only round the stones’ feet. The stones have not moved, and nothing a traveler or a boat goes round has changed.
+
+**Seen:** The stones and a seat at the reed landing, and the stones on the lake’s islet, in Chromium on the development server.
+
+**Test:** `stone-seat.test.ts` asks that both mounds’ rims lie below the ground. The old models fail it.
+
+## The market stands on nobody’s doorstep · 2026-12-30
+
+**Before:** Capernaum’s market stall was set up hard against the door of the house behind it. A corner post stood on the doorstep and went up through the awning, and there was no way in. At Nain, a jar was sunk into the side of the house it stands beside.
+
+**After:** The house is turned round. Its door, with the awning over it, opens onto the lane to its north, and the stall stands against its plain back wall. Nothing a traveler walks on has changed. Nain’s jar stands against its wall.
+
+**Seen:** The market and the house from eight sides, at 1280×720 in Chromium on the development server.
+
+**Test:** `village-paths.test.ts` now asks for a way to every door, without an exception for this one, and for nothing on the ground before any. `scenery-clearance.test.ts` looks for jars, crates, troughs, benches, baskets and sacks sunk into houses in five regions. The old places fail both.
+
+## No grass shows beside a house door · 2026-12-30
+
+**Before:** On every house the stone base stopped 3.5 cm short of the dark doorway on each side, and nothing closed the wall there. A thin green line of grass showed through the house beside each door.
+
+**After:** The doorway’s dark jambs run out to the stones.
+
+**Seen:** The large house’s door from three sides in Blender, before and after. Rays cast at all four walls of both houses, about 1.5 cm apart, passed through 114 and 116 times before and not once after.
+
+**Test:** `house.test.ts` finds the jambs in both models. The old models have none.
+
+## Doors and awnings are built onto their houses · 2026-12-30
+
+**Before:** Awnings and door frames had been set for thicker houses than the ones now built. Four awnings in Capernaum and Nain hung 26 cm clear of their walls. The bakehouse’s stone door frame stood 59 cm in front of its house, on its own. Loose runs of footing lay 37 cm out from walls that have a stone base already.
+
+**After:** Each awning’s struts meet the wall, or the door frame where there is one. The bakehouse’s frame is let into its wall and stands between its two front windows, with the planter under one of them. The loose footings are gone.
+
+**Seen:** The bakehouse, two houses in Capernaum and one in Nain, from four sides each, at 1280×720 in Chromium on the development server, before and after.
+
+**Test:** `awning.test.ts` measures the back of each frame and awning against its own wall, from the models. The old places fail in all three regions.
+
+## The big house’s stair goes up to its roof · 2026-12-30
+
+**Before:** In the lanes the big house’s outside stair ran into the house front from the side. It hid half of a window and stopped in the middle of the wall, a meter and a half short of the roof, though Examine calls it “Stone steps up to the roof”. One straw mat lay out in the street, one under the planter and one alone in the grass, and a buried run of footing stuck out past both corners. On the map the house was drawn at three quarters of its size.
+
+**After:** The stair stands along the house’s east side in fourteen steps that reach the roof, passes just under the side window, and is walled at its high end. The mats lie along the house front, and the footing is gone. A house on a map is as large as it stands. A mat’s Examine text no longer says it is by the water.
+
+**Seen:** The house from the front, the street, the side and behind, and the minimap, at 1280×720 in Chromium on the development server.
+
+**Test:** `walls.test.ts` places the real models and measures the stair against the wall, the roof and the window. `solid-scenery.test.ts` holds the ground it closes, and `layout-map.test.ts` measures each house’s mark. The old stair, layout and map fail them.
+
+## The field shelter’s wall is stone all round · 2026-12-30
+
+**Before:** To save bytes the shelter’s back wall had been left as a bare slab. With the camera turned at the farm or the cove it stood up as one flat black rectangle, beside walls that keep their stones in shade.
+
+**After:** The back is laid in the same coursed basalt as the front, and each end has a stone to a course. The model is 3,484 bytes larger, and the farm keeps 24,784 bytes of its allowance.
+
+**Seen:** The farm by day and the cove at evening, from four sides each, at 1280×720 in Chromium on the development server.
+
+**Test:** `shelter.test.ts` finds three courses of stones in at least three shades on both faces and three stones at each end. The old model has no stones on its back.
+
+## A house is cleared whole · 2026-12-30
+
+**Before:** A house between the camera and the traveler is cleared away, but its awning was judged by itself. Seen from behind the corner house in Capernaum, the house was gone and its striped awning hung over the lane on two poles. In the lanes the stone door frames of the bakehouse and the big house, and the big house’s outside stair, were never cleared at all, and stood in the grass like a ruin.
+
+**After:** An awning, a door frame and a stair are cleared whenever their house is. Each still gives way by itself when it alone is in the way. The stones at the wall’s foot stay, low on the ground.
+
+**Seen:** The corner house from low down behind it, and both houses in the lanes from behind, at 1280×720 in Chromium on the development server, before and after.
+
+**Test:** `canopy-occlusion.test.ts` stands the camera where the house is in the way and the cloth by itself is not. On the old code the awning stays whole at 1 where the house is at 0.06. It also finds the house behind every such piece in Capernaum, the lanes and Nain.
+
+## Boats sit in the water, and the beached one on the sand · 2026-12-30
+
+**Before:** The boat model’s flat floor is 10 cm over its base, and each boat had been set by its base. Capernaum’s lake boat stood 25 cm above the water, those at the reed landing and the cove 19 cm, and the traveler’s own 11 cm. The boat drawn up on the beach hung 10 cm over the sand.
+
+**After:** Every floating hull a traveler can walk up to or row sits 27 mm deep in its own lake, and stays dry inside through the bob and roll. The beached boat is settled in the sand with a slight heel. The two Gospel scenes on the lake are staged from high above with nets and waves of their own, and are as they were.
+
+**Seen:** Capernaum’s shore, the reed landing and the open lake from low down, at 1280×720 in Chromium on the development server, before and after.
+
+**Test:** `moored-boats.test.ts` reads the floor and planking from the model, and finds each floor under its water and each inside over it at the furthest swing. It finds the beached floor under the sand from edge to edge.
+
+## A place is not named across a neighbor’s face · 2026-12-30
+
+**Before:** At the farm, with the way home finished, “Room on the road” was written across Leah’s face and shoulders. Her own name and her line filled the air over her, and the gap between her feet and “Olive shade” was a pixel or two short of the margins asked for.
+
+**After:** The name stands at her feet. A name’s box has air of its own above the letters, so it may stand close under a neighbor’s feet, and one that finds no room nearby goes to the feet however tall the neighbor is drawn.
+
+**Seen:** The farm at 1280×720 in Chromium on the development server, before and after: her face is clear, and the names around her stand where they did.
+
+**Test:** `traveler-label-clearance.test.ts` places the names the page measured there, and the same with Leah drawn far taller. Both fail on the old placement, 45 and 130 pixels above her feet.
+
+## The landings are named over their piers · 2026-12-30
+
+**Before:** From the boat, a landing’s name and the story’s arrow hung over the open water where the boat stops, a few meters short of the pier, and the pier itself answered as bare scenery.
+
+**After:** Each of the three piers on the lake carries its landing’s name and arrow, and pointing at the planks offers to visit it.
+
+**Seen:** In Chromium at 1280×720 the Capernaum landing, the reed landing and the sheltered cove were each named over their pier from a boat close by, and pointing under the last two names offered “Visit”.
+
+**Test:** `labels.spec.ts` points straight under the reed landing’s name from the boat.
+
+## No house stands on Capernaum’s roads · 2026-12-30
+
+**Before:** The big house to the north and the house to the south each stood on half of the shore village’s main road, and the west house on part of the lane before it. The way up into the lanes was marked in the grass behind a cypress, 2.5 meters off the road it follows. Past the village’s last corner an olive grew in the middle of the road.
+
+**After:** The three houses stand beside their roads with their awning, step and door paths, three trees make room for them, and the olive stands clear of the road. The way up to the lanes, and where the traveler comes back down, are on the road itself. A name whose own place is far off no longer drops under the traveler’s feet to point at whatever is there.
+
+**Seen:** In Chromium at 1280×720 the main road runs unbroken past all of them from the north, south and west, and the local map shows the same.
+
+**Test:** `village-paths.test.ts` measures every wall of every shore house and every tree against the paths, and both ends of the way up; `traveler-label-clearance.test.ts` covers the far name.
+
+## The story’s arrow stands over its own thing · 2026-12-30
+
+**Before:** With Ruth’s pouch waiting on the sand beside the traveler, its name brushed the traveler’s shoulder and gave way to the nearer name of the net racks. It leapt well above the pouch and took the gold arrow with it, so the arrow pointed at the racks behind.
+
+**After:** The story’s own name is placed before the names around it. Where something is in its way it leans aside by up to 24px while its arrow stays over the thing itself, then tries one step up, and then stands under a small thing with its arrow turned to point up at it.
+
+**Seen:** In Chromium at 1280×720 the arrow stands just above the pouch, with the pouch’s name leaning clear of the traveler and the names of the net racks, the fishing net and Eliab all in view.
+
+**Test:** `labels.spec.ts` finds the pouch straight on from the arrow’s point; the older placement met nothing there. `traveler-label-clearance.test.ts` and `interface-hud.test.ts` cover the lean, the place under a small thing and the order.
+
+## Ruth’s pouch asks only for what is left · 2026-12-30
+
+**Before:** The pouch’s window on the shore told the traveler to go and remember the thread and the cloth even when one or both were already remembered. Once compared, the pouch was still named “A pouch by the shore” and still marked to be compared.
+
+**After:** Its window says which clue is remembered and asks only for the other, or for the comparison once both are. Once compared it is named “Ruth’s sewing pouch” and marked to be carried back to her.
+
+**Seen:** In Chromium at 1280×720, with one clue remembered, with both, and once compared, the window’s words and heading fitted the state.
+
+**Test:** `life.test.ts` reads the window after each clue in both orders; `settled-places.test.ts` and `map-destinations.test.ts` read the name and the role.
+
+## The journal knows the pouch is found · 2026-12-30
+
+**Before:** With Ruth’s pouch in the traveler’s hands, the journal’s page of evidence still said “Compare both details before claiming the pouch” and offered the way to the shore, where it no longer lay.
+
+**After:** Once compared, the page says that both details match, and to bring the pouch. Once it is in hand, it says to return it, and its button leads to Ruth.
+
+**Seen:** In desktop Chromium at 1280×631, on the way back to Ruth with the pouch, the page read “Both match the pouch in your hands” over a button “Return to Ruth”.
+
+**Test:** `life.test.ts` reads the page before the comparison, after it, and with the pouch in hand.
+
+## A wall right behind the camera leaves no dots · 2026-12-30
+
+**Before:** A house between the camera and the traveler fades to a faint trace of dots, so that one can tell it stands there. With the camera brought low and close, right up against the house, there was no shape to see. The dots covered most of the picture, sky and faces with it.
+
+**After:** The trace thins as the camera nears, and is gone at five meters from a wall and three from a crown. From ten meters off a wall keeps it whole, as it does at the usual height.
+
+**Seen:** In desktop Chromium at 1440×789, beside Miriam’s table, the view through a house close behind the camera was clear. A tree farther off kept its trace.
+
+**Test:** `house-occlusion.test.ts` measures the trace at five distances, and stands the camera right behind a house.
+
+## A close look leaves its subject in sight · 2026-12-30
+
+**Before:** On a small laptop, 1280×631, the window of a close look covered the middle of the view, where the traveler stands. They and the boat they were reading about were both behind it, the boat’s name 115 pixels below the window’s top.
+
+**After:** When such a window covers the traveler or the place, the view slides up just far enough to clear them, and slides back when it closes. It does not turn or come nearer. An upright phone stays as it was, for its story card fills the space above, and so does a phone held sideways, which has none.
+
+**Seen:** In desktop Chromium at 1280×631 the traveler stood in sight above the window beside the beached boat, the landing and the net racks. At 1024×600, 1366×768 and 820×1106 they did beside the boat, the nets and the shoreline viewpoint.
+
+**Test:** `close-look.test.ts` measures how far the view rises for a traveler and a place. `examine.spec.ts` reads about the boat at 1280×631, finds its name above the window, and sees the view come back.
+
+## A low window keeps its room for the page · 2026-12-29
+
+**Before:** On a phone held sideways, 844×340, a window’s title and foot took 123 of its 306 pixels. In a laptop’s browser zoomed to 150%, 853×421, they took 143 of 379. An empty satchel scrolled for 39 pixels on a sideways phone of 915×412, the Emotes for 5 at 853×421, and an opened story for 9 to 39 at several such sizes.
+
+**After:** In a low window the small line stands after the title instead of above it, and the title and the foot are slimmer. They take 109 pixels at every such size. The buttons keep theirs. An empty satchel leaves out its picture there, and the Emotes and the opened story are drawn in a little.
+
+**Seen:** In desktop Chromium the journal, the satchel, the map and the settings each had a one-line title at 1024×505, 853×421, 844×340 and 667×331. The empty satchel was whole at nine of ten low sizes, running 18 pixels past at 844×340. The first story’s steps still scroll at 853×421 and 740×360.
+
+**Test:** `panel-room.spec.ts` opens three of those windows at the four sizes, and measures the title’s line, the close button and the two bars. A second test reads the empty satchel and the Emotes whole.
+
+## The last scene at the gate is read whole · 2026-12-29
+
+**Before:** On a small laptop, 1280×631, the last of the scenes at Nain’s gate ran 5 pixels past its frame, and 43 when it was read again from the journal. A scrollbar stood beside words that were nearly all in sight.
+
+**After:** In desktop windows up to 700 pixels tall, the title, the words and the ways on stand a little closer to the frame. The words keep their size.
+
+**Seen:** In desktop Chromium those two and every scene of the lake and the storm were whole, or ran on by more than 45 pixels, at six sizes from 1024×676 to 1440×789. One scene in the house at Capernaum still runs 44 pixels past at 1366×641.
+
+**Test:** `scene-fold.spec.ts` reads on to the last scene at 1280×631, on the first visit and in the replay. On the old code 5 pixels were left on the first.
+
+## A talk is seen from as near as it can be · 2026-12-29
+
+**Before:** On a desktop the camera framed two people talking in whichever clear part of the screen had the most square pixels. For Miriam’s first words that was the long, low strip above the talk, so she and the traveler stood far off behind a neighbor’s roof. For Simon’s longer words it was the ground beside the talk, about twice as near. A talk with a short page and a long one could move from one to the other.
+
+**After:** The camera takes the part whose shorter side is longest, since two people need as much height as width. On common desktop screens that is always the ground beside the talk.
+
+**Seen:** In desktop Chromium at 1280×631 and 1280×720, Miriam, Simon, Ezra, Eliab, Joel, Ruth, Amos, Tamar, Neri and Leah each stood beside their words with the traveler, at one distance.
+
+**Test:** `presence.test.ts` measures the space given to a talk of five heights at five screen sizes, and on a phone. On the old code the space changed with the height.
+
+## The docked satchel shows what to do next · 2026-12-29
+
+**Before:** With something in the traveler’s hands, the satchel’s tab scrolled for 4 pixels at 1440×789, all of it margin under the last button. At 1280×631 it scrolled for 39, and with the barley loaves examined for 17, which cut “Find the net” in two. The rule that slims the empty tray above had been overridden by a later one. Large text scrolled everywhere. In a window over 1320 pixels wide and under 600 tall, any open side tab stood 13 pixels over the camera’s buttons, and they vanished.
+
+**After:** The empty tray is slim again, and gives up its place where the frame is short. The spaces, the item and its examining stand a little closer there too. In large text the side tabs’ shared frame is 392 pixels tall instead of 346 where the window has the room, and it always stops short of the camera’s buttons.
+
+**Seen:** In desktop Chromium the bread, the filled jug and the reed screen had nothing to scroll at 1280×631, 1366×641 or 1440×789, and Ruth’s sewing pouch nothing at the last two. At 1280×631 the pouch’s tab still scrolls by 23 pixels, since it gives height to a taller prompt above it. In large text the bread and the jug were whole at the two larger sizes; all four scroll at 1280×631. Emotes, Music and Rest filled the taller frame at 1280×720, under the prompt and the camera’s buttons.
+
+**Test:** `satchel-menu.spec.ts` opens the satchel with the bread, the jug and the screen at two sizes. It checks large text at 1440×789 too. On the old code the bread’s tab scrolled at 1280×631. A second test opens Emotes at 1366×580, where the old code hid the camera’s buttons. A third reads the jug in large text on a phone of 390×664, where 47 pixels lay below the fold.
+
+## A small laptop shows every emote · 2026-12-29
+
+**Before:** At 1280×631 the Emotes panel was 33 pixels shorter than its five rows. “Yes” and “No” lay a scroll away, with only their heads in sight.
+
+**After:** Where the frame is shorter than five rows, the gestures stand four to a row, and five in the lowest windows, as they do on a phone held wide. The frame and the buttons keep their height.
+
+**Seen:** In desktop Chromium the panel had nothing to scroll at sixteen sizes 560 to 680 pixels tall, in both text sizes.
+
+**Test:** `emotes.spec.ts` counts the gestures in a row on either side of each change, and checks that none is hidden. On the old code the panel scrolled at the first size.
+
+## Large text fits the story card and the maps too · 2026-12-29
+
+**Before:** In large text the opened story card scrolled for 36 pixels at 1280×631 and 15 at 412×785, the local map for 10 at 1280×631, and the journey map for 7 at 1920×945.
+
+**After:** On small laptops and most upright phones the card’s lines stand a little closer in large text. The local map’s picture gives way to the taller lines about it, and the note under the journey map stands 10 pixels below it instead of 17.
+
+**Seen:** In desktop and mobile Chromium those four no longer scrolled. A longer story’s card still did at 1366×641, by 31 pixels.
+
+**Test:** `quest-card.spec.ts` opens the first story’s steps in large text at both sizes. On the old code 36 pixels were left on the laptop and 15 on the phone.
+
+## The journal and the map are read whole on common screens · 2026-12-29
+
+**Before:** In the room a browser leaves on common screens, a page scrolled for little more than a line of it, or less. The journal’s first page had 22 pixels left at 1920×945, its places 12 at 1440×789, and the map 6 at 1280×631. There Tamar’s account had 9, and the road’s markers 6 and 34.
+
+**After:** On a screen over 720 pixels tall the journal’s and the map’s window stands 24 from the top and 48 from the foot, as it does at 720. The map’s picture and list may be 8 pixels shorter, and the note at the journal’s foot stands 16 below the page instead of 22. A talk may be 12 pixels taller, and a road marker’s picture gives way to the words beneath it.
+
+**Seen:** In desktop Chromium those three pages did not scroll, and the window stood clear of the menu row. Four saves’ windows were measured at five sizes; what else scrolled by 40 pixels or less was the emotes, by 33 at 1280×631.
+
+**Test:** `panel-room.spec.ts` measures each of the three pages at its size, and the window’s place above the menu row. On the old code the journal had 21 pixels left past the one allowed. A second test does so for Tamar and the two markers at 1280×631, and checks the shape of the markers’ pictures.
+
+## A phone shows a story’s steps whole · 2026-12-29
+
+**Before:** On an upright phone the opened story card was held to half the screen. “Show steps” on the first story of all said “More below” for the sake of 8 pixels on a phone of 390×844 and 60 on one of 360×740, with the ground clear beneath it.
+
+**After:** The card may reach down to just above the little map, and never has less room than it had. On phones up to 760 pixels tall the steps stand a little closer. It still gives way to a notice, to what is within reach and to a walk’s status.
+
+**Seen:** In mobile Chromium, with the notices gone, six saves’ stories were shown whole at 390×844, 393×852, 412×915, 430×932, 375×812 and 360×740. At 375×667 and 390×664 the longest three still scroll, by 43 pixels or more, with “More below” clear of the map.
+
+**Test:** `quest-card.spec.ts` opens the first story’s steps at five sizes and measures what is left to scroll and the space above the map. On the old code 8 pixels were left at 390×844.
+
+## A save slot’s buttons stay under the finger · 2026-12-29
+
+**Before:** A slot that holds a journey asks before it is written over or loaded, and wants a second press. The buttons stood centered beside the slot’s words, so the warning pushed them down: on a phone 390 wide, by 37 pixels for “Replace?” and 55 for “Load?”. A second tap in the same spot fell on nothing. At 320 wide the warning ran a word or two to a line, and “Replace?” lay over the date.
+
+**After:** The buttons stand beside the slot’s name. What is kept there and the warning run beneath them, the width of the row. Phones narrower than 380 pixels go without the slot’s mark, which leaves room for its name.
+
+**Seen:** In desktop Chromium at 1280×720, 853×480, 390×844 and 320×568, in both text sizes, neither button moved up or down as it asked. The warnings took one to three lines, and nothing lay over the date.
+
+**Test:** `slot-confirm.spec.ts` presses both buttons at three widths and compares their height on the page, and checks that the date is clear of the button. On the old code “Replace?” moved from 1052 to 1089 pixels at 390 wide.
+
+## Tabs stand still as their pages turn · 2026-12-29
+
+**Before:** With a mouse, a page of the journal or the map that scrolls is narrower by its scrollbar than one that does not. Turning between the two moved the tabs across, by up to 13 pixels, out from under the pointer that had just pressed them.
+
+**After:** Both windows keep the bar’s room beside every page, so the tabs keep one place and one width. Safari’s engine leaves no such room beside a bar the page draws itself, so there and in Chromium the bar always stands, and is blank while there is nothing to scroll.
+
+**Seen:** In desktop Chromium with scrollbars shown, the tabs of each window had the same place and width on every page at 1280×720, 1024×600, 1440×900, 1920×1080, 820×1180 and 853×480, on a fresh journey and a finished one. The short pages show a blank strip as wide as the bar at their right. In Safari’s engine at 1440×900 the journal looked the same on its long page and its short one.
+
+**Test:** `stone-scrollbar.spec.ts` measures the tabs on a short page and a long one of each window. On the old code the map’s second tab went from 448 to 440 pixels across. `tests/compat/scrollbars.spec.ts` does so for the journal in Firefox and Safari’s engine, and reads the strip’s darkest pixel; headless Firefox shows no bars.
+
+## The map’s list stays put when a notice leaves · 2026-12-29
+
+**Before:** The map just fits its window. While a notice stood in the window, its row gave the page a scrollbar, and as it left, the bar went and the list of places moved across from under the pointer. A hosted run failed twice on it: a press meant for the list’s up arrow never reached it.
+
+**After:** A page that would fit but for the notice goes without the bar while the notice stands, and can still be scrolled. A page with more to read than its window holds keeps its bar throughout.
+
+**Seen:** In desktop Chromium with scrollbars shown, the map had no page bar beside a notice at 1280×720, 1366×768, 1440×900, 1024×768 and 820×1180, on a fresh journey and a finished one. The journey map and Settings kept theirs, and so did the journal wherever it had more than the notice’s row to scroll.
+
+**Test:** `notice-rest.spec.ts` opens the map with a notice held, puts the notice away, and compares the list’s place and width. On the old code the page widened from 876 to 892 pixels and the list from 403 to 411.
+
+## Windows of odd width are sharp in Firefox · 2026-12-29
+
+**Before:** What is centered on a screen of odd width stands on half a pixel. Firefox sets the lines in a box drawn through a transform by the box’s own corner. Windows kept the transform of their entrance for good, and the bar at the foot is centered by one, so at 853×480 “Click to walk” and most lines of the satchel were smeared, though each had been brought onto the grid.
+
+**After:** An entrance leaves no transform behind. A box that keeps one is itself stood on whole pixels before its lines are set. A box with a place of its own, as “More below” beside the map’s list, is moved by its margin.
+
+**Seen:** In Firefox at 1365×767, 853×480 and 391×845, the drawn letters of the HUD, seven windows and two talks: every whole line in sight was sharp. A pass took as long as before, 0.5 ms with nothing open and 4.5 ms in the journal’s stories.
+
+**Test:** `tests/compat/pixel-lines.spec.ts`, “words are sharp in what is centered on a screen of odd width”. On the old code a tenth of the letters’ ink was solid in Firefox.
+
+## Every line of lettering stands on whole pixels · 2026-12-29
+
+**Before:** A line of the pixel face that starts between two pixels is smeared across both. Three kinds were never brought onto the grid. Names over people and places, and words said overhead, stood at whatever fraction the world gave them. A place’s “Visited” on the journey map, and “Return to your journey” before its key, had no box of their own to be moved by. In Firefox a line that was moved by a translation was still drawn at its old fraction, so each volume’s value and the small print beneath them were blurred.
+
+**After:** Names and remarks stand on whole pixels of the screen, as the classic game drew them. Loose words are moved with the box that holds them, before anything in it is set. A block is laid out where it should be drawn, not translated there.
+
+**Seen:** At 1366×768, 1111×700, 820×1180, 390×844 and 853×480 in Chromium, every line in sight in the HUD, the menus and two talks started within a tenth of a pixel. The same held at 1365×767, 821×1180, 391×845 and 320×568, once the map’s second column of places, half a pixel in on a phone of odd width, was moved as well. Names started on whole pixels in Chromium, Firefox and WebKit at 1280×720 and 390×844. Before, “70%” in Firefox was drawn half a pixel across; after, it was sharp.
+
+**Test:** `tests/e2e/pixel-grid.spec.ts` measures the names, the statuses, the way back and the map’s places; `tests/compat/pixel-lines.spec.ts` reads the drawn letters in Firefox and WebKit. Each failed on the old code, the last in Firefox alone.
+
+## Volumes fill as far as their knob in every browser · 2026-12-29
+
+**Before:** Only Firefox filled a volume’s groove in bronze up to its knob. Chrome and Safari have no part for it and showed the groove empty at any volume. Firefox’s own groove was flat, where the others’ was sunken.
+
+**After:** The fill is drawn to the knob’s middle in every browser and follows it. Every groove is sunken. High-contrast themes keep the plain outline.
+
+**Seen:** The four volumes side by side in Chromium, Firefox and WebKit, and in Chromium with forced colors.
+
+**Test:** `tests/e2e/audio.spec.ts` reads the groove’s colors on either side of the knob at four volumes. It failed on the old code in Chromium.
+
+## A click walks after a right-click in Firefox · 2026-12-29
+
+**Before:** in Firefox one right-click in the world ended clicking there. The menu opened and answered, and no left click on the ground walked after it. As the menu takes the keyboard, Babylon lets the mouse button go with an event of its own making, which names the mouse pointer 1. Firefox names it 0, so its button was held for good.
+
+**After:** that event names the mouse that is down.
+
+**Seen:** in Firefox at the sheltered cove, two right-clicks each followed by a walk.
+
+**Test:** `tests/compat/right-click.spec.ts`, in Firefox and Safari’s engine. Without the fix it fails in Firefox at the first walk. The project’s own `examine.spec.ts`, which found this, had never been run in Firefox.
+
+## Show steps shows the step to do on a quick screen · 2026-12-29
+
+**Before:** a crowded phone’s story card opens on the step to do, once it knows that it is crowded. It looked for that in the three frames after the press, and the crowding is worked out with the world’s names, every 45 milliseconds or so. A 120 Hz screen has shown three frames in 25. The card then opened on its title, with no step in sight. Firefox did the same here at 60 frames a second, about every other time.
+
+**After:** the card looks for 300 milliseconds, however many frames that is, and stops as soon as the reader moves it.
+
+**Seen:** the card at 390×400 in Firefox and Chromium. No 120 Hz screen was tried.
+
+**Test:** `quest-focus.spec.ts` gives the card frames as fast as the page can make them and opens it three times; without the fix it stays on its title. The story card’s specs also pass in Firefox.
+
+## A short talk and a short scene fit without scrolling · 2026-12-29
+
+**Before:** in windows about 560 to 600 pixels tall a neighbor’s first words stood behind a full scrollbar, for the sake of the 28 pixels of their source note. In large text several Gospel scenes on a laptop did the same for between five and twenty.
+
+**After:** a talk may stand 344 pixels tall however low the window is. In large text the margins under a scene’s description, and round its buttons, give those pixels to the reading. Longer passages still scroll.
+
+**Seen:** Neri’s greeting at 1001×560 and 1024×600, and the opened roof in large text at 1280×720, each whole and with no bar. Every scene of the four chapters was measured at eight window sizes: in large text many of the longer ones still scroll, a few of them by six to fifteen pixels, and at the usual size two do.
+
+**Test:** `stone-scrollbar.spec.ts` asks for both. `scene-fold.spec.ts` now sets the low box its tinted card needs, since no window makes one that low; it still fails without the rule it guards.
+
+## Every window scrolls on the stone bar, by its arrows · 2026-12-29
+
+**Before:** the chat, the music, the emotes and the map’s places were given a stone scrollbar with an arrow at each end, as classic lists have, and no browser drew the arrows. A Mac has none by the name they were asked for, and neither Chromium nor Safari’s engine finds “:root” above one part of a scrollbar. Windows had a flat strip twelve pixels wide. The story card asked for a “thin” bar and was given the system’s own: none on this Mac, and on the hosted Linux machine one wide enough to run the card’s two links together at 320 pixels and break one at 568.
+
+**After:** where there is a mouse, windows, scenes, work and lists share the one stone bar, sixteen pixels wide with both arrows. The story card, the walking notice and a low talk have six pixels of the same stone on every system, and the card has none in the smallest windows, where “More below” already says that it goes on. Firefox keeps its own bar, in these colors. Touch screens are unchanged.
+
+**Seen:** settings, the maps, the journal and the music at 1280×720. A press on an arrow moves a window forty pixels, and holding it goes on, in Chromium and Safari’s engine. Windows and Linux themselves were not looked at.
+
+**Test:** `stone-scrollbar.spec.ts` presses the arrows of a window and a list. `quest-focus.spec.ts` failed on the hosted machine for the card, and failed the same way here once its bar was the same everywhere.
+
+## Windows are laid out with their scrollbars in them · 2026-12-29
+
+**Before:** the browser the tests run in hides every scrollbar, so no window had been checked with the twelve pixels one takes on a desktop. On a screen 768 pixels wide the journey map was three pixels short of its size and was drawn at 0.99 to one, its pixels uneven. At 320 the button to the next passage broke onto two lines. In Safari’s engine a rounding of one pixel stood a second bar along the foot of a low talk, which cut a line of the speech above its answers, and a list of what is within reach ran twelve pixels under its own scrollbar.
+
+**After:** the map gives up half its margin before it is reduced, the button’s sides are closer, nothing that scrolls down scrolls sideways, and the list gives way to its bar. The desktop tests now run with scrollbars showing.
+
+**Seen:** the map at 768×1024 is drawn at one to one, and Miriam’s talk at 1001×560 in Safari’s engine has one bar and whole lines. The list beside the olive shade at 760×560 measures the same there as in Chromium.
+
+**Test:** `pixel-icons.spec.ts` and `campaign-map.spec.ts` find the map and the button once scrollbars show; `scrollbars.spec.ts` in the compatibility checks finds the bar and the list.
+
+## A pressed button has the keyboard in Safari too · 2026-12-29
+
+**Before:** Safari gives no button the keyboard when it is pressed, and takes it from whatever had it. What the game does for the control in use was done for none. In a short window a score just played was drawn 34 pixels below its list’s edge, out of sight. “Replace?” on a saved journey stayed up after a press elsewhere, until its four seconds ran out, so one more press in that time replaced the journey.
+
+**After:** a press its browser gave to no one is given to its control, without the keyboard’s ring. Other browsers do this themselves, and nothing is done there.
+
+**Seen:** in Safari’s engine, on a desktop and a phone, the control pressed has the keyboard and no ring, as in Chromium, also just after a key was used. The score stays in sight, a press elsewhere takes the question back, and a second press on it answers. Safari itself was not tried.
+
+**Test:** `press-focus.spec.ts` has Chromium withhold the keyboard as Safari does. The compatibility checks expected it to be with no one after a tap; they now expect it on the control.
+
+## A piece of work’s name is whole in large text · 2026-12-29
+
+**Before:** at the large reading size a work panel’s name was set at 30px, two and a half screen pixels to one of the face’s, the last line on a desktop between its sizes.
+
+**After:** it is 24px, as lower windows already had it, over words of 18.
+
+**Seen:** the spring channel’s panel at 1280×720 in large text.
+
+**Test:** `type-sizes.spec.ts` no longer allows 30px on a desktop, and measures a work panel in large text.
+
+## The pixel face has a drawing for 18px · 2026-12-29
+
+**Before:** the face is drawn twelve pixels to the em, and every talk on a desktop is read at 18px, where one of its pixels is one and a half of the screen’s. Each stroke was rounded for itself: an “s” or a “w” closed into a block, the dot of an “i” leaned, quotation marks ran together, and gaps of one pixel stood beside gaps of two.
+
+**After:** as bitmap faces always had, there is a second drawing of all 115 characters, in both weights, on an eighteen-pixel grid. A browser changes to it at 18px by itself. Only screens with one pixel to the CSS pixel are sent it, since a phone’s two or three draw the first whole. The face is now built with nothing to install.
+
+**Seen:** in Chromium, Firefox and Safari’s engine both weights change at 18px and at no other size tried. A talk, a scene’s button and the title card at 1280×720 were looked over, and talk lines enlarged. The first drawing, built again, matched the old files pixel for pixel in all three engines at six sizes and three screen densities, but for 18px at three pixels to one, where faint seams between the old one’s rows are gone.
+
+**Test:** `pixel-face.test.ts` reads the built files: every character has its second drawing, on whole pixels, with a whole advance. `type-sizes.spec.ts` measures letters at 18px on a desktop and finds that a phone asks for no second file.
+
+## Firefox on a Mac draws the pixel face without a gray edge · 2026-12-29
+
+**Before:** the page asked for lettering without smoothing in words that Chrome and Safari know. Firefox on a Mac does not, and drew every stroke of the pixel face with a gray edge.
+
+**After:** Firefox is asked in its own words, here and on the page for a missing address.
+
+**Seen:** in Firefox at one screen pixel to one, 12px and 24px lines enlarged six times have the gray edge without its setting and none with it.
+
+**Test:** `pixel-face.test.ts` looks for both settings together.
+
+## Letters stand a whole number of pixels apart · 2026-12-29
+
+**Before:** the story card’s heading, every window’s, the toolbar’s names, a scene’s buttons and the title card set their letters a part of a pixel further apart than the face does. On a desktop the parts were rounded letter by letter: in “OPTIONAL STORY” the O and the P stood one pixel apart and the P and the T two.
+
+**After:** headings and buttons keep the face’s own spacing. The lines meant to be airy, on the title card, an arriving place’s card and the way between places, are one whole pixel wider.
+
+**Seen:** enlarged nine times at 1280×720, every gap in the story card’s heading and the map’s is alike. The world, a scene, a piece of work, the road’s investigation and nine windows on a desktop and a phone hold no line set by a part of a pixel.
+
+**Test:** `type-sizes.spec.ts` asks it of every line it already measures; the old styles fail on the title, the story card and the toolbar.
+
+## A window turned keeps nothing of the frame it had · 2026-12-29
+
+**Before:** in Safari’s and Firefox’s engines a page hears that its window has changed before the media queries it holds have the new answer. Parts of the frame were laid out from the old one and nothing asked again: a small phone turned from its side to upright kept the camera’s five buttons open over the world where one should stand for them, and a notice lay over the last row of gestures.
+
+**After:** those parts are laid out again when each query changes its answer.
+
+**Seen:** in both engines, sixteen changes of window among nine sizes, with the world, the gestures, the satchel, a talk, the journal, a work panel and a scene open, left nothing standing where a second look would move it, but for a portrait caught in its own nod. A real phone was not turned.
+
+**Test:** `turned-window.spec.ts` has Chromium answer as late as the others do; the old code keeps the five buttons.
+
+## The chat waits for a word to be composed · 2026-12-29
+
+**Before:** Japanese, Chinese and Korean are typed by composing a word and pressing Enter to choose it. The world’s own keys already waited for that, but the chat’s line did not: the Enter that chose a word said the line half written, and an Escape meant to let a word go closed the chat.
+
+**After:** while a word is being composed both keys are left to the browser. The next Enter says the line.
+
+**Seen:** at 1280×720 a line in Japanese stayed in the chat through three such keys and was said by a plain Enter. The keys were sent as a browser reports them; a real input method was not tried.
+
+**Test:** `hud-input.spec.ts` sends them; the first is taken by the old code.
+
+## Backspace never leaves the game · 2026-12-28
+
+**Before:** Safari’s engine, as the test browser runs it, takes a Backspace that erases nothing for Back. With no window open that left the game for the page before it, so one press too many while correcting a word in the chat, or the key pressed out in the world, lost the player their place.
+
+**After:** Backspace erases in the chat’s line and does nothing anywhere else. The browser’s own Back, and a phone’s, still close an open window and then leave.
+
+**Seen:** in WebKit, Backspace over the world left a blank page before and leaves the game as it was now. Two seeds of random play that had ended on that blank page run to their end. Safari itself was not tried.
+
+**Test:** `hud-input.spec.ts` presses it, and holds it, over the world, in the chat and on a volume slider; it fails on the old code on both projects.
+
+## What Tamar remembers is the traveler’s to find · 2026-12-28
+
+**Before:** Tamar’s story is a search. Its card gives a clue, “Look along the road for the other; water may lead you to it”, and three hints each say a little more, the last being “The path now leads to the marker you have not found yet.” The yellow arrow stood over that marker from the start, both maps ringed it as the next stop, and the journal’s overview named it under the clue with “Follow the path”. Noting the first marker brought a notice saying where the second was. A hint had nothing left to tell. With both markers found the card asked the traveler to tell Tamar, but its button still opened the clues.
+
+**After:** while a marker or the resting place is still to be found, no arrow, ring, “Next stop” or next passage points at it until the third hint. The journal names only the Galilean road and offers “Review the clues”, as the card does, and the journey map says that the story is a search. The first marker’s notice says where the other is only once the hints have gone that far. From another region the way back to that road is still marked, and so is Tamar when there is something to tell her, with “Follow the path” on the card. Every place stays in the local map’s list, to be walked to from there. Joel’s landmarks on the lake are named by his own story, and keep their arrow. Once both are studied the arrow leads to Joel, and the card, which spoke of the journal alone, now says they can be compared with him too.
+
+**Seen:** at 1280×720 and on a phone, with one marker found, the road showed no arrow and the radar no ring. The journal and the journey map carried the new words.
+
+**Test:** `trail-sought.test.ts` covers each stage, region and hint. `road.spec.ts` asks for the three hints in turn and looks for the arrow, the ring and “Next stop” before and after the last; with the old marking it fails on both projects.
+
+## A walk through a door does not offer the way back out · 2026-12-28
+
+**Before:** Prompts stay down for what is passed on a chosen walk, but not just inside a door the walk went through: the room is drawn a moment before the walk is taken up again. “Return to the lanes” came up in the bakehouse for about 0.7 seconds on the way to the jug shelf, and lifted the foot of the page with it. While the room loaded, the route’s line turned to “Next: Enter Hannah’s bakehouse. Cross when you are ready.” with a button to resume, though the traveler was crossing already.
+
+**After:** With a walk still to be taken up, the door just come through counts as passed. If the walk is not taken up, the prompt comes up a fifth of a second later. The route’s line keeps its words until the walk goes on beyond the door.
+
+**Seen:** On the development build in Chromium at 1280×720 and 390×844, frame by frame, no prompt showed between the bakehouse door and the shelf. A walk chosen on the journey map from Capernaum to the gate of Nain went through three borders at 1280×720 with its line never leaving “Approaching”.
+
+**Test:** `tests/e2e/nearby-actions.spec.ts` watches every frame of that walk inside the room, and failed on the old code.
+
+## Names keep out from under the open satchel · 2026-12-28
+
+**Before:** With the satchel open beside the world, the names of people and places ran on under it, and one lying across its edge was cut off: “Fishing net” read “Fishi”. Under Emotes, Music and Rest, which stand in the same place, they stepped aside.
+
+**After:** They step aside for the satchel as well, as do speech overhead and the animals’ calls.
+
+**Seen:** On the development build in Chromium at 1280×720, from three spots in the village, up to three names lay under the satchel before; after it none did, and every name stood just where it stands with the other three tabs open.
+
+**Test:** `tests/e2e/satchel-menu.spec.ts` looks for any name under the open satchel, and failed on the old code.
+
+## A neighbor who steps aside is still met · 2026-12-28
+
+**Before:** A walk to someone stops up to 2.25m from them, and they are spoken to from within 2.4m. One who had moved more than half a meter by then was followed; one who had moved less, yet out of reach, was neither met nor followed. The traveler stood there, and the route bar went back to “Resume route” with nothing said. Whether it happened hung on the pace of the frames, so a slower computer met it more often: the hosted run’s satchel test failed twice in a row on Amos.
+
+**After:** Whoever has moved at all from where the walk was aimed is followed to where they stand now. So is an unnamed neighbor on their beat who has paced out of hearing while the traveler came to greet them; the walk used to end there with “They have walked on.”
+
+**Seen:** On a production build in Chromium, the walk to Amos failed at a quarter and an eighth of this computer’s speed before the change, and succeeded at nine speeds from a half to a twelfth after it, those two among them. The water tender by the lanes’ well was greeted mid-walk and answered as before; an unnamed neighbor pacing out of hearing was not caught in the browser, only in the unit test.
+
+**Test:** `tests/unit/navigation.test.ts` ends a walk beside someone who has moved by 20cm to 3m, and failed on the old half meter; `tests/e2e/satchel-menu.spec.ts` is the browser test that caught it.
+
+## The map window holds still between its two views · 2026-12-28
+
+**Before:** The map’s window was drawn to the length of whichever view it showed. Pressing “Journey map” carried the tabs up from under the pointer: 81px at 1920×1080 and 133px on a 768×1024 tablet with the first journey’s places, and 275px at 1024×1366. On a phone narrower than about 400px the longer title, “Your journey through Galilee”, took a second line and pushed the tabs down 23px. The journal kept one size on the desktop, but not on a tablet.
+
+**After:** Both windows keep one size from page to page on every screen, and the list of places runs further down where the window has the room. The connected map’s title is “Journey map”, as its own tab calls it, which takes one line on every phone.
+
+**Seen:** On the development build in Chromium, the window and its tabs stayed on the same pixels between the two map views and across the journal’s pages at 2560×1440, 1920×1080, 1280×720, 1024×1366, 768×1024 and 390×844. A short place leaves up to about 340px of bare parchment under its key on the tallest of these.
+
+**Test:** `tests/e2e/map-focus.spec.ts` presses each tab of both windows at three sizes and compares the frame’s and the tabs’ edges; it failed on the old styles at 1920×1080 on both projects.
+
+## The open side tab is there again after a talk · 2026-12-28
+
+**Before:** On the desktop frame, talking to someone or stopping at a place put Emotes, Music or Rest away for good.
+
+**After:** The tab that stood open comes back when the talk, the place or the work ends, as the satchel does. A window the player opens in its place, such as the journal, still takes it away.
+
+**Seen:** In Chromium at 1280×720, Music closed for a talk with Amos and stood open again after it. Put away with Escape, it stayed away through a second talk.
+
+**Test:** `tests/e2e/satchel-menu.spec.ts` does both, and fails on the old code when the first talk ends.
+
+## The traveler walks about with the satchel open · 2026-12-28
+
+**Before:** On the desktop frame the satchel looked like the side tabs beside it and was still a window. The world stopped while it was open, the walking keys did nothing, and a click on the ground only closed it. Emotes, Music and Rest left the world running.
+
+**After:** The docked satchel leaves the world running too. The keys and clicks walk, the minimap, the camera, the chat and what is within reach all answer, and “Find the next stop” sets out with it still open. It changes as things are picked up and set down. Opened with I while walking, it leaves the keyboard with the world, and Tab goes to it. Its tab, its cross, Escape and another tab close it. A talk or a place still takes its room, and gives it back when it ends; a doorway leaves it open. On phones, on small windows and during a Gospel account it is a window over the world, as before. Its “More below” stands inside its foot; it hung across the tabs. A double-click on it no longer paints its words in the browser’s selection, as on the rest of the frame (`tests/e2e/classic-interface.spec.ts`).
+
+**Seen:** In Chromium at 1280×720, 1440×900 and 1024×600 a filled jug was carried to its table with the satchel open, and set down from the tray above it. The satchel then said that nothing needed carrying. Narrowed to 900px, the open satchel became a window and the world stopped; widened again, it went on.
+
+**Test:** `tests/e2e/satchel-menu.spec.ts` walks by key and by click with it open, sets the jug down, and changes the window’s size. Another talks to Amos and goes through the bakehouse door with it open. The side tabs’ shared case now also finds the nearby action in reach above it.
+
+## The walking letters answer once a menu is closed · 2026-12-28
+
+**Before:** A window opened from its tab gives the focus back to that tab when it closes. From there W, A, S and D did nothing, nor did Q, E and R, until the ground was clicked. They did answer from the camera’s buttons, the names and the gestures.
+
+**After:** The letters reach the world from every control on the frame. The arrow keys walk from a menu’s tab too when the mouse left the focus there. Reached with Tab, a tab keeps its arrows, as the frame’s other controls do.
+
+**Seen:** In Chromium, W and S walked after the journal, satchel, map, emotes, music and settings were each opened from the tab and closed with Escape. So did the up and down arrows, until Tab had been pressed.
+
+**Test:** `tests/e2e/camera-keyboard.spec.ts` opens and closes all six. On the old code it fails after the first.
+
+## Menus and the corner follow the mouse in Safari’s engine · 2026-12-28
+
+**Before:** After an arrow key, a menu’s light goes back to the mouse once the mouse has moved. The game took the browser’s own report of that movement, and Safari’s engine reported every move as none, so the light stayed with the keys. The corner’s words had a like fault: a control that came back under a still mouse was not named until the mouse had left it and returned.
+
+**After:** The mouse’s place is compared with where it last was. The corner names a control as soon as the mouse stirs over it.
+
+**Seen:** The menu, tooltip and interface specs were run in Playwright’s WebKit. The two that failed for these reasons now pass. Safari itself was not tried.
+
+**Test:** `tests/unit/leads-menu.test.ts` and `tests/e2e/interface-tooltip.spec.ts` cover both, and fail on the old code.
+
+## Ezra’s story is called by its name when it ends · 2026-12-28
+
+**Before:** Every story’s last notice begins with its title, as in “Through the roof complete”. Ezra’s said “Village story complete · A place among neighbors”, while the scroll beneath it congratulated the traveler on “An ordinary morning”.
+
+**After:** It says “An ordinary morning complete · Your memory is in the journal.”
+
+**Seen:** The two were read together in photographs of the finished story at six window sizes.
+
+**Test:** `tests/unit/notice-stops.test.ts` checks the title in every such notice against the journal’s stories, and fails on the old words.
+
+## What is gained at a piece of work is seen to rise · 2026-12-28
+
+**Before:** On the desktop frame “+1 Item” and “+1 Memory” rise beside the orbs. A work panel covers that place while it is open, and most gains are made at a piece of work, so those rose behind the panel, unseen.
+
+**After:** With a work panel open, gains rise just beside it.
+
+**Seen:** The spring was finished in the running game at 1440×900 and 1024×640. Both gains rose beside the panel, clear of the congratulations scroll.
+
+**Test:** `tests/e2e/story-scroll.spec.ts` borrows the scoop at the spring and finds “+1 Item” wholly outside the panel.
+
+## The congratulations scroll hangs beside the work it praises · 2026-12-28
+
+**Before:** A story finished at a piece of work, such as the spring, brought the scroll down across the work panel’s words, although the world stood clear beside them. If the place had only just been reached, its plaque lay over “Congratulations!” as well.
+
+**After:** The scroll hangs in the middle of the world still in sight. Where the work fills the foot of a small phone, it hangs as high as the menus allow. The plaque is put away when the scroll comes.
+
+**Seen:** The spring was finished in the running game at 320×568, 390×844, 844×390, 1024×640 and 1440×900, and each was photographed before and after.
+
+**Test:** `tests/e2e/story-scroll.spec.ts` finishes the spring at 1024×640 and 844×390 in both browser projects. All four cases fail on the old code.
+
+## The congratulations scroll cuts no words through · 2026-12-28
+
+**Before:** On a small phone the scroll that marks a finished story began partway down the story card and cut its heading through. There, and on a phone held sideways, it also lay half across the notice of the same news, so that one line stuck out from beneath the roll.
+
+**After:** On an upright phone the scroll hangs from the head of the story card and covers it. A notice the scroll would lie across waits out of sight; its words are kept in Messages. A warning is never hidden: the scroll gives way to it.
+
+**Seen:** A story was finished in the running game at 320×568, 390×844, 844×390, 768×1024, 1024×640 and 1440×900, and each was photographed.
+
+**Test:** `tests/e2e/story-scroll.spec.ts` finishes a story at 320×568 and 844×390 in both browser projects. Both cases fail on the old code. Another marks the hidden notice as a warning and sees the scroll give way at once.
+
+## Neri’s sheltered bend is sheltered by its fig tree · 2026-12-28
+
+**Before:** On the shaded way to Nain, Neri’s third stop said that a low terrace wall sheltered the bend. No wall stands there. The entry for the two pale stones said that an exposed path continued east up the ridge, where there is only grass.
+
+**After:** It names the broad fig tree beside the bend. East of the stones lies only the open ridge.
+
+**Seen:** The stops at the olive shade, the sheltered bend, the terrace view and the upper bend were photographed in the running game. Every compass direction found in the objectives, journals and talks was read against the places’ coordinates, and none was wrong.
+
+**Test:** `tests/unit/road.test.ts` finds the fig tree by the bend, the olives by the olive shade, and the climb the terrace way describes.
+
+## Examine says what the models show · 2026-12-28
+
+**Before:** Seven Examine lines described something other than what is drawn. The lanes’ passage ran “between the houses” where only low walls stand. A plastered house was called a stone house, hanging nets were “spread out”, a slatted crate had its lid “pegged down”, a board with loaves and dough held only crumbs, a wall with bare stone at its foot was “whitewashed”, and the rope wound about a post was only a coil.
+
+**After:** Each line names what can be seen.
+
+**Seen:** Ninety-five models were rendered in Blender, on three sheets, and read against their lines. The passage was photographed in the running game.
+
+**Test:** `tests/unit/scenery-examine.test.ts` holds the seven lines to what their models show.
+
+## The rooms show the beams their roofs were laid on · 2026-12-28
+
+**Before:** The gathering house tells of roof beams crossing overhead, laid with branches and packed earth, and named them over a patch of bare floor. The room is looked into from above, so its roof was put away the moment it opened and no beam was ever seen.
+
+**After:** Along the two walls the beams run between, the gathering house and the bakehouse keep what a lifted roof leaves: beam ends bedded in the wall’s top, brushwood across them and packed mud broken off over that. A wall cut down to look in over takes its edge with it. “Roof beams” is named under them and is read from below them. The two whole roofs that were loaded for each room and never shown are no longer loaded there.
+
+**Seen:** Both rooms at 1440×900, and the gathering house turned through three views at 1280×720: the edges stand on the far walls and go with the near ones.
+
+**Test:** `tests/unit/cutaways.test.ts` puts a cut wall’s edge away and brings it back only once the wall stands, and holds the beams over the place that tells of them.
+
+## Each of the spring’s sections is named over itself · 2026-12-28
+
+**Before:** The spring’s four sections stand two metres apart and their names are wider than that, so they pushed one another about: “Bending channel” lay on the south section, “South channel” on the bending one and “Entry channel” on the north one. “Distant lake” was named in the middle of the works, and its text told of a far blue glimmer where the lake lies wide just below the road.
+
+**After:** Over the world the works carry the short names their plan gives them, Spring, Entry, Bending, North, South and Basins; menus, the prompt and each name’s button keep the whole. The lake view stands at the edge of the slope, with a worn way to it from the basins, and says what is seen there. On a phone, where markers are drawn as large as a fingertip, a section with no room for its marker waits unmarked instead of being marked over the next one. A name keeping off a neighbor’s figure may go a little further, so “Room on the road” is not written across Leah now that the supplies’ name hangs over their rack.
+
+**Seen:** At 1440×900 from three places by the spring, each name over its own section, and the farm with Leah’s figure clear.
+
+**Test:** `tests/e2e/labels.spec.ts` points just under each section’s name and reads that section’s own action, which fails on the old names. `tests/unit/labels.test.ts` holds a close work’s name to its own place. `tests/unit/road-lake.test.ts` keeps the view clear of the works.
+
+## The cove’s headland stands in shallows of its own · 2026-12-28
+
+**Before:** In the crossing, the split rock had an islet with sand, foam and shallows, and the headland that shelters the cove rose straight out of the deepest blue with nothing about it. Miriam called “Mind the oven, it’s hot” at a stall with no oven; hers is indoors, where its smoke rises from the roof.
+
+**After:** The headland stands on a strand of its own in the crossing’s coast, so the ground, the water’s foam and bands, and both maps draw it. Boats already kept clear of it. Miriam says to mind your fingers.
+
+**Seen:** The crossing at 1440×900 pulled back: both rocks ringed by sand, foam and shallows, and the headland’s strand on the radar.
+
+**Test:** `tests/unit/lake-beach.test.ts` holds both rocks’ feet to land and every cell a boat may enter to water; the headland fails it on the old coast.
+
+## A three-legged stool with three legs · 2026-12-28
+
+**Before:** Examine calls the gathering house’s stool “A three-legged stool. It never wobbles”, and the model was a little planked table on four. The jug was described “with a chip out of the lip” that it has never had.
+
+**After:** The stool is a new model: a round sawn from a trunk, hollowed by sitting, on three splayed legs whose ends show in the seat, as high as the first. The jug’s text names what is drawn, the dark band painted round its shoulder.
+
+**Seen:** Both models rendered in Blender beside the old stool. The other texts for scenery were read against their recipes and hold.
+
+**Test:** `tests/unit/furniture.test.ts` finds the stool’s three feet a third of a turn apart and keeps the seat round; the old model’s square corners fail it.
+
+## The lake’s landings and banks have beaches · 2026-12-28
+
+**Before:** At the sheltered cove “Inward landing” is examined as “A narrow beach curving inward”, and both landings’ maps draw sand all round the land. On the ground, grass ran down to the foam with a smudge a metre wide between, there and along both banks of the crossing and the split rock’s islet, and the landing’s name hung over grass six metres from the water.
+
+**After:** A strand of sand 1.8 m wide follows the water at the reed landing, the cove, the crossing’s banks and the islet, cut to a clean edge as Capernaum’s is, and darkens as it goes under. Nothing grows on it. The maps draw the same width. “Inward landing” is on the beach beside the berth. Laying it showed a patch of ground in the middle of the landings, where two pieces of land meet, that counted as near the water; the landing’s land now runs on under what lies behind it.
+
+**Seen:** The cove, the reed landing and the crossing at 1440×900, drawn back as far as the view goes.
+
+**Test:** `tests/unit/lake-beach.test.ts` lays each region’s beach and checks that it covers the same ground, facing up, with sand along the whole of the water and none inland; that no point behind the landings counts as near the water; and that the inward landing is at the beach. The last two fail on the old code, and the function the first reads did not exist.
+
+## What Hannah keeps is on shelves, and names hang over their things · 2026-12-28
+
+**Before:** Every account of the spare wooden brace has it on a shelf (“Hannah’s spare wooden brace stays on its shelf”, “The place on the shelf is empty”), and it lay on the flagstones in the middle of the bakehouse floor, with Ruth’s mending on its tray a few steps off, both where anyone crossing the room would tread. The names of things kept against the walls hung over the spot a visitor stands on, up to a stride and a half out in the room, so “Handcart handle” stood over the jug’s shelves. With the bread or the jug away, Examine called shelves still holding jars, bowls and cloth “an empty shelf”, and it had the handcart’s handle leaning against a shelf when it leans on the wall.
+
+**After:** Two low shelves, a new model, stand against the side walls, with the mending on one and the brace on the other, and the middle of the floor is clear. A thing’s name hangs over the thing: in the bakehouse, and at the road’s spring, where the channels, the spring and the scoop’s rack had the same slip. When something is taken from its shelf the name stays where it lay. The shelves with something away have “a gap on the shelf”, and the handle leans against the wall and has “the handle’s place” there, in the world, Examine, the journal’s advice and Amos’s directions alike.
+
+**Seen:** The bakehouse at 1440×900 and 1280×720 and on a phone, with the old and the new names side by side; Capernaum’s shore and lanes and the road’s spring at 1440×900, where only the spring’s names moved.
+
+**Test:** `tests/unit/low-shelf.test.ts` checks the shelves’ place, height and length against what lies on them. `labels.spec.ts` points straight down from each name on the shelves and must meet the thing named; on the old code pointing under “Ruth’s mending cloth” finds nothing by that name. `solid-scenery.test.ts` lists the cells the shelves close.
+
+## The boats leave a shore behind in _Peace, be still_ · 2026-12-28
+
+**Before:** The scene’s own words have “the boats leave shore”, “the shore recedes behind them” and “the last strip of shore” in the distance, and Mark has them “leaving the multitude”. The boats lay on open water with three rocks beyond them, and no land or people in either scene.
+
+**After:** They put out from a shore like the cove’s, where the traveler stays: turf, a worn path, a shelter, a driftwood fire, a fish rack, reeds, olives and cypresses, with twelve people along the water, six at low quality, looking after his boat. It draws slowly back through the first scene, falls well behind as the other boats join, and lies far off, past the edge of the view, while the storm lasts. With the calm it is seen again, as that scene’s description says, and its edge shows at the close. The first two views and the last two look back a little farther, so that the people are seen on a phone too. The rocks and the headland belong to that shore now.
+
+**Seen:** The first three changes of scene filmed at 1280×720, and all seven scenes at that size at the high setting and at 390×844. On the phone the last scene’s frame stops short of the shore. The opening draws 103–108 calls at high and 48–53 at low.
+
+**Test:** `departure-shore.test.ts` steps through the scenes: the shore starts behind the following boats, never comes nearer or jumps, and holds its distance from the storm on; with reduced motion it stands still; its edge is in a desktop window’s view in the first two scenes and the last two and in no other; and on a desktop window and a phone eight or more of the people are in clear view as the boats leave. The old scene has no shore for any of them to find.
+
+## The lake account opens on Capernaum’s kind of shore, and on a multitude · 2026-12-28
+
+**Before:** _Into the deep_ begins “Now while the multitude pressed on him”, and eight people stood about Jesus, four at low quality. Behind them three houses stood on bare sand that ran back from the water for thirty metres, though the traveler watches from Capernaum’s narrow beach with the village’s green behind it. As the boats came back, the crowd stood in two even files. On a phone the line naming a quotation could end on “Luke”, with “5:1–2” alone beneath it.
+
+**After:** The scene’s beach is as deep as Capernaum’s, and behind it lie the village’s turf, a shore road worn where sand meets green, ways up between five homes, olives, cypresses, palms, jars, crates and a net rack. Sixteen people press about Jesus from the water’s edge to the net Simon is washing, eight at low quality and still on every landward side; they turn to hear him from the boat, and stand in twos and threes up the shore as the four come to land. The names over quotations keep book, chapter and verse on one line, in all four accounts.
+
+**Seen:** All ten scenes at 1280×720 at the high setting and at 390×844. The four fishermen’s places, boarding and coming ashore are as they were. The opening draws 77–78 calls at high and 33–34 at low.
+
+**Test:** `lake-shore.test.ts` checks that the ground is sand as far as Capernaum’s beach reaches and green beyond; that sixteen or more people stand on the shore in the three scenes that show it, none within 0.6 m of another or inside a wall, crate or jar; and that low quality keeps people on each side. `references.test.ts` checks the line over a quotation. All four cases fail on the old code.
+
+## The account at the gate happens in the town the traveler walked up to · 2026-12-28
+
+**Before:** The traveler walks up to Nain past its threshing floor to a gate with a well, striped awnings, cypresses and olives behind it, and _At the gate_ then opened at the same gate with four houses on an empty lawn. Luke says “many of his disciples, along with a great multitude, went with him”, and “many people of the city were with her”; five people stood with each. And six seconds into every scene the whole cast stopped dead, mid-breath and all in the same pose, however long it was read.
+
+**After:** The scene is built from Nain’s own layout, moved six metres north to where its gate stands: the houses, walls, well, awnings, trees, courtyard, lanes, threshing floor and the oven’s smoke. Only the fig outside the gate is left out, since it would stand between the shots and the widow. Seven more follow her out through the gate and stand on her side of the road, and seven more come up the road behind Jesus and gather at its west side as he stops at the bier. Women who stand together wear different clothes. Gestures play out once and then everyone standing goes on breathing, each at a moment of their own, until the scene is left or paused.
+
+**Seen:** All six scenes at 1280×720 at the high setting, and at 390×844, and a film of each change of scene: the crowd walks round by the west and through nobody. Jesus, the widow, her son and the bier stay in plain view in every shot. Each scene draws 98–101 calls at high and 42–44 at low, of the 300 and 130 allowed.
+
+**Test:** `nain-account.test.ts` checks every kind of thing in the town against the layout, by its distance from the gate or its merged batch; that twelve or more people stand on each side in every scene, none within 0.7 m of another; that women in a group are dressed differently; and that after eight seconds people are still moving and out of step, while pausing holds them. On the old scene the town, crowd and breathing cases fail.
+
+## The house the roof is dug through is the gathering house · 2026-12-28
+
+**Before:** The traveler steps into _Through the roof_ from the gathering house, a room paved with flagstones and furnished with rugs, a shelf of jugs, store jars and a lit lamp, among the lanes of Capernaum, and is returned to that room afterwards. The account itself was staged in a bare box: an earth floor, four plain walls and one bench, alone on an empty lawn with a hard-edged rectangle of earth around it. Mark says there was “no more room, not even around the door”, and the scene is titled _A house full of listeners_, yet thirteen people stood about its walls at the high setting and seven at the low one, with the whole middle of the floor empty. At the low setting nobody in this account or in _At the gate_ had any shadow under them.
+
+**After:** The scene lays the same flagstones as the room and is furnished from the same lists, `capernaumScenery['gathering-house']` and `houseLayout`, with its lamp lit, so the two cannot drift apart. Outside are a street before the door, the lane the four come up, ways round either side and five neighbors’ homes, all north of the street where no shot looks through one. Twelve more listeners sit on their heels on the floor (six at the low setting), facing the teacher, each keeping their own time. Four of them sit in the very middle until the roof is opened over them, and have drawn back to the sides by the time the mat comes down. Everyone standing in this account and in _At the gate_ now has a contact shadow, and the mat and the bier cast one their own length in place of a round one under the person lying on them.
+
+**Seen:** All eight scenes at 1280×720 at the high and the low settings, and at 390×844. The paving, rugs, shelf and lamp match the room the traveler returns to; the crowd leaves the mat, Jesus and the way out to the door in plain view. Frames held a 16.7 ms median and 18.6 ms at the 95th percentile, the same as at the gate of Nain.
+
+**Test:** `roof-house.test.ts` checks the floor, the furnishings and the lit lamp against the room’s own lists; that no home comes within three metres of the line from any scene’s camera to anyone shown; that twenty-four or more listeners are shown in every scene, inside the walls, off the mat once the roof is open and never inside one another; that both sides of the room stay filled at the low setting; and the shadows of the standing, the lying and what they lie on, at Nain too. On the old scene all of the roof’s cases fail.
+
+## A crowded-out name returns only to lasting room · 2026-12-25
+
+**Before:** Where people and places stand close together, a name with no room is hidden so that it does not lie across another. While the view moved, room for it often opened for a frame or two and closed again, and the name flickered with it.
+
+**After:** A name still goes at once, but comes back only when its room has lasted a quarter of a second. One that has just come into view, or that keyboard focus rests on, does not wait.
+
+**Seen:** On the development server, about 20 seconds of walking and turning in each of four saved journeys, on desktop and phone sizes, one run each before and after: names gone for under a tenth of a second fell from 13 to 0, and for under three tenths from 53 to 5. Names shown only briefly before losing their place again changed little, from 36 to 31.
+
+**Test:** `labels.test.ts` opens a name’s room for two frames, then for good, and covers focus and a name that left the view meanwhile.
+
+## Choosing what is already open keeps it open · 2026-12-25
+
+**Before:** With a piece of work open beside the world, clicking that same thing closed its panel, brought back the story card, the radar and every name, and opened the same panel again a moment later: a flash of the whole screen for nothing.
+
+**After:** The panel stays as it is, and the click is still marked like any other on a thing.
+
+**Seen:** On the development server at 1440×900, on the roadside farm: a second click on the resting supplies used to show all eight names for 46 and 76 milliseconds in two runs. Now the panel never leaves the page.
+
+**Test:** `work-messages.spec.ts` finds the supplies with the mouse, clicks them with their panel open, and expects the click’s mark and no moment without the panel. It fails on the old code, and also with the mark left out.
+
+## A name stays at the feet it stands under · 2026-12-25
+
+**Before:** With no room over a person’s head, their name stands under their feet, and it holds a new place for a moment so that it does not flicker. That place was measured from the head. As the view drew back from a talk on a phone the figure shrank, but the name kept the tall figure’s distance and drifted down into the grass before hopping up again.
+
+**After:** A name under someone’s feet is measured from the feet, so it stays there however the view moves, and goes back over the head once there is room.
+
+**Seen:** On the development server at phone size, closing the talk with Ezra, filmed before and after: his name hung well below him by the end of the glide before, and now stays just beneath his feet until it moves above his head.
+
+**Test:** `labels.test.ts` draws the view back from a talk and expects the name 6px under the feet at each step. On the old code it was 46px away at the second.
+
+## Names and the radar keep up with the view · 2026-12-25
+
+**Before:** The world was drawn with every frame, but the names over it and the radar were moved only about twenty times a second. As the view turned or followed a walk, names jumped along behind their people and the radar turned in ticks.
+
+**After:** While the view moves they follow every frame, as long as that is cheap. Each update is timed, and a device that makes them slowly falls back toward the old beat, which a still view keeps to anyway.
+
+**Seen:** On the development server, turning the view beside the spring: Tamar’s name moved about 2.5px at a time on the desktop instead of 6.4px, and 1.0px instead of 2.9px on the phone. With the processor slowed four and six times, the phone kept its frame rate (60 and 43 a second) and its old steps. On the desktop slowed six times the rate was 37 against 41, in one run of each.
+
+**Test:** `cadence.test.ts` covers a cheap update, a dear one, one between, and a still view. The rate in a browser depends on the machine, so no browser test asserts it.
+
+## The zoom and reset buttons glide · 2026-12-25
+
+**Before:** Turning, looking north and the wheel all moved the camera smoothly, but each press of “Zoom in” or “Zoom out” threw it three meters in a single frame, and “Reset camera” cut straight to the new view.
+
+**After:** They glide as a turn does, in about half a second. Presses add up, a drag or the wheel takes over at once, and a window or a talk that opens meanwhile sees the zoom or the reset through. With reduced motion they jump as before, and a pinch still follows the fingers.
+
+**Seen:** Recorded frame by frame on the development server, the largest step of a zoom fell from 3.0 to under 0.6 meters, and of a reset from 0.84 to 0.12 radians, with no step backward.
+
+**Test:** `camera-keyboard.test.ts` covers the glide, added presses, the nearest view, an interruption, and reduced motion. Its zoom and reset glides did not exist in the old code. `camera-pause.spec.ts` caught a fault while this was made (a turn after a reset ran on behind a window), which the unit test now covers too.
+
+## The corner does not wait for the camera’s last hair’s breadth · 2026-12-25
+
+**Before:** After a talk the camera eases back, and goes on easing for more than four seconds by less than a pixel. Each of those steps counted as the view moving, so the corner stayed blank all that while.
+
+**After:** The corner reads the ground again once the view has kept within two pixels for a moment, the same allowance a held finger already had.
+
+**Seen:** Leaving Simon at 1440×900 with the mouse still, the corner was blank for over four seconds before. Now “Walk here” is there within a second and a half, soon after the camera looks still.
+
+**Test:** `interaction-hold.test.ts` turns the camera, then lets it creep, and expects the words while it creeps. It fails on the old code. `classic-interface.spec.ts` now leaves a conversation too.
+
+## The corner names a window’s controls, and forgets them with it · 2026-12-25
+
+**Before:** The corner named the tabs, the orbs and the satchel’s things, but not a window’s cross or the journal’s stories. Words read over a window also outlived it: close one with Escape while the mouse lay on an entry and the entry’s words stayed. Since the corner began to look again by itself, “Walk here” was then written over them.
+
+**After:** A cross reads “Close”, and a story’s buttons read “Read” or “Follow” with its name in orange. The interface and the world each notice when what lies under a still mouse is replaced, so only one of them speaks. On the shortest desktop screens, where a wide window reaches the corner, the interface’s words stay away while it is open.
+
+**Seen:** The journal at 1280×720 with “Read Into the deep” above it. At seven desktop sizes, in both text sizes, the words stood clear of the journal, map and satchel windows, only touching the journal’s edge at 1280×720.
+
+**Test:** `interface-tooltip.spec.ts` closes the journal and the emotes under a still mouse. It fails on the old code at the story’s name, and with only the new words added at the words left behind. `interface-hover.test.ts` covers the wording.
+
+## The corner keeps up with animals that wander · 2026-12-25
+
+**Before:** With the mouse at rest on a sheep, the corner went on reading “Pet Sheep” after the sheep had walked away, though a click there would only have walked.
+
+**After:** While words stand in the corner, the game looks four times a second for an animal or a villager coming under the resting mouse or leaving it, and reads the place again when one does.
+
+**Seen:** The corner turned from “Pet Sheep” to “Walk here” by itself as the sheep in the meadow ambled off.
+
+**Test:** `wildlife.spec.ts` points at a sheep, leaves the mouse there and waits. It fails on the old code. On the new it passed six times on the development server, and twice more with the processor slowed twelve times.
+
+## The corner speaks again once the view is still · 2026-12-25
+
+**Before:** The corner’s words (“Walk here”, “Talk-to Simon”) go while the view turns, while it follows a walk and while a window is open. They then stayed away until the mouse was moved, so a traveler who clicked, walked and arrived saw an empty corner.
+
+**After:** Once the view has been still for a moment, the game looks again under the resting mouse and says what is there now.
+
+**Seen:** On the desktop project, with the mouse left where it was, the corner came back after the view was turned from the keyboard, after the journal was closed and after a walk.
+
+**Test:** `classic-interface.spec.ts` does those three things without moving the mouse between them. It fails on the old code at the first. The older right-drag test, which failed once and passed on its second try on a hosted machine while waiting for “Walk here”, now finds its ground again if the view was still settling. Both also passed on the development server with the processor slowed twelve times.
+
+## The roofs’ beams have tops · 2026-12-25
+
+**Before:** The beams under a flat roof had no upper face. Where their ends stand past the roof’s edge, and where the opening in Mark’s account has crumbled back from one, the camera looked into a hollow beam.
+
+**After:** Every beam is closed on top, in the whole roof and the opened one.
+
+**Seen:** The opened roof from the closest view, old and new. In a grid of points across that view, twelve fell on the backs of the roof’s faces before and none do now.
+
+**Test:** `model-winding.test.ts` looks at both roofs from round about. Both failed before.
+
+## The spring’s channels stand clear of their own cores · 2026-12-25
+
+**Before:** Some of the channels’ kerb stones lay 0.2mm over the dark core behind them, close enough to trade places in the depth buffer from afar. The edge of Ruth’s mending did the same with its folds, and the spare brace’s peg hole lay partly under its wood.
+
+**After:** The core stands 8mm further back, the fold is narrower, and the hole and pegs sit above the wood.
+
+**Seen:** The spring from the closest view, old and new: the two pictures match, and no shimmer was caught on this machine before the change. The satchel’s brace is redrawn.
+
+**Test:** `model-winding.test.ts` looks for faces lying within a millimeter of each other. Both channels and the mending failed before; the basin and the brace are watched too.
+
+## The bread’s linen and open vessels show their right sides · 2026-12-25
+
+**Before:** The linen folded round the bread basket was drawn from its back and looked dark grey. The far end of the paralysed man’s mat and the inner walls of the courtyard planters were turned away too. The mending tray, the hand mill’s bowl and the olive mill’s basket had no inner sides, so the backs of their outer ones showed.
+
+**After:** The linen is pale, the mat’s two ends match, and the tray, bowl, basket and planters have inner sides of their own. The satchel’s bread basket is redrawn.
+
+**Seen:** The six models side by side, old and new, in Blender from the game’s height. Lighting every thin surface from both sides was tried in the game as well and left out: it turned the vines and the wheat nearly black.
+
+**Test:** `model-winding.test.ts` looks at the six from eight sides and counts how much is seen from behind; all six failed before.
+
+## Ropes, handles and a cart’s wheels are lit from outside · 2026-12-25
+
+**Before:** Seventeen models had a piece whose faces looked inward, so the light and the kit’s baked shade fell on the wrong side. The mooring and net ropes, the jugs’ handles, the spare cord, the spare brace, the signpost’s board and the handcart’s wheel rims were drawn too dark. The rims showed as black hoops with hardly a spoke.
+
+**After:** The recipes wind those pieces outward, and the hive’s and straw heap’s loose straws face up. The cart’s wheels are of darker wood, with stouter spokes, set closer to its bed. The satchel’s seven icons drawn from these models are redrawn.
+
+**Seen:** The handcart in the lanes and the seven icons, before and after. Capernaum’s landing and the sheltered cove with the new models.
+
+**Test:** `model-winding.test.ts` reads every shipped model and finds no closed piece or open tube inside out; it failed for all seventeen before.
+
+## A tall screen’s map lists more places · 2026-12-25
+
+**Before:** The local map’s list stopped at 460px tall on every larger screen. An upright tablet or a 1080p monitor scrolled through the road’s fourteen places above empty parchment.
+
+**After:** On screens taller than about 980px the list goes on past the map, up to 760px, and leaves a notice’s height free so the map’s key stays clear of it.
+
+**Seen:** The road and Capernaum’s shore at 744×1133, 820×1180, 1024×1366, 1920×1080 and 2560×1440, with a mouse and by touch. All fourteen road places fit at 1024×1366 and 2560×1440. At 1180×820 and 1440×900 the list keeps its former height.
+
+**Test:** `campaign-map.spec.ts` measures the list and the key beside a notice at three tablet sizes.
+
+## A small phone’s work panel shows its supplies whole · 2026-12-25
+
+**Before:** At 375×553 the resting place’s three supplies were cut through at the panel’s fold.
+
+**After:** Windows under 700px wide and up to 686px tall give the panel the 302px that shorter ones have, instead of 44% of their height.
+
+**Seen:** The open resting place and the bending channel at 320×568, 375×553 and 375×667, with the work itself in view above the panel.
+
+**Test:** `scene-landscape.spec.ts` measures the panel at 375×553. `work-reading.spec.ts` still finds the work clear of the panel and its notice.
+
+## A small phone’s title card shows every way in · 2026-12-25
+
+**Before:** At 375×553, about the room a small iPhone’s browser leaves, “Saves & settings” was below the title card’s fold for new and returning travelers. At 320×568 it was too.
+
+**After:** On such phones the card leaves out lines that only add to the ones above them and draws its rows a little closer, so every button is in sight. A returning traveler’s card leaves out the note on the four Gospel chapters up to 700px tall, and a new one’s does so at 320px wide.
+
+**Seen:** Both cards at ten sizes, with a mouse and by touch, and in WebKit. A last memory that takes two lines fits as well. A returning traveler’s card still scrolls to the button at 320×480, and by a few pixels at 375×540.
+
+**Test:** `opening.spec.ts` checks both cards at three phone sizes.
+
+## A walk’s line keeps clear of a short window’s card · 2026-12-25
+
+**Before:** In windows under 700px wide and 421 to 460px tall, “Cancel walk” and its line lay over the foot of a full story card, by up to 50px.
+
+**After:** Up to 480px tall the card sets its buttons aside while a walk is under way, as the lowest windows already did. They return when it ends, and a keyboard’s place among them is kept.
+
+**Seen:** Two saves at seven widths, twelve heights and both text sizes, with a mouse and by touch. The most they overlap is 3px, at 320px tall.
+
+**Test:** `quest-card.spec.ts` starts walks in three short windows.
+
+## Short windows’ title card and arrival card · 2026-12-25
+
+**Before:** In windows up to 540px tall the title card drew its heading at 21px, between two of the pixel face’s sizes, and ran on past its last line to the window’s foot. A work panel in a short window rose over an arrival card still up. At 520×480 the camera’s buttons overlapped the new story card by 16px.
+
+**After:** The heading is 24px, or 18px in the lowest narrow windows, and the card is as tall as its words and stands in the middle. An arrival card moves clear of the work panel, or waits out of sight. The story card keeps its usual width of 390px at most, clear of the camera’s buttons.
+
+**Seen:** The title card at thirteen sizes. A phone held wide keeps the layout it had. At 320×480 and 390×420 the card still scrolls, by 12 and 41px, each 8px less than before.
+
+**Test:** `opening.spec.ts`, `work-messages.spec.ts` and `quest-card.spec.ts`.
+
+## A short window’s story card stands beside the map · 2026-12-25
+
+**Before:** In windows under 700px wide and roughly 391 to 520px tall, the map covered “Show steps” and often “Follow the path”. Opened at 390×391, the card was shorter than when closed and hid what to do next.
+
+**After:** Up to 540px tall the card stands beside the map, open or closed. In the lowest of these windows a long errand is cut to one to three lines, and “Show steps” has the rest.
+
+**Seen:** Six saves at seven widths, twelve heights and both text sizes, with a mouse and by touch. From 390px tall up, no button of the closed card was covered. At 300px tall the button for whoever is near can still lie over its links.
+
+**Test:** `quest-card.spec.ts` checks five short windows at both text sizes, closed and open.
+
+## Short windows keep room to read · 2026-12-25
+
+**Before:** In windows 421 to 540px tall, a Gospel scene could show one line of its account, and a work panel half a button. A 520×480 window set the scene's title in four lines. A 694×541 window showed 41px of the account.
+
+**After:** Each panel takes at least about the height it has in a slightly shorter window. Windows 480 to 559px wide give a scene three fifths of their width. Notices in scenes stand over the menus, or just beneath them, where the panel now rises.
+
+**Seen:** One scene and two work panels, from 300 to 700px tall at nine or fewer widths, with the ordinary and the large text at seven sizes. At 390×421 the account went from 32 to 95px and the work from 52 to 138px. At 480×320 a scene still shows only 29 to 49px of its account.
+
+**Test:** `scene-landscape.spec.ts` measures both panels in five short windows and checks that the notice is clear of the title.
+
+## Placed supplies are named by their place · 2026-12-25
+
+**Before:** Beside supplies marked “At the rack” and “Placed here”, one set out at the other resting place read “Placed at: The open resting place”.
+
+**After:** It reads “At the open resting place” or “At the olive shade”.
+
+**Test:** `item-status-views.test.ts` and the work-reading browser specs ask for the new words.
+
+## The bakehouse shelves show what they keep · 2026-12-25
+
+**Before:** The window for the empty jug showed a small generic bag, because its shelf asked for a picture by a name none has. The handcart handle’s window showed nothing, though its picture exists. With nothing to do there, an empty row of choices left a 42px hole between the two notes, and “Work in the world” stood 34px under the brace’s own button.
+
+**After:** Each shelf shows its own thing, and the parts of the window stand 17 to 22px apart.
+
+**Seen:** On the dev server with touch and with a mouse: the bread, jug, handle and brace shelves, the table and the oven.
+
+**Test:** `item-icons.test.ts` asks that every shelf’s picture exists, and `panel-room.spec.ts` opens three shelves and measures their gaps. Both fail on the old code.
+
+## A scene stands in the middle beside another app · 2026-12-25
+
+**Before:** Between 641 and 700 wide, as when an iPad shows two apps, a Gospel scene’s panel stood up to 34px from the left edge and 16px from the right. Its last link, such as “Return to the house”, had a row to itself, which pushed “Describe this scene” out of sight.
+
+**After:** The panel stands in the middle and its links share one row, as on every wider upright tablet. A replay’s four links do too.
+
+**Seen:** On the dev server with touch, a scene and a replay at both text sizes, at 640×900, 641×900, 694×1024, 700×1000 and 744×1133. The landscape sizes 667×375, 660×540 and 690×600 were measured as well.
+
+**Test:** `tablet-foot.spec.ts` measures the panel and its links at 694×1024, 641×960 and 690×600 as well. It fails on the old code.
+
+## The story card fills the largest phones evenly · 2026-12-25
+
+**Before:** On phones 430 and 440 wide the story card stopped at 390px, 12px from the left edge and 28 to 38px from the right, while its notices below ran evenly from side to side.
+
+**After:** It keeps 12px on both sides, as on every smaller phone. From 480 wide it is the compact card it was.
+
+**Seen:** On the dev server with touch at 430×932, 440×956, 479×1000 and 507×1024, shut and with its steps open. The title, recap, menus, journal tabs, both maps, emotes, help, messages, replay list and one Gospel scene were measured at twelve sizes for the same slip, and none had it.
+
+**Test:** `quest-card.spec.ts` measures both sides at 360, 390, 430 and 440 wide. It fails on the old code.
+
+## A talk box keeps even sides · 2026-12-25
+
+**Before:** In windows 641 to 699 wide, such as an iPad showing two apps, the box a villager speaks in stood 10px from the left edge and 38px from the right. On phones it was 10px and 14px.
+
+**After:** It keeps 10px on both sides, as the neighbors’ panel does.
+
+**Seen:** On the dev server with touch, measured at fourteen sizes from 600 to 932 wide. Those of 700 and wider are as they were.
+
+**Test:** `presence.spec.ts` measures both sides at 694, 641, 640, 390 and 320 wide. It fails on the old code.
+
+## A low satchel well still shows its four places · 2026-12-25
+
+**Before:** On a phone or tablet, with nothing in the satchel and something in hand, the well above the carried thing was a blank dark bar under “0 / 4 spaces used”.
+
+**After:** The bar shows its four places with the faint edges the taller well has. The classic desktop tab still leaves empty spaces bare.
+
+**Seen:** On the dev server with touch at 320×568, 390×844, 844×390 and 820×1180, and with a mouse at 900×700 and 1280×720.
+
+**Test:** `satchel-menu.spec.ts` looks at both wells. The low one fails on the old code with touch.
+
+## A walk brings the followed step into a shortened card · 2026-12-25
+
+**Before:** A story card opened in a taller window reads from its title. When the window was then made small, a walk’s line cut the card off above the step being followed. This is also why the test of the entry below failed now and then on the built game.
+
+**After:** While a walk’s line is up, the card moves just far enough to show that step, then goes back to its place. A card the reader has scrolled stays where they put it.
+
+**Seen:** On the dev server with touch, the card’s place before, during and after a walk is the same as in the old code at 320 wide and 320, 390, 430, 480, 568 and 640 tall, where the step was in sight already.
+
+**Test:** `quest-focus.spec.ts` opens the steps at 320×568, makes the window 390 tall and walks, with and without a scroll by the reader. It fails on the old code.
+
+## Opened steps stay in sight during a walk · 2026-12-25
+
+**Before:** In the smallest windows, steps left open on the story card lay under the walk’s own line for as long as the walk lasted, the step being followed among them.
+
+**After:** The opened card ends above the line, and its links step aside until the walk is over, so the current step can be read on the way.
+
+**Seen:** On the dev server with touch at 320×320 and 320×390, in two stories, with the steps open and shut. At 320×256 the walk’s line still covers the closed card.
+
+**Then:** The first version cut the card to a 22px sliver for the half second in which the button for whoever was near was still up. The card now always keeps two lines of a step. The first version’s test also failed once on the built game, because a short walk ended before a busy machine had drawn it; the test now walks again until it has seen one.
+
+**Test:** `quest-focus.spec.ts` opens the steps and walks at both sizes, and measures the card for as long as each walk lasts. It fails on the old code for the covered steps and on the first version for the sliver, and passes with the processor slowed ten times.
+
+## The farm’s rack and the spring’s stone are solid · 2026-12-25
+
+**Before:** The traveler walked straight through the farm’s supply rack and through the standing stone at the spring, and could stop in the rack’s end to talk with Leah. Neri waited in its other end at the first meeting of his walk.
+
+**After:** Both are walked round. Neri waits a step further east, on the path at the courtyard’s edge. A journey saved inside the rack opens beside it.
+
+**Seen:** On the dev server at 1280×800 and 1440 wide: Leah’s talk reached from three sides, before and after, and Neri at the new meeting. Journeys saved at two spots inside the rack opened one step clear of it.
+
+**Test:** `solid-scenery.test.ts` asks that no one can stand in the rack, the spring or its basins, and that every meeting of both Neri’s routes is open ground. The first fails on the old code. `npc-locomotion-clearance.test.ts` walks both routes to the end.
+
+## No line begins with a dot · 2026-12-25
+
+**Before:** On a phone the fishing net’s note on the map’s list read “Where the mended net hung”, then a line beginning “· Simon has it now”.
+
+**After:** The dot stays with the words before it, after a long phrase as after a short one.
+
+**Seen:** The old line in WebKit at a phone’s size. The new one was measured, not looked at.
+
+**Test:** `whole-parts.spec.ts` reads that note at seven widths from 320 to 430px; on the old code it breaks at 375px. `whole-parts.test.ts` covers the text itself.
+
+## A long note has its own room on the map’s list · 2026-12-25
+
+**Before:** In the local map’s list, an entry whose note took two lines was squeezed to the height of the others, 44 or 50px for 49px of words, and ran into the entries above and below: one on the road at 768 to 1024px wide, three at 660px.
+
+**After:** Every entry keeps the height of its own words. One with a single line of notes is 44px tall, or 50px with a mouse, in every place; one with two lines is 60px. The list still stops on a whole entry.
+
+**Seen:** The crowded row and its replacement on the dev server at 820×1180. The new rows were measured in seven journeys at six sizes, with touch and with a mouse: none is tighter than its words and none is cut by the list’s foot.
+
+**Test:** `campaign-map.spec.ts` measures the road’s rows at 660, 768 and 1024px. It fails on the old code.
+
+## The smallest windows give their room to the page · 2026-12-25
+
+**Before:** At 320×320 the journal’s title and foot left 138px of the window for its page, and 74px at 320×256.
+
+**After:** In windows under 480px wide and up to 390px tall, the small line over the title is kept for screen readers only, and the title and foot each keep about a button’s height. The journal’s page has 187px and 123px.
+
+**Seen:** On the dev server with touch at 320×320: the journal’s five pages, the journey map, help, the satchel and settings. The same pages were measured, not looked at, at 320×256.
+
+**Test:** `panel-room.spec.ts` opens the journal, satchel, map and settings at 320×320 and asks that the page be half as tall again as the title and foot together. It fails on the old code.
+
+## An account read again says so · 2026-12-25
+
+**Before:** Opening a finished account from the scene library covered the screen with “The journey continues”. The last page of Mark 4 told the traveler to return “at the sheltered cove, where a neighbor and a quiet lookout offer time to remember”, though a replay returns to wherever it was opened, and the journal’s transcript says the same words anywhere.
+
+**After:** The veil says “An account revisited” on the way in and “The journey continues” on the way back. Mark 4 closes as the other three accounts do: we return to the imagined traveler, and what follows is original.
+
+**Seen:** On the dev server at 360×640 and 1280×720: Luke 5’s first and third scenes and Mark 4’s last, each replayed from Capernaum’s market, and the return from both. These pictures were taken before the new wording.
+
+**Test:** `veil-eyebrow.spec.ts` follows a replay in and out, and fails on the old code. `account-close.test.ts` reads the last page of all four accounts.
+
+## The story card keeps clear of what is near · 2026-12-25
+
+**Before:** In windows under 480px wide and 391px tall, the button for whoever or whatever is near lay over “Show steps” and part of the story’s own button. A phone at 320×320 lost 53px of the card to it.
+
+**After:** The story’s button and “Show steps” share a row, as they do in taller narrow windows, and the task takes one line, with the rest among the steps. Nothing on the card is covered.
+
+**Seen:** On the dev server at 320×320, 360×360 and 400×330, as a phone: “The way home” beside the familiar shore, “Room under the olives” beside the way back to Capernaum, and “A place by the water” with nobody near.
+
+**Test:** `quest-focus.spec.ts`, “the smallest windows keep the story card and every gesture in reach”, fails on the old layout by 53px on a phone and 60px with a mouse.
+
+## The smallest window opens at the beginning · 2026-12-25
+
+**Before:** At 320×320 the title page opened scrolled down to “Begin your journey”, with the game’s name out of sight above it. In Safari’s engine a Gospel scene opened there past its title and first words too: a button focused without scrolling was brought into view a moment later, for whatever had been focused with scrolling just before.
+
+**After:** The title card has a compact form in windows under 480px wide and 391px tall, as it has on a phone held wide, and shows the name, the headline, its few lines and both buttons at once. A scene keeps its place through Safari’s late scroll.
+
+**Seen:** On the dev server: the title page at 320×256, 320×320, 320×480 and 360×560. At 320×256 it still opens a little way down. “The net goes down” at 320×320 in WebKit.
+
+**Test:** `opening.spec.ts`, “the smallest window opens on the game’s name with both ways in”, and `tests/compat/scene.spec.ts`, which fails in WebKit on the old code with the leaf 113px down.
+
+## An account and the work are given a narrow window’s width · 2026-12-25
+
+**Before:** Any narrow window under 541px tall, an older phone with its browser’s bars showing or a page at 400% zoom, was laid out as a phone held wide. An account stood in half the width, one word to a line. At 320×320 its Scripture and its ways on ran off the foot, with no way to scroll to them. The work panel showed its title and two buttons with none of the work between them, and the list of what is within reach set “Move the net cargo into storage” in four lines and cut the last off.
+
+**After:** All three take the width there is. Under 391px tall the whole leaf scrolls, its words first and its ways on after them; each scene opens at its first words, and “More below” keeps to the corner. A notice stands over the menus there, not over the words. Wide windows are laid out as they were.
+
+**Seen:** On the dev server: “The net goes down” and “More than the net can hold” at 320×256, 320×320, 320×480 and 400×400, the first also at large text; the crossing plank’s work at 320×256, 320×320 and 400×400; the landing’s list of actions at the four sizes.
+
+**Test:** `scene-fold.spec.ts`, “the smallest windows leave room for an account’s words and for the work”, fails on the old layout, where the scene’s first words are out of view.
+
+## The smallest windows keep everything in reach · 2026-12-25
+
+**Before:** In a window of about 320×320, which a page at four times its size leaves, the minimap stood over the foot of the quest card with “Show steps” under it, and three of the gestures lay off the left edge. At 320×256 the minimap stood over the menus.
+
+**After:** In windows under 480px wide and 391px tall the card keeps to the room beside the map and ends above the messages and help. The Emotes panel is never wider than the window. Under 301px tall the map steps aside, and its tab still opens the large one. While a walk’s line or the list of what is within reach is shown there, the card gives its title and its task alone, so neither covers a button.
+
+**Seen:** The card closed and opened, and the Emotes panel, at 320×320, 320×256, 360×360, 400×330 and 470×390; 320×392 and 320×400 are laid out as they were. A walk to the fishing net at 320×320, 360×360 and 400×330. At 320×256 the card and the panel scroll.
+
+**Test:** “the smallest windows keep the story card and every gesture in reach” in `tests/e2e/quest-focus.spec.ts` fails on the earlier styles.
+
+## A phone conversation’s notice goes at a tap · 2026-12-25
+
+**Before:** In a conversation on a phone, “More below” lay across the upper frame of a notice, against its first line at 320px. The notice took a third of the words there for five seconds, and a tap on it did nothing, though it puts a notice away in every other window. In the smallest compact conversation the cross stood to the left of “Pause motion” instead of in the corner.
+
+**After:** The cue hangs from the window’s own foot, with a notice there or without, and does not move as one leaves. A tap or click puts the notice away; the line that the large desktop chatbox writes on its own page still lets every press through. The cross keeps its corner.
+
+**Seen:** Leah’s conversation at 390×844, 320×568 and 360×640, at both reading sizes, with the notice and after a tap on it. Simon’s at 390×320 and 320×320 with large type, and at smaller windows, where the whole card scrolls instead.
+
+**Test:** “‘More below’ keeps clear of a phone conversation’s notice, which a tap puts away” in `tests/e2e/scene-fold.spec.ts`, and “a neighbor’s talk comes to rest in the smallest window with large type” in `tests/e2e/dialogue-short-window.spec.ts`, which now looks at the cross as well. Both fail on the earlier code. `tests/e2e/dialogue-reading.spec.ts` looks for the scrolling card at 300px wide: at 320 the compact conversation fits, and had been found missing only while the two layouts took turns. That test then found “Pause motion” stopping flush against the frame of the scrolling card, its ring cut off, when a keyboard reached it; it now stops 6px inside.
+
+## What the traveler said is read at one size · 2026-12-25
+
+**Before:** Under “Your remembered choice”, written at 18px, the words the traveler had chosen stood at 12px in the serif face, the smallest text on the page. On a phone the closing memory and a chapter’s saved reflection fell to 12px as well, though their own rules asked for 18. A transcript’s “Describe this scene” and its source link were drawn at 16px, which blurs the pixel face, on every screen but the largest, and an opened description stood against its toggle.
+
+**After:** Each is read at 18px, as the quotation it stands in is. The toggle and the link are 12px on every screen, and an opened description stands as far below its toggle as narration does below its caption.
+
+**Seen:** Leah’s welcome at 1280×800 and 390×844, and the transcript of Through the roof at both sizes with a description open. Every page drawn from the saved journeys was then measured at six window sizes and both reading sizes; the one odd size reported was a scene heading that the probe had drawn outside its own frame.
+
+**Test:** In `tests/e2e/type-sizes.spec.ts`, “what the traveler said is read at one size with its heading”, and “a narrow or low window draws the pixel face at its own sizes”, which now opens a transcript. Both fail on the earlier styles.
+
+## Large type reaches every talk, and windows come to rest · 2026-12-25
+
+**Before:** On phones and tablets, choosing the larger reading size changed nothing in a talk: the ordinary speech was already 18 pixels, as large as the large one. In a 320×320 window with large type, a talk changed between two layouts on every frame for as long as it stood open. Behind any open window, every line on the page was measured and set again about eight times a second. In Safari, which leaves a pressed button without the focus, a song not heard yet went under the notice that answered it.
+
+**After:** Large speech, names and answers are 24 pixels wherever the window is at least 341 pixels wide and 541 tall; smaller windows keep 18, so that a talk opens on its speaker’s name with an answer in reach. A window at rest is left alone. What was just pressed stays in sight above its notice, and a reader who has scrolled on is not pulled back. The reason beneath an answer that cannot be given is centered with the answers on a phone too. What is told around a neighbor’s words grows with them there.
+
+**Seen:** Simon’s talk with large type at eight sizes from 320×568 to 1024×768; the journal, map, emotes and settings at seven sizes in both reading sizes, with no line left off its place once the repeated passes were gone; the unheard song pressed in Playwright’s WebKit at 390×844.
+
+**Test:** `type-sizes.spec.ts` “the large reading size reaches a talk on every screen, words and answers alike” and “what is told around a neighbor’s words grows with them”, `dialogue-short-window.spec.ts` “a neighbor’s talk comes to rest in the smallest window with large type”, `pixel-grid.spec.ts` “a window at rest has its lines set once and then left alone” and “a button’s words of several lines stay together on whole pixels”, `notice-rest.spec.ts` “a button pressed without taking the focus stays in sight above its notice”, and `crisp-altered.test.ts`.
+
+## Four transcripts, one way of reading them · 2026-12-25
+
+**Before:** The transcript of the roof ran the game’s narration and the Scripture together with neither named, and its closing note touched the card above. Three of the four had a bare link to their source at the foot, 13 pixels tall under a finger, each in other words. Reasons for a greyed choice spoke of objects, sections and repair methods.
+
+**After:** Each transcript opens with the same link, 44 pixels tall, and says over every scene which words are the narration and which are Scripture; the description of a scene unfolds beneath it. The window’s title no longer repeats “Transcript”. A choice out of reach says “Come closer to do this.”
+
+**Seen:** The transcripts of the roof, the gate and the storm at 390×844 and 1280×720.
+
+**Test:** `plain-words.test.ts` “says why a thing cannot be done yet as one traveler would to another” and “gives every transcript the same link to its Scripture, and names what is Scripture”.
+
+## Every line of a speech stands on whole pixels · 2026-12-25
+
+**Before:** The lines of a centered speech start each at its own fraction of a pixel, and only the first could be brought to the others: of three lines beginning at 145.5, 156.75 and 216, two stayed between pixels, where some browsers smear them. Nothing was set right until the speaker’s head had stopped talking, two seconds after the window opened.
+
+**After:** A line that falls between pixels is given a hair of space at its end, which moves it onto them, and the words are set as the window opens.
+
+**Seen:** Leah’s welcome at 1280×720, enlarged five times. The browser used here rounds type to whole pixels by itself, so the old and new looked equally sharp in it; the difference was measured, not seen.
+
+**Test:** `pixel-grid.spec.ts` “a neighbor’s words of several lines are drawn on whole pixels at once”.
+
+## An answer looks the same wherever it is given · 2026-12-25
+
+**Before:** Only the desktop frame drew answers as the classic chatbox does. On a phone or in a narrower window a story’s answers were black, set at the left, numbered and ended in an arrow; a neighbor’s were blue without numbers, and some had an arrow and some had none. In a window 700 to 1000 pixels wide and up to 760 tall, Simon’s box also ran the line under his answers out of sight.
+
+**After:** Every answer is a centred line without an arrow: black where there are several, blue where there is one. The key numbers stand at the left where there is a mouse, and are left out under a finger. Simon’s first words, his answers and their source fit in a short window.
+
+**Seen:** Simon at 390×844, 720×560, 800×600, 900×700 and 1024×560; Leah, Dalia and Amos at 390×844, 844×390, 900×700 and 1366×768.
+
+**Test:** `asked-and-answered.spec.ts` “a neighbor is answered as the story is, on every screen” and “a short window shows Simon’s words, his answers and their source”.
+
+## The world says “you” and the journal says “I” · 2026-12-25
+
+**Before:** Four places read out the journal’s own page, so that the olives said “I rested here a moment” before you had, and the shore said “I will remember the partners” and then “in your journal”. The shore also said Ezra still had an invitation for you after you had sat with him.
+
+**After:** The olives, the landing and the net are told to the traveler, and the journal keeps its page as the traveler wrote it. The shore names the page you chose, and speaks of Ezra as you left him.
+
+**Seen:** The olives at 1024×768 and 390×844. The others were read as text, for every place in every saved journey.
+
+**Test:** `world-voice.test.ts`: “says “you” of a place, where the journal says “I””, “speaks of Ezra as you left him, looking out from the shore”, “tells a study as it is seen, and the journal keeps it as it was lived”.
+
+## Hannah asks for what she is answered · 2026-12-25
+
+**Before:** After the gathering house Hannah went on asking “Will you sit for a moment?” once you had sat, over the answer “Prepare a table for neighbors”, and a memory of the lake stood between the question and its answer. Ruth said both clues could be remembered before either had been found.
+
+**After:** The memory comes before her question. Once you have sat with her she asks, “Would you help me set a table for the neighbors?” Ruth describes the pouch, and the line beneath says where to look.
+
+**Seen:** Hannah’s old words at 1024×768, and her new ones once the account is complete at 1024×768 and 390×844. Her question just after the account, and Ruth’s new words, were read as text only.
+
+**Test:** `settled-places.test.ts` “asks you to sit, and once you have, asks for help with a table”; `ruth-clues.test.ts` “says where to look before either is found, and names no clue”.
+
+## A neighbor speaks of one thing at a time · 2026-12-25
+
+**Before:** Ruth’s first words ran to eight lines and four matters: her pouch, that help would be welcome, the gathering house, and that some days had passed. She went on pointing to the house while her pouch was being looked for. News of the spring and the farm was added after a question had been asked, so that Neri’s “Would you care to walk together?” ended on a resting place, and Tamar’s memory of a shelter on two other stories.
+
+**After:** Ruth points to the house and asks after her pouch, “Would you keep an eye out for it?”, and until it is found speaks only of that. News from elsewhere is told once a neighbor has nothing to ask.
+
+**Seen:** Ruth’s first words at 390×844 and 1024×768.
+
+**Test:** `settled-places.test.ts` “points the way and asks about her pouch, then speaks only of the pouch” and “is told once they have nothing to ask”.
+
+## A question stands above its answers · 2026-12-25
+
+**Before:** On the way home Leah, Hannah and Miriam spoke in up to seven paragraphs with what the traveler remembers told between their words. The answers keep to the window’s foot, so they lay over the last of it, which was the question: at every size tried, Miriam’s “Which thought will you carry from the shore?” could not be read. Tamar’s three ways were a stack of brown buttons, with the third below the fold. A speech’s foot cut through any button that crossed it, and on a phone “More below” hung from the answers with more to read in sight beneath them.
+
+**After:** The neighbor speaks and asks, the answers follow, and what is seen and remembered there reads beneath them. The question goes once it is answered. Tamar asks “Which way fits both markers?” and is answered from the same list as everyone else. A speech stops above a button that will not fit, and “More below” hangs from the window’s own foot where there is reading under the answers. Hints and replies in both searches speak of what was seen, not of evidence and observations.
+
+**Seen:** The three homecomings and the closing choice at 390×844 and 1024×768; Tamar at 390×844, 768×1024, 1024×768, 1366×768 and 1920×1080.
+
+**Test:** `asked-and-answered.spec.ts` and `scene-fold.spec.ts` on both projects, and `connection.test.ts` “asks before it is answered”.
+
+## Joel says his memory before asking about it · 2026-12-24
+
+**Before:** With both landmarks studied, Joel asked “Which landing fits them both?” with his recollection in a box beneath, and the three answers pinned over that box: at 1024×768 none of the memory they are chosen by could be read, at 1366×768 one line. A boat’s window began with a button, “Work in the world”, above anything said of the crossing, and ended “There is no timer or damage.”
+
+**After:** Joel says the memory himself, asks, and the answers follow; what was seen of each landmark stands beneath, and his reply to a wrong landing comes into view. The boat’s window opens on its own words and ends with “See the landing”. It says “The boat rests while a menu is open, or when you cancel its course. Take all the time you like.”
+
+**Seen:** Joel’s window at 390×844, 768×1024, 1024×768, 1366×768 and 1920×1080, his reply at 768×1024 and 1024×768, the boat’s window at 390×844 and 1366×768, and the landing’s panel at 1024×768.
+
+**Test:** “Joel’s memory can be read above the answers it leads to” in `asked-and-answered.spec.ts` on both projects, and “focused landing controls still require deliberate boarding and docking” in `exploration.spec.ts`.
+
+## Work spoken of in a traveler’s words · 2026-12-24
+
+**Before:** Every working window offered “Choose a nearby work target · Select a target to approach it. Actions become available within reach.” Elsewhere “the arrangement can still be changed”, “a more specific hint is available in the landing plan”, the boats lay with “their cargo still visible”, Hannah’s table ended with “Your welcome remains visible”, and Tamar’s card said “An unsupported route can be tried again.”
+
+**After:** The list is “Places around the channel”, the farm or the landing: “Choose one to walk there. Its work waits until you are within reach.” The other lines are said as a neighbor would say them.
+
+**Seen:** The list opened at the channel and the resting place at 1366×768, and at the channel at 390×844.
+
+**Test:** `plain-words.test.ts`, which fails on the old code.
+
+## What is said of a doorway stays on its near side · 2026-12-24
+
+**Before:** On the walk with Neri, “You and Neri have both come to the way out. Follow the path to go on together.” still stood on the screen in the next place, after the traveler had gone on.
+
+**After:** A notice about the place just left is put away while the road between is on the screen. A warning or word of a save goes along with the traveler. Everything stays in the messages.
+
+**Seen:** The walk with Neri from the farm to the bench at Nain on a tablet at 1024×768, before the change; the farm’s entrance crossed in the browser test after it.
+
+**Test:** `road.spec.ts` “advice about a doorway is not carried through it” on both projects, which fails on the old code.
+
+## Working windows say only what is so · 2026-12-24
+
+**Before:** With the bread, the jug or a supply in hand, the card said to set “what you carry” down. The bench’s cord and its brace were both “Material in hand”. The window of a newly chosen resting place read “Screen: south.” with no screen there, and because of it a check printed “Still needed here…” twice. The same words as a notice wore the satchel’s icon and flashed the satchel, though nothing had been picked up. The rack was described as holding a mat, water and a screen whatever had been taken. On a tablet every working window said to “press Escape”. At the spring, “Water has not been tested in this arrangement” met the first visit, before the channel was clear, and stood at the scoop’s rack; the card asked for “the inlet silt” where stones lie.
+
+**After:** A screen’s direction is given once a screen is placed, and the check is read once. Its notice wears a place’s icon. The rack says what it still holds. Escape is named only where the pointer is a mouse. The spring’s source, basins and rack describe themselves until the channel is clear, and the card asks for the inlet stones. A card names the thing in hand and where it goes: “Set the filled jug on the courtyard table.” The cord and the brace are named as they are taken up.
+
+**Seen:** The newly chosen open resting place, checked, pictured on a tablet at 1024×768; its words read back there and at 390×844 on both projects. The cards for a filled jug and a reed screen in hand at 320×568 and 1366×768.
+
+**Test:** `galilee.test.ts` and `toolbar-fit.spec.ts`, which fail on the old code.
+
+## Examine sees what has been set out · 2026-12-24
+
+**Before:** A resting place with its mat and water already laid was still examined as bare ground, and Eliab’s landing kept “cargo on either side of the crossing” after its cargo was stowed. Leah’s card asked for “the remaining supplies” before any had been brought, and when only the screen was left.
+
+**After:** Examining the chosen resting place names what is set out there so far, and the landing says when some or all of its cargo is stowed. The card asks for the supplies, the remaining supplies, or the last of them.
+
+**Seen:** The open resting place with its mat and water at 1366×768 and 390×844, and the landing with its nets stowed at 1366×768.
+
+**Test:** `examine.test.ts` and `galilee.test.ts`, which fail on the old code.
+
+## The keyboard starts on the work itself · 2026-12-24
+
+**Before:** Earlier the same day, places began to open with the keyboard on their first answer. The windows for longer work were missed: the spring, Leah’s resting places and Eliab’s landing still opened on Close, so Enter shut them. When laying the plank carried it out of reach, its window closed and the keyboard was left on nothing, or on “Move the net cargo into storage”, which a second Enter would have done.
+
+**After:** A working window opens on its first answer when that answer is in view and can be given, and on Close otherwise. A section of the channel can be turned again and again by Enter. When whatever opened a window has gone, closing it gives the keyboard to the world. The Enter that opened a place or its work, still held down, does not go on to answer there, nor press the tray again while a slow machine brings the window up. A window drawn again before its first frame still takes the keyboard.
+
+**Seen:** The spring as far as turning its sections, and Eliab’s landing as far as laying the plank, by keyboard alone at 1366×768.
+
+**Test:** `reading-focus.spec.ts` on both projects; its three new tests cover the spring, the plank and a held key.
+
+## A thing picked up is told as one · 2026-12-24
+
+**Before:** Taking Hannah’s bread showed the satchel on the notice and flashed the satchel’s tab. Taking Ruth’s pouch, the bench’s cord or brace, the scoop or any of Leah’s supplies showed a scroll or a map pin, and no tab flashed. The bread, the empty jug and Leah’s supplies were told as orders ("Carry the mat to your chosen resting place"). A path out of reach carried the map pin, as an arrival does. With full hands at Eliab’s landing the card gave a hint for the work, and the window said only to put the thing down. Within reach, three greyed choices gave the same reason three times. As soon as Ruth said her pouch was lost, her window asked for "the identified pouch from the shore".
+
+**After:** Anything taken up, set down or put back carries the satchel and flashes its tab, and each pick-up reads "Mat in hand · Take it to your chosen resting place." A refused path carries the warning sign. At the landing, the card and the window name where the held thing goes. Choices that wait for the same thing say so once, beneath the last of them. Ruth’s window names the clues still to look at, and the shore only once they are found.
+
+The neighbors’ and Galilee’s stories were then played in random orders by a script, and every window read at every step. That found the bench asking for its loose pieces to be cleared after they were, the chosen table asking for bread it already had, the scoop’s rack lending a scoop already in hand, and the spring sending full hands to the satchel to learn where a thing belongs. Each now names only what is still to do.
+
+**Seen:** Eliab’s landing was played with Ruth’s pouch in hand at 1366×768 and 390×844: the pouch was set back and taken up again, each with the satchel on its notice.
+
+**Test:** `interface-hud.test.ts`, `pickup-notices.test.ts`, `held-return-tray.test.ts`, `life.test.ts`, `neighbor-progress.test.ts` and `harbor.test.ts`.
+
+## A recap keeps the reference, and the card knows where you stand · 2026-12-24
+
+**Before:** The journal’s memories carry their references, but the recap and the title card gave the same words without them. A line of Mark stood there unmarked. The title card told a traveler with a jug only how to put it back. Inside the gathering house the quest card said "Enter the gathering house", and at Nain’s gate it said to follow the road to Nain. The way home’s page named all three neighbors after one was visited. Out on the lake, the map and the journal offered "Walk to the split rock". Ruth spoke overhead of needle and thread with her pouch already lost. The closing memory spoke of unfinished work when none was left, and news of the spring brought back a shade nobody had arranged.
+
+**After:** Both recaps show the memory’s reference. The title card names what is held and where it goes next. The two chapter cards speak of the place to stand once the traveler is there. The way home’s page names only the visits left, and a boat rows. Ruth wonders where her pouch has gone.
+
+**Seen:** The recap and the title card at 1366×768 and on the Pixel layout, for the storm, for Nain’s gate and for a filled jug. The way home’s page was seen at the same sizes with one visit made. The other new words were tested in the rules only.
+
+**Test:** `item-status-views.test.ts`, `settled-places.test.ts`, `story-steps.test.ts`, `journal-places.test.ts` and `chatter.test.ts`.
+
+## Nobody is sent off to put a thing down before a talk · 2026-12-24
+
+**Before:** With another story’s item in hand, the card sent a traveler to put it back first, whatever came next. With Ruth’s pouch, following Hannah’s table led to the shore instead of to Hannah. Beside Amos with a filled jug, the walk’s next step became the jug’s shelf. Windows by the spring asked for free hands where nothing there takes them. Leah’s one mat was called "Mats", and the rack’s label went on naming what had been carried off. An empty jug set back said "Fill it again", and Leah’s supplies "can be recovered before completion".
+
+**After:** Free hands are asked for only when the next step takes them. The rack is labeled with what still waits on it. The notices say plainly what was set down.
+
+**Seen:** The card in Chromium on the desktop, with Ruth’s pouch in hand and the bench’s story followed. The rest was tested in the rules only.
+
+**Test:** `life.test.ts`, `galilee.test.ts`, `settled-places.test.ts`, `examine.test.ts` and `life.spec.ts`.
+
+## A window says what is so, and shows what it holds · 2026-12-24
+
+**Before:** The bread basket asked a traveler with empty hands to "set down anything in your hands", and went on asking after the bread was delivered. The jug, the pouch, the bench and its materials spoke of hands in the same way. "Work in the world" touched the answers above it, and on a phone held wide it waited below the fold with nothing to say so. A title beside a picture stood adrift in the middle of its bar. The tool shelf ended on "While carrying the handcart handle." with no handle in hand, the water point sent a traveler with a full jug for an empty one, and the pouch on the shore sent its finder to clues that sent them back to Ruth. Five small places opened with "You stop for a moment and look around."
+
+**After:** Full hands are named only when they alone stand in the way, with where to put the thing down. Otherwise the note names the step still ahead. The button stands apart, "More below" counts it, and the title keeps beside its picture. The five places each have words of their own.
+
+**Seen:** The landing's window at 1366×768, 1024×600, 768×1024, 390×844, 844×390 and 320×568, and the bread basket's at 1366×768, 768×1024, 390×844 and 320×568. Chapter I, the scenes of II and two neighbors’ errands were played on a tablet held upright, and Chapters III and IV on one held wide, to the start of the way home. The water point, the outer lane, the roof beams and the threshold were read at 1024×640. The other new words were tested in the rules only.
+
+**Test:** `neighbor-progress.test.ts`, `bench-inspection.test.ts` and `panel-room.spec.ts`. The layout tests fail on each old file.
+
+## An answered place gives the world back · 2026-12-24
+
+**Before:** In Chapter I a place's window closed once its one thing was done. From Chapter II on it stayed, saying the same words with nothing left to press but Close.
+
+**After:** A place that says nothing new and offers nothing more closes by itself after its answer, and the notice and the card say what was done. A clue that has something new to say stays to be read.
+
+**Seen:** Ruth's thread by keyboard on a desktop: the window for the bakehouse cloth closed once its stitch was remembered, and the blue thread's stayed with its new words. The quiet lookout closed after its moment.
+
+**Test:** `reading-focus.spec.ts` on both projects, which fails on the old code.
+
+## Enter does what a place is for · 2026-12-24
+
+**Before:** A talk, and every place of Chapter I, opened with the keyboard on its first answer. From Chapter II on, a place opened on its Close button, so a press of Enter shut the window the traveler had walked to.
+
+**After:** A place opens on its first answer, the boat's landings too. Where a low window leaves that answer cut or out of view, the keyboard still starts on Close. Once an answer is given it stays on Close, so a second Enter chooses nothing.
+
+**Seen:** Chapters III and IV by keyboard alone on a desktop as far as the cove, with each place answered by Enter at once; the landing and the crossing's window at 1366×768, and the landing at 844×390, where Close kept the focus.
+
+**Test:** `reading-focus.spec.ts` on both projects, which fails on the old code.
+
+## Every card names only what is still to do · 2026-12-24
+
+**Before:** Five more cards went on naming a part already done: the cove's visits after Mark's account, Ruth's two clues when the cloth was read first, the spring's silt, Leah's two resting places and Ezra's three memories. At the cove's landing, the place's own note was offered before the visit the chapter had asked for.
+
+**After:** Each card names only the part left. While the chapter is followed, its visit is the first choice at the landing.
+
+**Seen:** Chapters III and IV played on a desktop by keyboard alone, as far as the cove's landing, before the change; every step was reached and pressed with Tab and Enter. The new wording was tested in the rules only.
+
+**Test:** `settled-places.test.ts`, which fails on each old file.
+
+## The last chapter leads to the way home · 2026-12-24
+
+**Before:** Finishing "Peace, be still" opens "The way home". The only word of it was a notice under the Congratulations scroll. The finished card offered the memories alone, again and again.
+
+**After:** The card offers "Take the way home", with the memories among its opened steps. Once the way home is walked, the memories come first.
+
+**Seen:** The finished chapter's card at 1366×768, 1024×600, 844×390, 390×844 and 320×568, and the button pressed from the keyboard, which left the focus on "Follow the path". At 320×568 the card scrolls by 5px.
+
+**Test:** `story-steps.test.ts`, which fails on the old code.
+
+## The card asks for what is left, and the chapter comes first · 2026-12-24
+
+**Before:** After the account in the gathering house, the quest card asked for time with Ruth, Hannah and the room until all three were done, even with two of them behind the traveler. Nain's card did the same. Ruth and Hannah also offered their own errands before the visit the chapter had sent the traveler for, and taking the first answer led the card away from the chapter. A notice could wrap with its dot at the start of the second line.
+
+**After:** Both cards name only what is left. While the chapter is followed, its visit is the first answer. The dot between two phrases ends the first line.
+
+**Seen:** Chapters I and II, and the first scenes of III, played on a 390×844 phone with fewer markers. The order of Ruth's and Hannah's answers was seen there after the change. The new wording of the cards was tested in the rules only.
+
+**Test:** `settled-places.test.ts` and `references.test.ts`.
+
+## A failed test leads to what stopped it · 2026-12-24
+
+**Before:** After a water test at the spring failed, "Follow the path" led back to the source, where the only thing to press was the same test. At Eliab's landing the card said to turn the plank, and the path led to the landing's entrance. The spring's words also spoke of "the turn section", which the world, the plan and the buttons call the bending channel.
+
+**After:** After a failed test the path leads to the section, plank or cargo that stopped it, and the spring's card says what the test found, as the landing's did. Once something has moved, it leads back to test again. The spring's sections have one name each.
+
+**Seen:** Both puzzles played by the card: the spring led to the entry channel and then the bending channel, and the landing to the plank.
+
+**Test:** `galilee.test.ts` goes by the path alone from each of the 256 arrangements to a filled basin. `harbor.test.ts` does the same for both crossings. Both fail on the old code.
+
+## The chat box keeps its foot during work · 2026-12-24
+
+**Before:** On a computer, opening a work panel hid the chat box's bottom row with the walking prompts. The box was left floating above the window's edge.
+
+**After:** The row stays, with its line filters, messages and help. The walking prompts still leave.
+
+**Seen:** The working landing's panel at 1366×768, before and after.
+
+**Test:** `classic-interface.spec.ts` opens the panel, checks that the row has not moved and presses a filter. It fails on the old styles.
+
+## Tamar's last hints name no missing button · 2026-12-24
+
+**Before:** The last hint for Tamar's trail said to use “Find the next detail”. The quest card shows the same hint, and its button is "Follow the path"; the named one is only in the journal.
+
+**After:** The last hints say that the path now leads there, which holds on the card and in the journal.
+
+**Seen:** The trail played from Tamar's request to the shared memory, with all three hints taken.
+
+**Test:** `road.test.ts` checks that no hint on the card quotes a button, and fails on the old code.
+
+## Neri's doorways open to the path · 2026-12-24
+
+**Before:** At a doorway on Neri's walk, with both walkers standing at it, "Follow the path" only said again to wait until they were together. The way on had to be found by its name in the world or on the map.
+
+**After:** With both at the doorway, the path leads to it, and the message says they have both come. With Neri still on his way, it says to wait as before.
+
+**Seen:** Neri's shaded route walked from the farm to Nain's courtyard by the card's button and the panels it opened, through both doorways.
+
+**Test:** `road.test.ts` checks the doorway for a pair together and a traveler hanging back; `road.spec.ts` presses the card at each doorway.
+
+## A met turn ends its route · 2026-12-24
+
+**Before:** Walking with Amos, "Follow the path" led to the next turn, and once it was met the line stayed at the foot of the window: "Meeting place · Your destination is in this region", with Resume route and Cancel route. The meeting place had already moved on. Neri's stops went the same way.
+
+**After:** Meeting at a turn or a stop ends the route to it. Any other route is left alone.
+
+**Seen:** The rest of the outer lane walked with Amos by the card's button alone, from the first turn to the courtyard, with no route line left standing between turns. Neri's walk was tested in the rules only.
+
+**Test:** `campaign.test.ts` and `road.test.ts` fail on the old code.
+
+## A window puts the congratulations scroll away · 2026-12-24
+
+**Before:** Opening the journal in the seconds after finishing a story left the Congratulations scroll hanging over its tabs.
+
+**After:** Any window opened over the scroll puts it away. The talk that finished the story goes on beneath it as before.
+
+**Seen:** "Peace, be still" finished and the journal opened at once, before the change. Ruth's story finished in her own talk, after it: the scroll stood over the talk.
+
+**Test:** `story-scroll.spec.ts` opens the journal as the scroll appears, and fails on the old code.
+
+## A finished story leads on to the next chapter · 2026-12-24
+
+**Before:** With a story finished and chapters still ahead, the card's one large button read "Read your memories". The way on was behind "Choose a story", in a list. Chapter I and Ezra's story also ticked their steps with a larger check that ran over its box.
+
+**After:** The button reads "Follow Chapter III", or whichever comes next, and the card turns to that chapter. The memories wait among the opened steps, and take the button back once every chapter is read. Low windows, which have no room for that row, reach them through the journal. Every story's steps have the same small tick.
+
+**Seen:** The finished card closed and open at 720×450, 844×390, 320×568, 1024×600 and 768×1024, in both reading sizes at 320×568; and four finished stories on desktop and phone, where the three with a chapter ahead turned to it with focus on "Follow the path".
+
+**Test:** `story-steps.test.ts` reads the finished cards and fails on the old ones; `quest-focus.spec.ts`, `quest-notice.spec.ts` and `life.spec.ts` follow the button and the memories in the browser.
+
+## Miriam answers about the bread · 2026-12-24
+
+**Before:** Except while she had the loaves to give, asking Miriam "About the bread…" brought back her greeting, and the two choices went round in a circle. Ezra, asked "What is this place?", left only a goodbye, so his other question meant starting the talk again.
+
+**After:** Miriam speaks of the loaves: before Simon's errand, while they are carried, and afterwards. Ezra's answer leads on to "What should I look for?".
+
+**Seen:** A new journey played by the quest card and the first untried answer from the title to the end of "Into the deep"; no conversation repeated itself.
+
+**Test:** `dialogue-answers.test.ts` walks Simon's, Miriam's and Ezra's talks in a new journey and every saved one, and fails on the old lines.
+
+## A replay's links stand in a row or in pairs · 2026-12-24
+
+**Before:** In a scene's panel narrower than about 450px, as it is beside the scene in windows up to about 1170px wide, "Return to your journey" stood alone on a second row under the other three links.
+
+**After:** The four links stand in one row where it fits, and otherwise two and two.
+
+**Seen:** A replayed lake scene at 66 window sizes from 480×630 to 2560×1100 at the standard reading size: one row or two pairs at each.
+
+**Test:** `scene-landscape.spec.ts` counts the links in each row at desktop, tablet and phone sizes, and fails on the old code. The low-window walk in `nearby-actions.spec.ts` now measures on the first frame and lets the walk end by itself: on the slower hosted machine the walk was over before the test could cancel it.
+
+## Folded notes open into view, and a squeezed card ends on a whole line · 2026-12-24
+
+**Before:** "Pause and notice", near the foot of a scene's reading, opened to show its first line, with the rest below the fold. The other folded notes did the same. A closed quest card giving way to a story's dialogue box was cut through its objective or left a strip of its button.
+
+**After:** Pressing a folded note moves its page up by what is hidden, keeping the pressed line in sight. A closed card that has given way hides a line or button its foot would cut.
+
+**Seen:** "Pause and notice" at six window sizes: the whole note shows at three, and at the three lowest it begins at the top of the reading. The help with the channel, its work targets and the journal's other stories, each at three sizes. The card beside the drying rack's dialogue at six sizes.
+
+**Test:** `scene-fold.spec.ts` opens the note at a desktop and a phone size, and `quest-card.spec.ts` looks for cut lines and buttons in four windows. Both fail on the old code.
+
+## Low windows keep the quest card and the menus clear · 2026-12-24
+
+**Before:** In a window 720×450, a walk stacked its line, the hints and the button for what is within reach at the foot, and the button stood over the quest card's corner by 47×23px. With the Emotes panel open, a long notice was lifted across the menus, and in large text a nearby action lay over the card's last row.
+
+**After:** In windows at least 700px wide and 421 to 540px tall the hints step aside for a walk's line, and up to 500px tall for the Emotes panel. They come back afterward. Up to 900px wide, what is within reach stands between the card and the minimap. A notice no longer counts a panel hung from the tabs as part of the page's foot.
+
+**Seen:** A walk beside the courtyard table and a refused clap afloat, at 700×421, 720×450, 820×450 and 900×500 in both reading sizes. Nothing touched the card, the panel or the menus, but for 5px of the button at 700×421 in large text. The column then moved 8px further right, and that size was not photographed again.
+
+**Test:** `nearby-actions.spec.ts` walks in three low windows, and `emotes.spec.ts` measures the column and a long notice beside the panel. All three fail on the old code.
+
+## A walk ends quietly on a slow machine too · 2026-12-24
+
+**Before:** At about five frames a second, one frame could both bring the traveler within reach of someone and end the walk to them. The prompt to talk to them then stood at the foot of the page until their window opened. The hosted browser run failed on it twice.
+
+**After:** The prompt is held back if the walk was still on in the frame before.
+
+**Seen:** The walk to Miriam at 29 frame spacings on the old code: the prompt showed at one of them, 205ms. On the new code it showed at none of twelve from 190 to 245ms.
+
+**Test:** `travel-status.test.ts` ends a walk and comes within reach in one frame, and fails on the old code.
+
+## The Emotes panel keeps off the foot bar · 2026-12-24
+
+**Before:** In a window 700 to about 850px wide and 421 to 480px tall, the open Emotes panel lay over the right end of the foot bar, where the help button is.
+
+**After:** While the panel is open there, the foot bar and the button for what is within reach stand centered in the room beside it.
+
+**Seen:** The panel open at 166 window sizes from 320×480 to 1000×844, at both reading sizes, with a mouse and with touch: it lay over the foot bar at 15 of them with a mouse and 6 with touch before, and at none after.
+
+**Test:** `emotes.spec.ts` measures the bar and the panel in three low windows, and fails on the old code. `compass-menu.spec.ts` now expects an arrow key to go on from the entry the mouse is over; it still held the old step, back to the top.
+
+## Arrows in conversation, and room for speech in a low window · 2026-12-24
+
+**Before:** The arrow keys went down every menu but did nothing in a conversation. In a wide window 421 to 480px tall, as a laptop's is at twice its size, a neighbor's heading took two rows, and at 720×450 one line of a four-line speech showed above the answers.
+
+**After:** Up, down, Home and End step through the answers, starting from the one a mouse is over. Where the speech runs past its window the arrows still scroll it. In those low windows the portrait, name and both controls share one row, as on a phone held sideways, and the window is as tall as its speech needs. The neighbor's one-line description is left out there to make the room.
+
+**Seen:** Amos's question at nine window sizes, with and without a notice. The whole speech stands clear of its answers at 720×450, 853×480, 911×430 and 1000×480. At 1000×500 a notice still covers part of it until the notice leaves.
+
+**Test:** `presence.spec.ts` steps through Amos's answers by key, from a hovered answer, and in a window that scrolls; and checks three low windows with and without a notice. Both fail on the old code.
+
+## High contrast keeps the maps' keys · 2026-12-24
+
+**Before:** Under a forced high-contrast palette the maps' keys lost their fills: on the journey map "You are here" and "Visited" were the same empty box, and each local destination wore the same empty ring. The hint bar's icons and the title's leaf stayed gold on white. "More below", the names in the world and a ticked box had gaps in their upper and lower edges, painted over by the plate the palette lays behind words.
+
+**After:** Keys and destination markers keep the map's own colors, icons are inked as the words beside them, and small frames are whole.
+
+**Seen:** The title, world, satchel, settings, talk, work, journal and both maps at 390×844, and the world, journal and both maps on a desktop, all under a forced palette in Chromium. Windows' own High Contrast themes were not tried.
+
+**Test:** `high-contrast.spec.ts` checks the icons, a name, both keys, the destination markers and a check box. With any one rule taken out, its own check fails.
+
+## Menus stand over titles, and one line is lit · 2026-12-24
+
+**Before:** An arriving place's title was drawn over a right-click menu opened beneath it, hiding "Choose Option" and the first line. After an arrow key a menu lit two entries, the one the keyboard held and the one a resting mouse was over, and a conversation's answers did the same after Tab. Under a forced high-contrast palette neither showed which line was lit, so a keyboard player could not see what Enter would choose.
+
+**After:** A menu stands over notices and titles alike. One line is lit at a time: a key takes the light, and a mouse that moves over the lines takes it back. A forced palette fills the lit line with the system's selection colors and rules a line under the menu's title.
+
+**Seen:** The menu over Capernaum's title, and the answers of Miriam and Amos, each under the mouse, then a key, in both palettes. A walk with Tab through the title, eight windows and four journal pages under a forced palette, comparing pictures with and without focus, found the answers to be the only unseen focus.
+
+**Test:** `compass-menu.spec.ts` lays a title over an open menu, and passes the light between mouse and keys in the compass menu, the world's menu and Miriam's answers, in both palettes. All three checks fail on the old code.
+
+## "More below" goes with the notice that raised it · 2026-12-24
+
+**Before:** On a phone held sideways, with a route saved, a notice above the nearby action raised "More below". The cue takes a few pixels from the list, so once the notice had gone the action was still cut by those pixels, and the cue stayed up with nothing below but the tray's edge.
+
+**After:** The cue is put away when the list would hold everything without it.
+
+**Seen:** At 844×390 beside the boat at the sheltered cove, with the walking line up. A frame-by-frame look at the walking line and the tray, in three saves and about 7,200 frames, found no moment when one covered the other.
+
+**Test:** `nearby-actions.spec.ts` waits out the notice with a route saved, and checks that the cue goes and the tray is whole. On the old code the cue is still up 20 seconds later.
+
+## The village story joins the journal, and grain leaves high contrast · 2026-12-24
+
+**Before:** The finished village story kept an older look: its three memories lay on pale mint plates, and its last line was set at 19px, where the pixel face blurs. At a landing, "Board the boat" was lettered at 18px beside "See connected places" at 12px. Under a forced high-contrast palette the stone's grain still speckled every page behind its words.
+
+**After:** Memories are stone to press, and take the olive of a filled slot once remembered. The last line is 18px, and the landing's two buttons are both 12px, so on a phone they share a row. A forced palette drops the grain everywhere.
+
+**Seen:** The village story finished and in progress, at desktop and phone width. The cove's landing at three sizes. The world, journal, map and satchel under a forced palette, where only map markers and orbs keep a picture.
+
+**Test:** `type-sizes.spec.ts` checks the line's size, the plates' brightness and the landing's buttons. `high-contrast.spec.ts` checks the journal for grain. All fail on the old styles.
+
+## The next passage's button fits its page · 2026-12-24
+
+**Before:** On the journey map, "Approach the next passage" was set at 18px among 12px buttons. It broke onto two lines at every window size, even with half the row empty.
+
+**After:** It is 12px and one line, 44px tall, like the destinations' own buttons.
+
+**Seen:** Eight window sizes from 320×568 to 1920×1080. A survey of 300 journal, satchel, map and settings pages found no other button out of step at the standard reading size.
+
+**Test:** `campaign-map.spec.ts` compares its size and counts its lines at four sizes. Both fail on the old style at all four.
+
+## Maps follow the shore, and show the road's lake · 2026-12-24
+
+**Before:** On the maps of the cove, the reed landing and the open lake, the shore went in little stairs. The radar beside the Galilean road showed grass to its east, where the lake fills the view.
+
+**After:** The shore is one smooth line along the water's edge. The road's lake is on the radar, with grass down to the water as in the world.
+
+**Seen:** The radar at the reed landing, the cove and on the open lake, and from two places at the road's east edge, where the lake lies on the same side as in the view behind it. The cove's large map.
+
+**Test:** `layout-map.test.ts` checks that the drawn shore lies on the coast in all three places, and that the road's lake is drawn clear of its walkable ground and trees. Both fail on the old code.
+
+## Roads cross their hills, and rooms stand in one dark · 2026-12-24
+
+**Before:** From the lowest camera, darker ridges stood up behind the pale far hills at the farm. Each road leaving a region ended in the grass a little under the skyline. The lake beside the road stopped in a straight diagonal short of its far shore. Round the two rooms the ground ended in a hard line across the view, a shade darker than what lay past it.
+
+**After:** The land near a region comes down again before the first far hill and drops from sight behind it. Roads run 72 m out, over the top and down the far side, where they had run 48 m. The road's lake carries on under the hills. The ground round a room is one flat color with the dark past it.
+
+**Seen:** Photographs from the lowest, farthest camera at four turns: the farm, Nain's gate, the road, the lanes, Capernaum's shore, the cove, the reed landing, the bakehouse and the gathering house. In the close-ups taken of the farm, Nain, road and lanes, the roads pass over the crest.
+
+**Test:** `region-horizon.test.ts` checks that the land has come down where the far hills stand, and that a room's ground takes the color past it. `path-run-out.test.ts` checks that every road ends well below its crest on the far side, which fails at the old 48 m.
+
+## A right-drag turns the camera from a name · 2026-12-24
+
+**Before:** "Right-drag to look", as the help teaches, did nothing when the drag began on a floating name. The middle button already worked there.
+
+**After:** A right press on a name that moves more than 8px is given to the camera, the same distance that makes a drag over the world. A still right-click opens the name's menu as before.
+
+**Seen:** While photographing the cove, a drag begun on "View over the lake" left the view as it was. The same drag now turns it from Simon's name.
+
+**Test:** `through-names.spec.ts` drags from Simon's name with the right button, then right-clicks it. The drag fails on the old code, which turned the camera by nothing.
+
+## Hills stand round every lake · 2026-12-24
+
+**Before:** With the camera low, the open lake ended in a straight blue edge under bare sky. It was the one outdoor region with no far hills. Its banks were long bars of land with a second beach behind, and their ends stood a meter above the water, their sand burnt out to pale yellow. Around every region the ring of hills failed to meet itself, which left a slot of sky. At Capernaum a strip of lake lay across the hills. Below the Galilean road, hills stood over the lake in cliffs, and a strip of ground lay across the water.
+
+**After:** Hills ring the open lake. Its banks run back to them and slope into the water at each end. The rings close, and land lies behind each one wherever there is a lake. The road's hills come down to its lake on every side. The crossing's inner shores, where the boat can go and the maps are unchanged.
+
+**Seen:** The lake, the road, Capernaum and the reed landing, each from four sides at the lowest and farthest view. The lake and the road were also seen from the usual view and from above, the lake at both qualities.
+
+**Test:** `region-horizon.test.ts` looks past the lake's far edge from 216 views, compares the two ends of each ring in four regions, and samples the banks' ends and backs. `road-lake.test.ts` checks the slope of the hills around the road's lake and that no ground stands in it. Each fails on the old shapes.
+
+## Room above the way to a plainer hint · 2026-12-24
+
+**Before:** In the journal, "Show a more specific hint" stood hard against Joel's hint above it, and 5px below Tamar's.
+
+**After:** Both stand 8px clear, as the buttons beside each clue do.
+
+**Seen:** Random play found Joel's. Every story's page in six saves was then measured at 1024×768 with its folds open. Tamar's was the only other one that stood closer than 8px.
+
+**Test:** `connection.spec.ts` measures both as it opens them. It fails on the old styles.
+
+## The room a notice leaves is given back in a new window · 2026-12-23
+
+**Before:** A conversation keeps the row its opening notice stood in, so that the answers don't move under the pointer. The row was kept when the window changed size too: at 390×844 Ruth's answers stood 42px above the foot of the page while her words were cut short.
+
+**After:** The row is given back as the window changes size, and the answers stand on the foot of the page. On a phone, a tinted note's empty top no longer shows above them either.
+
+**Seen:** Eleven conversations in five saves were opened at 1280×720 and measured at 1280×720, 390×844, 390×700 and 1024×768. With both changes, Ruth's was measured again and no empty head is left.
+
+**Test:** `notice-rest.spec.ts` shrinks the window after the notice has gone. It fails on the old code.
+
+## No empty head of a tinted card at a fold · 2026-12-23
+
+**Before:** At 1280×720 Leah's words at the farm ended in a pale strip 7px tall: the top of the card with the traveler's remembered choice, whose words waited below the fold. The fold left out the empty head of a frame bordered on every side, but this card has a border only at its left.
+
+**After:** A box with a left border and a ground of its own counts as a frame, and the speech stops above it.
+
+**Seen:** The strip was seen in a photograph of the conversation. Measured again, the speech now ends exactly where the card begins.
+
+**Test:** `scene-fold.spec.ts` checks the card's head against the fold. It fails on the old code.
+
+## No stray line along a speech's fold · 2026-12-23
+
+**Before:** With a neighbor's header closed up, Tamar's words on a phone 390px wide and 668px tall stopped one pixel into the frame of a clue's tag, which showed as a stray line. The hosted run caught it in `road.spec.ts`, which had not been run for that change.
+
+**After:** The fold rises past a line or a frame by anything more than half a pixel. It used to forgive a whole one.
+
+**Seen:** Tamar's window was measured every 4px from 560px to 760px tall, and no tag or empty frame lies across its fold.
+
+**Test:** `road.spec.ts` passes on both browser projects. `reading-fold.test.ts` checks the one-pixel case.
+
+## A low window's chatbox keeps its cue · 2026-12-23
+
+**Before:** At 960×600 Simon's last answer waited below the fold, but the "More below" that says so stood at 1171px across, off the screen. The box is centered by a transform, and its cue was placed without it.
+
+**After:** A cue counts the transform of the frame it belongs to, and stands on that frame's foot.
+
+**Seen:** The dialogue box and its cue were measured at ten window sizes. The cue was astray only at 960×600, and is now on the box there too.
+
+**Test:** `panel-room.spec.ts` checks that the cue lies on the box's lower edge at 960×600. It fails on the old code.
+
+## The title card is whole on a sideways tablet · 2026-12-23
+
+**Before:** At 1024×768 a returning traveler's title card hid "Saves & settings" below its foot. The "More below" tag that should have said so was set 340px under the screen, because the card was centered by a transform its position did not include.
+
+**After:** The card fits whole there, and with "Where you left off" open the tag stands on its foot.
+
+**Seen:** Random play found it. The card was measured, open and closed, at 1024×768, 1180×820, 1080×810, 960×600, 1366×1024 and 768×1024. At 960×600 it still scrolls, with the tag in sight.
+
+**Test:** `tablet-foot.spec.ts` checks the last button and the tag at 1024×768. It fails on the old styles.
+
+## A notice keeps to the scene on a sideways tablet · 2026-12-23
+
+**Before:** Over a story scene on a wide tablet the notice stood in the middle of the window. When the reading card rose high enough, as it did with large words and the scene's description open, the notice lay 53px over its corner.
+
+**After:** The notice stands in the middle of the scene, beside the card.
+
+**Seen:** Random play found it. The two were measured at six tablet sizes with ordinary and large words, and never met.
+
+**Test:** `tablet-foot.spec.ts` checks that the notice ends before the card at 1180×820 and 1024×768. It fails on the old styles.
+
+## Large words have their full height beside a scene · 2026-12-23
+
+**Before:** On a tablet held sideways a scene's card could be 695px tall at 1180×820 with ordinary words, but only 640px with large ones. The third scene of Through the roof hid its last row.
+
+**After:** Large words have at least the same height as ordinary ones.
+
+**Seen:** Four saved scenes, one from each Gospel story, were measured with large words at 1180×820 and 1366×1024, and all of them fit whole. At 1024×768 two of the four still scroll.
+
+**Test:** `tablet-foot.spec.ts` opens the roof scene with large words and checks that nothing is left to scroll. It fails on the old styles.
+
+## A scene's words stand under it on an upright tablet · 2026-12-23
+
+**Before:** On a tablet held upright a story scene stood in the middle of the screen while its words were set against the right edge, with 154px of spare room on their left at 820×1180 and 16px on their right.
+
+**After:** The words stand in the middle, under the scene.
+
+**Seen:** Scenes from Into the deep, Through the roof and At the gate were photographed at 834×1194, 820×1180 and 768×1024, one at each size.
+
+**Test:** `tablet-foot.spec.ts` compares the two margins at three sizes. It fails on the old styles.
+
+## The journal names the opening errand · 2026-12-23
+
+**Before:** A new traveler's story card read "A place by the water", while the journal's front page called the selected story "Into the deep". Nothing there tied the errand to its chapter.
+
+**After:** Until the errand is done, the journal's entry reads "A place by the water · Speak with Simon." under the chapter's title.
+
+**Seen:** The front page was photographed at 320×568, 390×844 and 1024×700.
+
+**Test:** `exploration.test.ts` checks the entry before and after the errand.
+
+## The local map fits its window with its key · 2026-12-23
+
+**Before:** The local map and its list were sized by the whole screen, though their window is nine tenths of it. In windows shorter than about 860px the key under them ran 6 to 28px past the frame and was cut along its foot, or through its letters on an iPad.
+
+**After:** The two are sized by the window. At 1280×720 and 1366×768, and on a tablet at 1180×820 and 1024×768, the map, the list and the key are in view together with nothing to scroll. At the larger reading size a touch screen still has 10px to scroll, all of it under the key. Below about 650px tall the map keeps its least size and the window scrolls.
+
+**Seen:** Two journeys were measured at seven sizes with a mouse and with touch, at both reading sizes.
+
+**Test:** `campaign-map.spec.ts` opens the map at three laptop and two tablet sizes. It fails on the old styles.
+
+## A neighbor's name and words close up on phones and tablets · 2026-12-23
+
+**Before:** In a neighbor's conversation "Pause motion" had a row to itself under the portrait on a tablet held upright and on phones wider than about 390px. Two margins met above the first words, though nothing divides the sheet there. At 412×915 Ruth's thanks ran 61px past the frame.
+
+**After:** The button stands beside the portrait, under the name, wherever the header does not fit on one row, and an upright phone has one margin instead of two. Ruth's thanks fit whole at 412×915 and 430×932.
+
+**Seen:** Ruth was photographed at 390×844, 412×915, 430×932, 768×1024, 820×1180, 960×800, 844×390 and 896×414, and Tamar and Joel at 320×568 and 412×915.
+
+**Test:** `presence.spec.ts` checks the button's place at four sizes and that Ruth's speech has nothing to scroll at 412×915. It fails on the old styles.
+
+## A sideways tablet keeps the traveler in sight · 2026-12-23
+
+**Before:** On a tablet held sideways the list of what is within reach opened in the middle of the screen. At 1180×820 beside the working landing it covered the traveler and the landing.
+
+**After:** The list, the nearby action, a saved route and the hints stand in the lower right corner, as they do in a mid-width desktop window, and the list ends below the camera buttons. A notice stands at the foot between the traveler's card and the hints.
+
+**Seen:** Four journeys were measured at 1180×820, 1024×768, 1366×1024 and 1133×744, and two were photographed. The traveler and Eliab were in clear view beside the list, which still covers part of the landing. Random play at four sideways sizes and one upright reported no overlap; the last run ended on a timeout while taking its closing picture.
+
+**Test:** `tablet-foot.spec.ts` checks the list, the camera buttons and the notice at two sizes. It fails on the old styles.
+
+## Show steps shows the step to do · 2026-12-23
+
+**Before:** At 320×568, while a notice stood under the story card, "Show steps" opened it on its title and objective alone. None of the steps was in sight on 33 of the 38 saved journeys with a story card, at the standard reading size, and an empty space or a rule stood where they belonged. At 360×640 the same happened beside a full list of nearby actions.
+
+**After:** Where a notice or the list leaves no room for a step under the title, the card opens on its steps, or on the current one if the finished ones would fill it. The title is a scroll away and "More ↑ ↓" says so. A card with room still reads from its title.
+
+**Seen:** Five journeys were photographed at 320×568 and 360×640, at both reading sizes. The step to do was whole in each, and no edge of a button showed at the fold.
+
+**Test:** `quest-focus.spec.ts` opens two journeys under their notice at 320×568 and looks for the current step, then scrolls back to the title and checks that the card stays there. It fails on the old code.
+
+## Settings in two even columns, and whole edges on a phone · 2026-12-23
+
+**Before:** The settings window set "Your experience" under the music, so one column ran some 750px past the other. On a 360px phone the links pinned to an opened story's foot cut "Follow the path" through its letters, and at 320px a thread of the words behind them showed on the card's frame. In a neighbor's conversation on a phone, the dark line inside the frame's foot broke off between its two corners.
+
+**After:** Music fills one column of the settings, and the saves and "Your experience" the other. At 1280×720 there are 384px to scroll, down from 719px. A button past the card's fold waits whole until the card is scrolled, nothing shows on the frame, and the conversation's line runs from corner to corner.
+
+**Seen:** The settings were measured at 1280×720, 1440×900, 1920×1080, 768×1024, 844×390 and 390×844. The story card was photographed on four journeys at 320×568 and 360×640, at both reading sizes, and Ruth's conversation at 320×568 and 390×844.
+
+**Test:** `settings-refresh.spec.ts` compares the two columns, `quest-focus.spec.ts` checks the button before and after scrolling, and `panel-room.spec.ts` asks that a conversation's page end above the frame's line. Each fails on the old layout.
+
+## A short phone's chatbox opens on the speaker's name · 2026-12-23
+
+**Before:** At 320×568 a story conversation opened scrolled 39px down to its first answer. Simon's name was out of sight and the close button was cut in half. At 360px wide, "Fisherman of Capernaum" had a line to each word.
+
+**After:** On phones up to 700px tall a conversation may take 65% of the height, up from 57%. Simon's name, his words and his first answer are in view together at 320×568, all three answers at 360×640, and the source line too at 375×667. Joel's opening words fit whole at 320×568. "Pause motion" is a little narrower below 375px, and the role takes two lines.
+
+**Seen:** Simon, Ezra, Joel and Ruth were photographed at these sizes, the last two at both reading sizes. The people talking stayed in view above the page.
+
+**Test:** `presence.spec.ts` asks for the name, the way out and an answer inside the frame, and for the role's lines. It fails on the old limits.
+
+## Large reading leaves a phone room for the work · 2026-12-23
+
+**Before:** At the larger reading size a phone's work panel enlarged "Read the full inspection" and "Frame the work" with the words. At 320×568 the first ran to three lines under a two-line title, and the work kept 84px.
+
+**After:** On a phone held upright the longer name takes the wider share of the row, and both keep to two lines at the size of the words. On a phone no taller than 640px the panel's title is the size of its words. For Eliab's plank the work keeps 169px at 320×568 and 216px at 390×844. A first version set the two buttons at 12px; the hosted `work-reading.spec.ts`, which holds a work panel's buttons to at least 17px at this size, caught it.
+
+**Seen:** All 54 panels that the saved journeys can draw were measured at 390×844, 360×640 and 320×568, at both reading sizes. No button's label is cut.
+
+**Test:** `panel-room.spec.ts` asks for the work's height at 320×568; it fails on the old sizes.
+
+## A scene's words get more of a phone held upright · 2026-12-23
+
+**Before:** On a phone held upright, "Return to the house" had a row to itself under a story scene's other two quiet choices. The words kept 137px of height at 390×844 and 77px at 320×568.
+
+**After:** The three choices share one row, on two short lines where they need them, and each is still 44px tall. The words have 188px and 139px at the same sizes. A replay has four choices and keeps two rows, set closer together.
+
+**Seen:** The roof scene was measured and photographed at 390×844, 360×640, 320×568 and 640×900, at both reading sizes, and a replay at 390×844 and 320×568.
+
+**Test:** `scene-landscape.spec.ts` asks for the reading's height, one row, 44px targets and whole labels. It fails on the old layout.
+
+## A returning traveler's title card fits, or says that it goes on · 2026-12-23
+
+**Before:** With a saved journey at 1280×720, "Saves & settings" ran 4px past the foot of the title's card. At 1280×640 and on a 360×640 phone it was out of sight. Opening "Where you left off" at those two sizes put "Continue your journey" out of sight as well. Nothing said that the card scrolled.
+
+**After:** Below 760px of height a returning traveler's card leaves out the line that begins "Walk the shore", and below 680px the opening paragraph too. Where the card still runs on, a tag on its frame says "More below ↓", or "More above ↑" at its foot. The heading of the note at the journal's foot now grows with its text at the larger reading size.
+
+**Seen:** Measured and photographed at eight sizes, with the fold shut and open. Shut, every button is in view at all of them but 360×640, where "Saves & settings" waits below and the tag says so. Open, the tag shows at the seven sizes where the card runs on.
+
+**Test:** `opening.spec.ts` asks for the room under the last button, and for the tag as the fold opens and the card is scrolled; it fails on the old card. `type-sizes.spec.ts` covers the note.
+
+## Headings keep pace with their words · 2026-12-23
+
+**Before:** At the larger reading size, several headings were smaller than the text beneath them. A phone's story card had a 16px title over an 18px objective. On a desktop, a speaker's name stayed at 18px over 24px speech, and so did the journey recap's headings over its prose. At the normal size on a phone, "Last remembered" shrank to 12px while "Unfinished stories" stayed at 18. Eliab's window lost its extra height whenever a notice had been in it, and cut 22px off his plan of the landing; the hosted run caught that. Ruth's note showed in the strip beneath her pinned answer. The journal's new row of controls would have printed as an empty frame.
+
+**After:** Each heading is at least as large as what it heads. A notice's row is added to whatever height a window has. Ruth's note passes behind the strip. The row of controls does not print.
+
+**Seen:** A sweep at the larger size compared each heading with the first text after it, in the journal's tabs and story pages, the recap, the scene library, the other toolbar windows and eleven conversations. It reported the faults above and, on the windows run again since, nothing else. Miriam's and Hannah's later talks did not open in that sweep and were not measured.
+
+**Test:** `type-sizes.spec.ts` covers the card, the speakers and the recap; `pixel-icons.spec.ts`, `presence.spec.ts` and `print.spec.ts` cover the rest. The new tests were seen to fail on the old styles. The test for a reader at the foot of a speech allows a slow machine more time, and still fails without its fix.
+
+## The journal's controls share one line · 2026-12-23
+
+**Before:** In the journal, the story filter stood on a line of its own above "Journey recap" and "Replay Gospel scenes". Those two buttons moved down whenever Stories or Memories was opened, by 125px on a desktop. On a phone held wide the controls filled the window, and Memories opened with no memory in sight.
+
+**After:** The two buttons come first and keep one place on every tab. Where the window is 700px wide or more, the filter stands at the right of their line. The status tabs now sit directly above the stories they sort. With a mouse the filter is as tall as the buttons.
+
+**Seen:** Stories, People, Places and Memories were photographed at 844×390, 820×1180, 390×844 and, for Stories, 1280×720, and at the larger reading size at 844×390 and 768×1024. At 844×390 the first memory's heading shows without scrolling.
+
+**Test:** `panel-room.spec.ts` opens the four tabs on both screens and compares where the buttons and the filter stand. It fails on the old layout.
+
+## Answers stay pinned, and a page keeps its place · 2026-12-23
+
+**Before:** Four tests failed on the hosted run of `20baa99e`, and three of them had found faults brought in that day. Where a neighbor's answers follow an empty set of their own, as Leah's and Ruth's do, the rule for what follows the answers unpinned them, and a small window showed no answer. A second notice in Settings took away the blank that keeps the page still after the first. A page that ran on only into its own blank foot was shaded as though more waited there. On a slow machine a reader at the foot of a speech was left 16px above it when the window changed size, because a focused answer had been brought into view first. At the larger reading size the opened story card cut a step through its letters.
+
+**After:** The answers are pinned again. The blank is kept until the reader scrolls past it. The shade follows the same measure as "More below". A page moved down from its foot is still at its foot. The card hides the line its pinned links would cut, until it is scrolled.
+
+**Seen:** On the dev server the three specs the failures came from pass on both screens. The slow machine was reproduced with the processor throttled 8 and 14 times: 16px left before, none after.
+
+**Test:** `scene-fold.spec.ts` throttles the processor for the reader at the foot, and fails without that fix. Its test of Leah's window now uses one 620px tall, since at 640px she has the room she lacked. `panel-room.spec.ts` covers the story card.
+
+## A chatbox says that an answer waits below its fold · 2026-12-23
+
+**Before:** On a phone held wide the third of Simon's three answers was out of sight, and only a blank sliver of its row showed. Nothing said that more waited. Tamar's words stopped inside the empty head of the frame about her clues.
+
+**After:** A chatbox whose last answer is out of sight wears "More below" on its foot until that answer is seen. The line that tells where the words come from may wait without a word. A speech now stops above any bordered box that none of its words fit in.
+
+**Seen:** On the dev server, Simon's first words at 844×390, 667×375 and 915×412 with the cue, and at 390×664 without it, where every answer fits. Tamar, Eliab, Joel and Adina were measured at 124 window sizes each: no empty frame showed, and one tag touched the fold by a pixel.
+
+**Test:** `panel-room.spec.ts` covers the cue and the frame, and fails on the code before.
+
+## An opened story is seen whole on a phone held wide · 2026-12-23
+
+**Before:** At 844×390 the opened story card ran 15px to 33px past its room. Its own button stood half behind the pinned links, with blank stone beneath them.
+
+**After:** The card's gaps are drawn in there, and a story of three steps fits without scrolling.
+
+**Seen:** On the dev server, four stories of three steps at 844×390 and 915×412. The first errand has four steps and still scrolls 9px at 844×390, and at 667×375 every card scrolls as it did.
+
+**Test:** `panel-room.spec.ts` opens three of the stories, and fails on the styles before.
+
+## Windows keep their paper whole, and no house covers a talk · 2026-12-23
+
+**Before:** The shade that marks more to read at the edge of a scrolling page was hidden, where there was no more, by covers of plain paper. On a phone they wiped the paper's grain and the frame's inner line from the head of the journal and of every conversation. A long speech could stop inside the empty head of a framed box, leaving a bare strip of Tamar's clues or Eliab's plan above the notice. A house stood across Joel and the traveler from the waist down on a phone. The empty message window's one line was drawn at 16px, off the pixel face's grid.
+
+**After:** The page sets how deep each shade stands as it is scrolled, and nothing is painted over the paper. A speech stops above a framed box unless a line of it can be seen too. In a conversation a house or the town gate gives way when it hides only the legs, as a tree does; a stall, shelter or awning stays, since a neighbor may stand at it. The line is 12px, the size of the messages it stands in for.
+
+**Seen:** On the dev server at phone size: the journal at its head, middle and foot, a scene at Nain, Eliab's window with and without a notice, and eight conversations, where Joel and the traveler now stand clear and the other seven look as they did. Before, Tamar's clues showed an empty strip at window heights from 656px to 716px on a phone.
+
+**Test:** `panel-room.spec.ts` compares the frame's inner line by its pixels, `road.spec.ts` sweeps Tamar's window over heights on both screens, and `messages.spec.ts` checks the empty window. `house-occlusion.test.ts` covers the house and the stall. Each fails on the code before. `scroll-shade.test.ts` and `reading-fold.test.ts` cover the new measures.
+
+## An answer's notice arrives with the reply, in a window that changes once · 2026-12-23
+
+**Before:** The journey is saved between an answer and the reply to it. The notice an answer raised did not wait: it stood first under the words already answered, for as long as the save took. The window was then drawn around the reply, and drawn again a frame later once the speech was fitted above the notice. A window whose source line moves to its foot was also fitted before that move and again after it.
+
+**After:** In a neighbor's window an answer's notice waits for its reply. The speech is fitted in the same frame as the notice comes or goes, and after the source line has moved.
+
+**Seen:** On the dev server, with every save held open for 0.7 s, Joel's window went from his question to his reply in one step, where the code before showed four states. At ordinary speed the answers tried with Joel, Leah, Neri and Miriam each changed the window once, on a desktop and a phone, and seven windows opened at their final height or grew to it only by their opening animation.
+
+**Test:** `presence.spec.ts` records every state of Joel's window through a slow answer, and fails on the code before.
+
+## What follows a neighbor's answers is no longer half covered · 2026-12-23
+
+**Before:** The answers in a neighbor's window are pinned to its foot while the speech scrolls behind them, with a strip of parchment below to hide it. At the end of the speech, with the answers no longer pinned, the strip lay over whatever came next. After Miriam's talk at the familiar shore it hid the top half of "See the return visits", and it shaved the line under Joel's answer that says whose words these are. Neither stood clear of the answers above. The room a window keeps after a notice also showed a seam, where the page's parchment stopped and the window's began.
+
+**After:** What follows the answers is drawn over the strip and stands 12px or 14px clear of them. On a desktop a note above the answers, such as Ruth's about the account still to come, has 10px beneath it where it had 4px. The notice's room is part of the page, so its parchment runs on to the foot.
+
+**Seen:** On the dev server at 1280 by 720 the button and the source line were whole and clear in both windows, where the code before showed them cut. The windows for the places and neighbors in every saved journey were drawn at five sizes: nothing directly after a set of answers was left under the strip. The kept room showed no seam at 820 by 1180, 768 by 1024 and 1280 by 720.
+
+**Test:** `presence.spec.ts` opens both windows on desktop and phone and fails on the code before. `notice-rest.test.ts` covers the room.
+
+## Tamar's clues have room for their words, and a long speech stops clear of both columns · 2026-12-23
+
+**Before:** A clue's two cards stood side by side by the width of the page, not of the window they were in. On a tablet held upright Tamar's window is narrow, and each card was about 117px wide, a word or two to the line. Where a long speech runs on below its window, the window stops between two lines; it looked at the lines once, so stopping clear of one column could still cut a line or a tag in the other.
+
+**After:** The road's clues and the lake's landmarks stand side by side only where each has 190px, and one above the other elsewhere. The window goes on rising until it cuts nothing in either column, a clue's framed tag included. When a notice leaves a window whose speech still has more below, the speech takes the notice's room.
+
+**Seen:** On the dev server Tamar's cards stood one above the other at 820 by 1180 and side by side at 1280 by 720, with "To find" whole. Tamar's, Eliab's and Joel's windows were measured with the notice there and gone at 1280 by 720, 1280 by 600 and 768 by 1024: no blank was left above the footer while more waited below. The lake's landmarks were not opened.
+
+**Test:** `road.spec.ts` checks the cards at both sizes and the fold at eleven window heights, and fails on the code before. `reading-fold.test.ts` and `notice-rest.test.ts` cover the two rules.
+
+## A conversation holds still when a notice leaves, and no tree covers the pair's legs · 2026-12-23
+
+**Before:** A neighbor's window grows by a row for a notice. When the notice left, the window shrank at once: on a desktop the speech and the answers dropped 28px, and the camera, which frames the pair above the window, jumped with it in a single frame. In a 1280 by 720 window there was not room for the row, and the page's last line was shaded as though more lay below. On an upright tablet an olive stood over Leah and the traveler from the waist down, because only the face and the waist were looked at when deciding whether a tree is in the way.
+
+**After:** The window keeps the row's room until it is drawn again, so nothing moves when the notice goes, and it may grow by that row at any height. Where the window does change size under a shot already being watched, the camera glides; it still cuts when a conversation opens, when the game window is resized, while motion is paused, and with reduced motion. In a conversation a tree that hides only the legs fades as one across the face does.
+
+**Seen:** On the dev server, frames recorded as the notice left Leah's window at 1280 by 720: with the window's fix alone taken out, the shot moved no more than 4px in a frame where the code before moved it 14px at once; with both, neither the shot nor the words moved. Places were also the same before and after at 820 by 1180 and 844 by 390. On an upright phone, 390 by 844, the speech still moves, as the notice there covers a line that is then shown. Leah and the traveler stood clear from head to foot at 768 by 1024 and 820 by 1180.
+
+**Test:** `presence.spec.ts` compares places before and after a notice leaves; `conversation-opening-framing.test.ts` covers the glide. Both fail on the code before. `notice-rest.test.ts` and `house-occlusion.test.ts` cover the kept room and the legs.
+
+## A slow save shows nothing in between at either end of a walk · 2026-12-23
+
+**Before:** The journey is saved when a route is chosen and again when it arrives, and the walk or the window follows the save. The interface allowed a fifth of a second for that. Where a save took longer, "Resume route" still came up before the walk and the prompt for whoever was reached still came up before their window; the browser test for it failed on a busy machine. In Tamar's window, once both markers are found, the line under "Which way matches both details?" was drawn at 16px, between two of the pixel face's whole sizes.
+
+**After:** The interface is told when a route is being handed to the walk, and the walk to what it reached, and holds what it was showing until that is done. Tamar's line reads at the body size.
+
+**Seen:** On the dev server with every save held open for 0.7 s, neither "Resume route" nor Miriam's prompt came up on a walk to her; with the code before, both did. The windows of 37 saved journeys, at a desktop size, show no other pixel text off its whole sizes.
+
+**Test:** `nearby-actions.spec.ts` holds the saves open and walks to Miriam, `travel-status.test.ts` covers both ends, and `road.spec.ts` the size of Tamar's line. The first fails on the code before.
+
+## A chosen walk goes by without prompts, and a line being read does not blink · 2026-12-23
+
+**Before:** On a walk chosen from the map, the prompt offered each person and thing the traveler passed. Through the road's spring it changed its words every 50 to 300 ms, too fast to read, and lifted the foot of the page each time. On a phone, where names hold their places, a neighbor's remark blinked off for 50 to 100 ms as a name passed over it.
+
+**After:** No prompt is raised on a chosen walk. One already up when the traveler sets off stays while it is within reach, the E key still acts on whatever is nearest, and the prompt is back a fifth of a second after the walk. Walking by the keys offers what is passed, as before. A remark already up stays up through a crossing of less than 0.4 s; one that has a panel over it, or a name for longer, is still taken down, and no new line is written across a name.
+
+**Seen:** On the dev server, fourteen walks along the shore and through the spring showed only the prompt they set off beside. In two sweeps of the farm and the lanes on a phone, the remark of a neighbor setting off with the traveler no longer blinked; a few lines still went out for a moment.
+
+**Test:** `travel-status.test.ts` covers the prompt before, during and after a walk, and `remark-height.test.ts` a remark with a name, and a panel, across it.
+
+## Names keep their step in a crowd, and prompts do not flash · 2026-12-23
+
+**Before:** Where many names stand close together, as at the road's spring, a name stepped aside for another took its own place back in the first frame with room, and was pushed off again in the next. At the end of each walk the prompt for whoever was being walked to came up for about a fifth of a second before their own window opened, and lifted everything at the foot of the page. A path along the edge of the well's reach had its prompt drop out and come straight back.
+
+**After:** A name that has stepped aside stays there for eight tenths of a second while the space is still free, and only then goes home. What a walk leads to is not offered as a prompt until a fifth of a second after its window has closed, or after the walk was given up beside it. What is within reach stays so for 0.3 m more.
+
+**Seen:** On the dev server at a desktop size, visiting the road's places one after another took 240 steps, 82 of them straight back within 0.4 s, before the change and 174 and 30 after it; a phone went from 119 and 24 to 111 and 9. On fourteen walks along the shore and in the lanes no prompt came up for the walk's own end, and the well's stayed up as Ezra's path passed it.
+
+**Test:** `labels.test.ts` covers the step a name keeps, `within-reach.test.ts` the edge of reach, and `travel-status.test.ts` the prompt at a walk's end. `nearby-actions.spec.ts` walks to Miriam from a new game and watches which prompts come up; it fails on the code before.
+
+## Names, a walk's status and the close button hold still · 2026-12-23
+
+**Before:** Three things in the interface moved that should not have. A name passing beneath a pointer at rest, or where a finger last tapped, counted as pointed at, so it was placed first and out from under the pointer; it then lost its place, stepped back, and began again, and the names around it changed places every other frame. Each walk chosen on the map opened with a flash of "Resume route" and "Cancel route" for about a twentieth of a second. In a villager's dialogue the close button stood second from the corner, and each press of Pause motion slid it 9 px.
+
+**After:** Only a mouse that is moved onto a name points at it, and once the name has gone from under it the mouse has to find it again. A saved route is offered for resuming only when it has stood for a fifth of a second with nobody walking it. The close button has the dialogue's top-right corner, with Pause motion beside it, and the motion button is as wide as the longer of its two answers.
+
+**Seen:** On the dev server, walking from the lanes' passage to Ruth and on to Amos, one name turned back 15 or 16 times running on a phone and 6 on a desktop; with the change no name turned back as many as four times, in three runs on each. Walks chosen on the map open on "Approaching Miriam". With each of six villagers' names, in eleven window sizes at both text sizes, neither button covers the name or the other button, and the close button did not move when Pause motion was pressed.
+
+**Test:** `interface-hud.test.ts` covers what counts as pointing and `travel-status.test.ts` the moments before and after a walk. `labels.spec.ts` counts the leaps on that walk and `presence.spec.ts` finds the close button in its corner before and after Pause motion. The browser tests and the walk's test fail on the code before.
+
+## Nobody at work is spun to the front by other people's news · 2026-12-23
+
+**Before:** Every action in a story, wherever it was taken, set each neighbor at a daily task facing their work in a single frame. Speaking to Ruth in the lanes spun her more than half a radian at once, and the water carrier far across the lane with her.
+
+**After:** Neighbors face their work at once only when they are first set down there, or under Reduce motion. After that they turn only as time passes, whatever the stories do.
+
+**Seen:** In the development build in Chromium, a probe compared every figure and prop with the frame before through visits and work in Capernaum, the lanes, the road, the farm and the lake shore. The water carrier no longer turned with Ruth, and nothing else but work being set in place moved more in one frame than its usual pace allows.
+
+**Test:** `activity-motion.test.ts` turns the workers aside, moves the story on and expects them as they were; it fails on the earlier code.
+
+## People turn round on the spot · 2026-12-23
+
+**Before:** Pressing someone or something close by faced the traveler to it in a single frame: at the farm's way home, a half turn at once. When a conversation closed, whoever had been spoken to was put back as they stood in a single frame too, while the camera was still gliding away.
+
+**After:** The traveler comes round over about a third of a second, behind whatever the visit opens as well, and a conversation takes the turn over from where it has got to. The other person turns back to how they stood once the talk is over, unless their work or their walk turns them first. Spoken to again before they are back, they still remember where that was. Reduce motion still settles both at once.
+
+**Seen:** In the development build in Chromium, visiting Miriam turned the traveler at most 34 degrees in any one frame, and photographs taken as her conversation closed show her going round to her stall by degrees.
+
+**Test:** `turning-round.test.ts` watches each turn frame by frame. Its three tests of a turn over time fail on the earlier code.
+
+## The traveler's boat comes about · 2026-12-23
+
+**Before:** Afloat, the hull took each new bearing in a single frame, a 5 m boat spinning like a compass needle, and set off at full speed stern first if need be. Pressing the landing it already lay on turned it to north, that being the bearing to nowhere. The ring drawn about the traveler's feet was stretched to go round the hull, but the hull is longer, so all that showed was one bright arc beside the planks.
+
+**After:** The bow swings round to its bearing over about a second, the shorter way, and the boat makes little way until it points where it is going. It finishes the turn behind the landing's page, drawn at the full rate until it lies still. A course given up leaves the hull as it lies, and a landing underfoot leaves its heading alone. There is no ring under a hull. Reduce motion still turns it at once.
+
+**Seen:** On the production build in Chromium the boat, laid stern on to the sheltered cove, was photographed swinging round through eight frames as it pulled away. A calculation along every course between the lake's five places kept the bow, stern and sides at least 0.97 m from the water's edge.
+
+**Test:** `steering.test.ts` checks the turn itself; `rowing-restart.test.ts` checks the turn behind a page, a course given up and a landing underfoot; `player-ring.test.ts` checks the ring; `lake.spec.ts` watches a whole turn in the browser. The two new rowing tests and the browser test fail on the earlier code.
+
+## Turning back shows a scene at once, and lightning lights the sea · 2026-12-23
+
+**Before:** "Previous scene" played the change backward. At Nain Jesus stepped back through a bearer, and the young man lay in the air at the gate while his bier was still being carried over to him. In the storm, lightning lit the boats and everyone in them but left the sea around them dark.
+
+**After:** Turning back sets the earlier scene at once, as when it is opened from the library, and it plays on from its own beginning. The sea brightens with each flash.
+
+**Seen:** One or two steps back in each of the four accounts at 960×640, over their first three seconds, and the storm in and out of a flash.
+
+**Test:** `turning-back.test.ts` steps back through every scene of all four accounts and finds the view and everyone's place the same as in that scene freshly opened; all four fail on the old code. `lake-staging.test.ts` finds the water a quarter brighter at the height of a flash.
+
+## The two boats row round each other · 2026-12-23
+
+**Before:** In "The other boat draws near" the partners' boat slid sideways straight through Simon's, its bow passing through Jesus where he sat and through the net, with both men standing and nobody at the oars. Going home the two hulls crossed through each other again, and both boats came the whole way to the shore broadside. In windows about 960 pixels wide the partners' heads were cut off by the bar along the top in the two scenes before.
+
+**After:** The partners row round Simon's bow and come in alongside the net, and only then take hold of it. Every boat points its bow where it is going and swings back as it arrives. An oar trails aft where the other hull lies close beside it. The partners wait a little nearer, in full view.
+
+**Seen:** The crossing to the net and the way home at 1280×720, eight moments of each, before and after; all ten scenes at 960×640, four moments of each.
+
+**Test:** `courses.test.ts` sails between every two of the ten scenes, ninety ways, and finds clear water between the hulls at two hundred moments of each, and no bow turning too fast. `presence.test.ts` plays the account through and finds the same of the boats as staged. Both fail on the old code.
+
+## The net at Simon's boat floats whole, and he holds it · 2026-12-23
+
+**Before:** In "The net goes down" the net rode on the hull rather than the lake. With each rise and roll its headrope went under, and for seconds at a time the corks lay in a ring joined by nothing. The two cords from Simon's hands ended in open water inside the ring.
+
+**After:** The cast net keeps to the lake's surface however the boat rides, and each cord is tied to the headrope of the net that is out, cast or laden.
+
+**Seen:** The scene twelve times over some ten seconds with the ring whole in each, then the tied cords there and in "More than the net can hold".
+
+**Test:** `presence.test.ts` follows the headrope through a minute of swell and never finds it under water; on the old code it sinks 9 cm. The test for the cords' hands now also finds their far ends on the headrope.
+
+## The title's boats sail clear of its box · 2026-12-23
+
+**Before:** The title's two boats kept one place on the lake whatever the window. At 1280×720 and 1024×768 the welcome box cut the near one in half and hid the far one, and in a low, wide window it hid both.
+
+**After:** The view asks where the box stands, and each boat keeps to open water on its own side of it. Where the box stands at the left, as at 960×640, both sail to its right. Upright tablets and phones are as they were.
+
+**Seen:** The title at 1280×720, 1440×900, 1920×1080, 2200×640, 1024×768 and 960×640: both boats whole and clear of the box in each.
+
+**Test:** `title-view.test.ts` measures both boats against the box at four of those sizes through 90 seconds of drift, and again once a window has taken the box's place. All four fail on the old view.
+
+## Capernaum's shore is dressed past the village · 2026-12-23
+
+**Before:** Once the beach ran on past the village, its stones and reeds stopped at the last house, and the shore road, carried straight on, slanted across the sand at its far end.
+
+**After:** Stones and reeds go on more thinly for another 30 m each way, and the road bears inland to keep beside the beach. The reeds are drawn as one mesh, as the stones were, so there is less to draw than before.
+
+**Seen:** The village's north and south ends with the camera drawn back and turned four ways, and the title at three sizes.
+
+**Test:** `capernaum-beach.test.ts` checks that the road never reaches the sand and that no stretch of the shore lies bare.
+
+## Choose Option looks past an animal · 2026-12-23
+
+**Before:** The right-click menu offered Examine only for whatever stood nearest. A gull drifting across the cove's fish rack hid the rack for as long as it took to pass. It failed `examine.spec.ts` in CI run 51293804852: one of nine clicks on the rack found "Examine Gull" alone.
+
+**After:** When an animal is in front, the menu offers what is behind it too, nearest first, and the corner's count of further options includes it. A thing that stands still still hides what is behind it.
+
+**Seen:** In the trace of the failed run, the menus of all nine clicks: eight named Drying fish and the sixth named Gull.
+
+**Test:** `interaction-hold.test.ts` puts two gulls before the rack and a palm behind it, and expects Gull and Drying fish. It fails on the old code.
+
+## Capernaum's beach runs on, and no line shows where a region ends · 2026-12-23
+
+**Before:** With the camera turned toward either end of Capernaum's shore, the lake bit a pale wedge out of the beach at the village's limit, and the sand past it was a blur. In every region a faint straight line showed where its own ground stopped and the hills began. The hills' 3 m grid stood 1.5 m off the regions' edges, so neither height, light nor paint met there.
+
+**After:** The grid stands on the edges. Corners along an edge are lit as the region's own ground, and the floor's paint eases into the hills' coarser paint over its last 6 m. Past Capernaum one line of corners follows the water and one the turf, so the beach keeps its breadth and its clean edge. The land there stays level, the bank follows the shore, and the shore road runs farther so that its end is not seen.
+
+**Seen:** Nain, the road, the farm, Capernaum, the reed landing and the cove, each from two sides with the camera drawn back. An earlier attempt let the hills cut through the Galilean road and showed Capernaum's road ending; both are whole in the last pictures.
+
+**Test:** `capernaum-beach.test.ts` checks that every facet of the strip past the village is sand and none beyond it is. `backdrop-hills.test.ts` checks the light along a region's edge and that the floor's paint there equals the hills'. All three fail on the old ground.
+
+## The hills meet the grass without a hard edge · 2026-12-23
+
+**Before:** The land beyond a region's own ground was drawn with one flat tone to each facet, while the ground beside it blends smoothly. With the camera turned, the hills began in hard dark bands: across the corner of the Galilean road, behind the roadside farm, and inside Nain's own town wall.
+
+**After:** The hills are lit at their corners and blended between them like the rest of the ground. Facets share their corners, so the mesh is also smaller.
+
+**Seen:** Nain, the road, the farm, Capernaum, the reed landing and the cove, each before and after with the camera turned and drawn back. The bands are gone in the first three and nothing else changed that I could see. The title was the same.
+
+**Test:** `backdrop-hills.test.ts` checks that facets meeting at a corner have one light there. It fails on the old mesh.
+
+## The camera answers through a name · 2026-12-23
+
+**Before:** The names over people and places took the camera's input for themselves. With the pointer on a name the wheel did not zoom and a drag of the middle button did not turn. On a phone two fingers did nothing if either had landed on a name.
+
+**After:** The wheel, a trackpad pinch, a middle drag and two fingers all go through a name to the world under it. One finger or a click still presses the name.
+
+**Seen:** Measured by how far apart Simon's and Miriam's names stand. Three turns of the wheel on Simon's name changed it from 392.5px to 392.5px before and to 479.7px after. A pinch with one finger on a name went from no change to the same change as on open ground. A pinch on a real trackpad or phone was not tried.
+
+**Test:** `through-names.spec.ts` turns the wheel, drags and pinches on Simon's name, and checks that no window opens. Both tests fail on the old code.
+
+## Conversations keep room, and notices keep to their place · 2026-12-23
+
+**Before:** In conversations, Eliab's "Show a more specific hint" stood against the hint above it, Tamar's evidence against its heading, and Joel's observations against their introduction. On a phone a notice in a conversation covered the lower part of "More below". With a piece of work open on a small phone, the answer to a gesture lay across the feet of the Yes and No emotes.
+
+**After:** Each has 12px above it. "More below" hangs over the notice's upper edge. The answer to a gesture stands inside the Emotes panel at its foot, as it does when no work is open.
+
+**Seen:** Eliab's hint before the change, on both layouts, and his conversation on a phone with the cue whole over a notice. The old overlap in the emotes panel, at 360 × 740.
+
+**Test:** `panel-room.spec.ts` now draws every saved journey's conversations in both text sizes, `scene-fold.spec.ts` looks for the cue in front, and `emotes.spec.ts` for the notice inside the panel. All three fail on the old code.
+
+## The Yes emote shows a nod · 2026-12-23
+
+**Before:** The arrows beside the head in the Yes emote's picture stood one row apart. Their outlines filled that row, so they read as a small yellow ring.
+
+**After:** They are two solid arrowheads, up and down, with clear space between. The No emote's arrows are drawn to match.
+
+**Seen:** Both pictures in the emotes panel on a desktop, enlarged.
+
+**Test:** `pixel-icons.test.ts` checks that each pair of arrows is two marks at least two cells apart. It fails on the old drawing.
+
+## Links within reach carry no stray line · 2026-12-23
+
+**Before:** On a desktop each "More actions at…" link in the list of what is within reach had a dark line beneath it. It was the shadow of an underline that is transparent until the link is pointed at. The links also began 3px in from the list's heading and its buttons.
+
+**After:** A link has no underline at all until it is pointed at, and begins at the list's edge.
+
+**Seen:** The list by the working landing, before and after. No other link in the windows opened had such a shadow.
+
+**Test:** `nearby-actions.spec.ts` reads the link's line before and after pointing at it, and its edge against the heading's. It fails with either old rule.
+
+## Neighbors' words and drop-downs start on whole pixels · 2026-12-22
+
+**Before:** Text is moved onto whole pixels as it is drawn, but two kinds were passed over. The lines of a centered paragraph start each at its own fraction, so Leah's first words began at 145.5 and 363.75. A drop-down's choice cannot be measured, and its frame stood at 490.59. A Mac draws such letters whole; the Linux renderer that runs the tests smeared the drop-downs' letters across two pixels each.
+
+**After:** A centered paragraph is moved so that its later lines reach whole pixels, with an indent to bring its first line to them. A drop-down is moved by its frame.
+
+**Seen:** On a Mac, across the words of the neighbors in every saved journey at 1280 by 720, 41 of 182 lines still start between pixels, where 133 had. They are in paragraphs of three lines or more, whose fractions no one move can answer. No paragraph changed its height.
+
+**Test:** `pixel-grid.spec.ts` reads where every line of Leah's words begins, and `type-sizes.spec.ts` where each drop-down stands before it measures the letter. Both fail on the old aligner. The line above an arrival's name, which began half a pixel off, is read in the same spec.
+
+## A song keeps its place as it is chosen, and work panels keep room about their parts · 2026-12-22
+
+**Before:** The note marking the song now playing stood before its title and pushed it out of line with the rest, so choosing a song moved its name. In a work panel "Show a more specific hint" touched the hint, and the first nearby target stood 4px under its instruction. Tamar's two clues and, on a desktop, the places around the landing touched the heading above them.
+
+**After:** The note follows the title, and all the titles keep one edge. Each of those parts has 12px above it.
+
+**Seen:** The music list and the four panels on a phone and a desktop.
+
+**Test:** `audio.spec.ts` chooses a song and reads where every title begins. `panel-room.spec.ts` now draws every piece of work too, in both text sizes, and finds a framed part inside an unframed group. Both fail on the old styles.
+
+## A drop-down shows its whole first letter, and titles sit on whole pixels · 2026-12-22
+
+**Before:** On a desktop each drop-down in the settings cut the first pixel off its choice: "Low" had no upright to its L and "Full guidance" none to its F. The quest card's eyebrow, an account's title and its transcript's headings and Scripture, and a phone's window titles were on lines of 15.6, 26.4, 20.7 and 23.3px. The Scripture in a transcript was 17.6px beside narration of 18px. On a phone that narration was 12px.
+
+**After:** The choice stands one pixel in from the edge that cut it. Every title's line is rounded to a whole pixel at whatever size it takes, and a transcript's narration and Scripture are both 18px on a 27px line, 22px in large text.
+
+**Seen:** The three drop-downs enlarged on a phone and a desktop, before and after.
+
+**Test:** `type-sizes.spec.ts` measures the first letter's upright in the picture of a drop-down (1px and 2px on the old styles, at least 7px now) and the line heights of the titles and Scripture.
+
+## The journal's pages keep room about their parts · 2026-12-22
+
+**Before:** "Track this story" stood against a story's last step, "Resume route" against the route's words, and the return point's button, the reply to compared evidence, Joel's reed note and the list of replays each touched what was above them. On a phone a story's second button fell to a row of its own 8px to the right of the first and against it, and the story list's headings were set on a line of 21.33px.
+
+**After:** Each stands clear, a second row of buttons begins at the card's edge, and those headings have a 22px line.
+
+**Seen:** Four of the pages on a phone and a desktop before and after. In 893 drawings of the pages across the saved journeys, on both devices and in both text sizes, no framed part stood closer than 4px.
+
+**Test:** `panel-room.spec.ts` also draws every journal page from every saved journey. On the old styles it names the touching pairs, the button out of line and the heading's line.
+
+## Every place's panel keeps room about its parts · 2026-12-22
+
+**Before:** At a way out, "Neri will stay at the roadside farm" stood against the button beneath it. Seven other pairs did the same: the buttons under a remembered place, a hint and a return visit, a landing's note, a resting place's result under its supplies, and a landing's reason under its button. That result was a near-white plate used nowhere else. On a desktop the landing's reasons and results and the spring's result were a blurred 16px.
+
+**After:** Each has 12px above it, a reason 6px. The result takes the green of the supplies it judges. The small print is 12px on a desktop, and remembered lines are 18px on a 27px line. In the chatbox, why an answer cannot be given yet is a plain 12px line at the answer's edge, where Joel's had stood in a box. "Noted in your journal." is a darker moss that stands out from the parchment by 5.1 to 1, where it had been 3.6.
+
+**Seen:** Seven of the panels on a phone before and after; no pair closer than 4px and no odd size or leading in 3,669 drawings of 95 places across the saved journeys, on both devices and in both text sizes.
+
+**Test:** `panel-room.spec.ts` draws every place from every saved journey and measures the pairs, sizes and lines. On the old styles it names the pairs. It also holds every word in those panels to a contrast of 4.5 to 1.
+
+## A place is named once as it opens, and small print a phone had missed · 2026-12-22
+
+**Before:** The travel veil lifted while the arrival's plaque rose, and for about half a second both named the place, each 30% drawn over the world. The title card's "Where you left off" was 15.2px on phones and tablets, softer and larger than the copy beside it, and pushed the card's last lines out of view. A spring channel's section always said to turn it "with free hands after inspecting and clearing both ends", at 13.6px, even when all that was done.
+
+**After:** The veil's words go in 120ms, before the plaque can be read. The recap is 12px on every screen, 18px in large text. A section gives only the first thing still holding it back, under its button and in the work panel alike, and nothing once it turns.
+
+**Seen:** The title card at 1280×720 and on a phone before and after; the bending channel's panel and inspection on both, ready to turn.
+
+**Test:** `arrival-clearance.spec.ts` measures both sets of words each frame (0.30 and 0.31 before, under 0.1 now); `type-sizes.spec.ts` compares the recap with the card's copy (15.2px before); `spring-inspection.test.ts` walks a section through each reason.
+
+## A volume's value stands by its groove on a phone · 2026-12-22
+
+**Before:** The 44px a finger needs about a volume's groove was laid out as room. On a phone the value stood 31px above its groove, 22 on a desktop, and each of the four rows had more space below its words than above. The map's destinations were 67.39px a row and drifted against the pixels.
+
+**After:** The reach stays 44px and overlaps the row's own margins, so a phone's rows match the desktop's and more of the page is in view. A destination's row is 67px.
+
+**Seen:** Settings at 390×844 before and after; the map's first eight rows measured there.
+
+**Test:** `audio.spec.ts` checks on both devices that each value is near its groove, each row even, and a touch groove still 44px tall.
+
+## Lines of words stand an even distance apart · 2026-12-22
+
+**Before:** The interface set its lines at 1.35 to 1.75 times their size, which for 12px letters is 16.8, 18.6 or 19.2px. A screen cannot draw a fifth of a pixel, so one line stood 18 below the last and the next 19, on the title's own welcome as in every window. A story's narration in an inspection stood 30.6px apart, wider than any speech, with its heading tight against it.
+
+**After:** Those lines are set at one and a half or one and a third, which come out whole at every size the pixel face is used at. An inspection's narration is 27px apart and its heading stands 6px clear.
+
+**Seen:** The welcome, the journal's five pages, Settings and the controls at 1100×800, beside the same pages of the build before.
+
+**Test:** `type-sizes.spec.ts` opens the world, a piece of work and its inspection, the journal's pages, the recap, the satchel, the map, Settings and the controls in both text sizes, and finds no words of several lines a fraction of a pixel apart. On the earlier build it lists 18.6, 31.5, 16.8, 29.7 and others.
+
+## A piece of work shows what can be done first · 2026-12-22
+
+**Before:** On a phone the crossing plank's panel was filled by the landing's plan, its three actions lay out of sight beneath it and nothing said so. On a small phone held wide, 568×320, the panel showed its title and its two footer buttons with nothing between them. A closed fold had twice the room below its name that it had above. In Eliab's speech window the plan, drawn at one and a half, always lost its last row: 163px of it at 1280×720.
+
+**After:** The actions come first and the plan follows, as in the full inspection. The panel carries the “More below” cue other windows have. A short phone has the panel at its side, with the work framed in the ground left open; large text takes a wider panel. The folds are even, and the footer's buttons stand under the actions. Eliab's plan is drawn at one to one in a slightly taller window.
+
+**Seen:** The plank's panel at 1100×800, 390×844, 844×390 and 568×320, the last two in large text as well; the spring's and the resting supplies' at 1100×800 and 390×844; Eliab's window at 1440×900, 1280×720 and 1100×600, where the plan still scrolls.
+
+**Test:** `work-messages.spec.ts` checks that the actions are in sight, the folds even and the footer in line, that the cue shows and goes, and that the first action is whole on two sideways phones. `pixel-icons.spec.ts` checks Eliab's plan at three sizes. `work-staging.test.ts` frames the spring at 568×320.
+
+## A story's status wears the quest list's colors everywhere · 2026-12-22
+
+**Before:** The list of stories and the overview gave a story's status in red, yellow or green on black, and the story's own page gave the same word in plain brown. The recap named “The way home” among the unfinished stories and then offered it again as one still to begin, and it ran the place, the last memory and its words together.
+
+**After:** One status mark serves the list, every story's page, the village's count and the first errand, in the same colors. The recap offers the way home only while it is still to begin, and its three parts stand apart.
+
+**Seen:** Thirteen stories' pages at 1100×1500 were photographed; the first errand, Chapter I and the working landing were looked at closely, with the recap from the farm.
+
+**Test:** `track-label.test.ts` checks the mark on six stories' pages and Chapter I, and that the recap offers the way home once, begun or not. `quest-card.spec.ts` now looks for the folded “Choose a story” at 520px, since both links fit on their line at 568px.
+
+## A story's page keeps its parts apart and in line · 2026-12-22
+
+**Before:** Ruth's evidence touched the note above it, and “Read all memories” touched the rule under the last memory. On Neri's route the stop to walk to next was the faintest of the seven and stood 7px out of line. A chapter's transcript was an ordinary button for Chapter I, a bar across the page for Chapters II and III and a button with nothing around it for Chapter IV. “Optional reading” was a bare line between two cards. Chapter I's finished steps were a pale green and its saved reflection's title thin 24px type. A finished story said “Complete” twice.
+
+**After:** Each part has room above it. The next stop is in the blue of a story's next step, in line with the rest. Every transcript, and the optional reading, is the same button with a book on it, no wider than its words, and the buttons in a row share one height. Finished steps are brown everywhere, the reflection's title is bold at 18px, and a finished story's words say only that its choices are remembered.
+
+**Seen:** Thirteen stories' pages part-way through or finished at 1100×1500, two of them there and five at 390×844 in large text, and Chapters I, III and IV and the village on a 390px phone.
+
+**Test:** `journal-refresh.spec.ts` checks the two gaps, the route's line and ink, and the transcript's width; each fails with the earlier file put back. The colors of finished steps, the reflection's title and the shorter words have no test of their own.
+
+## A phone held wide lines up its card, notice and list · 2026-12-22
+
+**Before:** On a phone held wide and under 700px across, “Show steps” stood 34px short of the card's far edge at 667px and a notice's words began 4px from its gold bar. At 568px a side story's “Choose a story” broke onto two lines for want of 3px. In any window up to 540px high the first action in the list kept the room of a heading that is hidden there, 20px above it against 12px beside it.
+
+**After:** “Show steps” keeps to the far edge and takes only the width of its words, so “Choose a story” has the rest and stays on one line. The notice's words stand 8px from its bar. The first action has the same 12px above it as beside it.
+
+**Seen:** The working landing at 844×390 and 568×320 and the lanes at 667×375; both links measured at 568, 576, 600 and 640px for a new journey and a side story.
+
+**Test:** `quest-focus.spec.ts` checks the links, the notice and the list at 667×375 and 844×390, and the one-line links for a side story as well as a new journey. Each fails on the earlier styles.
+
+## Every story's own page in the journal reads alike · 2026-12-22
+
+**Before:** “The way home” and the evidence for Ruth's pouch set most of their words at the page's 16px, which the pixel face blurs, in every window wider than an upright phone. The way home ran its title, words and button together and gave no status. The village story's track control was a plain link above its title, some chapters' had an arrow though they lead nowhere, and only the list of stories showed the followed one as pressed. On a phone no story's page gave its status, and Chapter I's steps and chapter line were 15 and 10px. Two journal entries told the reader what to do instead of speaking as the traveler.
+
+**After:** Those words read at 12 or 18px, as the other stories' do, with room between the rows. One track button serves every page, pressed on the story the card follows. Each story's page gives its status on a phone too, except the first errand, whose words already say it is complete. The two entries are in the traveler's own voice.
+
+**Seen:** The pages of the way home, the village, the working landing and Ruth's pouch at 1100×760; the way home, the village, Chapter I and Ruth's pouch at 390 and 320px wide on a phone, and the road's two stories and the lake crossing at 390px. All sixteen stories' pages measured at 390×844, 844×390, 820×600 and 1280×800, with no off-size words left and nothing past a card's edge.
+
+**Test:** `type-sizes.spec.ts` opens the way home, Ruth's pouch and Chapter I: the first two failed on the earlier styles on a desktop, the last on a phone. `track-label.test.ts` checks the shared button on six stories' pages. The two journal lines have no test of their own.
+
+## An opened story reads from its title · 2026-12-22
+
+**Before:** On a phone, "Show steps" opened the story card at its foot. Its title was cut through at 360×640 and gone at 568×320, so that "Hide steps" could stay in sight, and nothing said the card went on. A neighbor's remark could also run through that neighbor's own name on the frame the name came back, because its height was read while it was still hidden. On a window between a phone and the classic frame, a full list within reach left the opened card its title and links alone. Examining a large house told of a courtyard it does not have.
+
+**After:** The card opens at its title. "Choose a story" and "Hide steps" are pinned at its foot on the card's own stone, and a tag on the frame says "More below ↓" or "More above ↑". The opened card no longer has the closed card's extra space above its button, so "The way home" fits at 844×390 without scrolling. The card no longer eases its width when a phone turns, which rewrapped its words for a moment. A remark uses the height the name was last drawn at. The list within reach on a phone held sideways wears the same tag by its right corner, where it had a bar of its own, and its frame has an edge where it is cut. On a middling window the opened card and the list share the height and each scrolls; the classic frame's capped list wears the tag too. The house is told by the room on its roof.
+
+**Seen:** The opened card on three saves at 390×844, 360×640, 844×390 and 568×320, and one save at 1280×600 and 800×1100 and in a forced palette, on the development build in Chromium. The sideways list was seen at 568×320 at its top, middle and end, and the card and list together at 1001×560, 820×600, 744×700 and 720×560.
+
+**Test:** `quest-focus.spec.ts` opens the steps at three phone sizes and asks for the title, the pinned links and the tag, and presses across the pinned row at three scroll places; `remark-height.test.ts` returns a hidden name to view with a remark over it. `nearby-actions.spec.ts` checks the sideways list's tag and edge, and the card and list together at 820×600 and 720×560. All fail on the code before. The house's line has no test of its own.
+
+## The story card's spacing, the list's cue and the journal's names · 2026-12-22
+
+**Before:** "Follow the path" stood directly against the line above it at every size. On the narrowest card "Choose a story" folded into the middle of its column. On an upright phone the list of nearby actions was cut at its foot and nothing said it went on. In the journal each memory's number hung 5px below the line beside it, and "About these stories" ran story names into its sentence unmarked.
+
+**After:** the button keeps 6px from that line; on a screen 340px tall or less the room comes from about the title. The folded choice starts at the text's left edge. The upright list wears "More below ↓" on its frame. The numbers stand level, and the four story names are in the journal's dark red.
+
+**Seen:** the card and list at 568 × 320, 390 × 844 and 360 × 640, and the journal's tabs at 390 × 844 and 1440 × 900, on the dev server.
+
+**Test:** `quest-card.spec.ts` and a new case in `nearby-actions.spec.ts`; the first production run caught the taller card overflowing at 568 × 320, which the title's margins now make up.
+
+## Walls meet at their corners on the maps · 2026-12-22
+
+**Before:** a dry-stone wall was drawn from the ground it closes, so the road's sheepfold had gaps at three corners and a seam in its north side, and where walls did meet each drew its outline across the other. In a phone's list of places, "Inspect ·" stood alone above "Water and a carved branch".
+
+**After:** walls are drawn from their own lengths, and all outlines lie beneath all fills. A long phrase in such a line runs on from the part before it, while short parts still move to the next line whole.
+
+**Seen:** the local maps of the road, the farm, Nain and the lanes at 1440 × 900, and the road's at 390 × 844, on the dev server.
+
+**Test:** `layout-map.test.ts`, `whole-parts.test.ts` and `whole-parts.spec.ts`, whose new cases fail on the old code.
+
+## A remark waits rather than cross a name · 2026-12-22
+
+**Before:** on a phone, whose names stay where they stand, a neighbor's remark with no clear place was written straight through a name, and neither could be read. Random play with the phone sideways turned up five of these on the road and at the farm.
+
+**After:** the remark is left unwritten until there is room, as an animal's call already was.
+
+**Seen:** measured, not looked at: 100 samples at the farm at 844 × 390 on the dev server, with remarks heard and none across a name.
+
+**Test:** `labels.test.ts`, and `chat-say.spec.ts`, which fails on the old rule with Leah's remark across Neri's name.
+
+## Nain's wall runs round in its scene too · 2026-12-22
+
+**Before:** in the narrated scene at the gate, the town wall stopped four lengths out from the gate, its end loose in the open grass at the left of the picture.
+
+**After:** it runs on to a corner on each side and back along the town's flanks, past the houses.
+
+**Seen:** scenes 4 and 6 at 1440 × 900 on the dev server.
+
+**Test:** `nain-staging.test.ts` measures the lengths from the gate to the corners and back, and fails on the old wall.
+
+## Capernaum's ground blended like every other place's · 2026-12-22
+
+**Before:** Capernaum's grass was laid in flat two-metre squares, each edge a hard line, and the road and the farm had one flat green under hard-edged discs up to five metres across. Nain's town wall stopped in the open grass behind the houses. Two neighbors who spoke at once could have their remarks written through each other.
+
+**After:** all of them are painted corner by corner in the shared broad tones, blended across each tile, and Capernaum's sand is shaded the same way. The disc paint is gone. Nain's wall closes behind the far houses. A second remark goes beside the first, or over it.
+
+**Seen:** Capernaum from the front, from behind and from two inland edges, and the road, the farm and Nain from behind, at 1440 × 900 on the dev server.
+
+**Test:** `capernaum-beach.test.ts`, `presence.test.ts` and `layout-map.test.ts`; `chat-say.spec.ts` fails on the old remarks. The road's and the farm's old paint was an option that no longer exists, so no test compares against it.
+
+## The lanes' outer houses off the street, and the maps out to the radar's edge · 2026-12-22
+
+**Before:** in the lanes, a large house stood on half the street at each end of it, and all eight outer houses had their doors turned away from the village. The maps left out everything past the walkable ground, so roads ran out to nothing and Nain's wall stopped in the open. A house in these places was drawn as the ground it closes.
+
+**After:** the two houses stand back beside the street and open onto it, the others face the village, and the cross lane runs on to a track past their doors. The maps draw houses, walls and trees as far as the radar reaches, each house turned as it stands, and lengths of wall set end to end as one.
+
+**Seen:** the lanes at 1440 × 900 from four places, and the minimap and local map of five regions, on the dev server.
+
+**Test:** `village-paths.test.ts` and `layout-map.test.ts`.
+
+## The farm's stray wall keeps a plot of vines · 2026-12-22
+
+**Before:** three metres of dry-stone wall stood alone in the grass behind the roadside farmhouse, with nothing on either side. On the road, the sheepfold's east wall stopped 0.25 m short of its south one, and the maps left the fold's south side out.
+
+**After:** the stray wall is the south side of a walled plot with two rows of vines and an alley to walk along, and Examine answers for it. The sheepfold's walls meet, and the maps draw both enclosures whole. Old saves still load: the stray wall closes the ground it always did, and the rest closes ground as scenery.
+
+**Seen:** the plot at 1440 × 900 on the dev server from two sides, with the traveler in its alley, and the sheepfold with its outline on the minimap.
+
+**Test:** `vineyard.test.ts` and `sheepfold.test.ts`, with `save-terrain.test.ts` listing the new pieces.
+
+## An open door in a room's cut wall · 2026-12-22
+
+**Before:** inside the gathering house and the bakehouse, the wall toward the camera is cut down so the room can be seen. The doorway was squashed with it, lintel and all, and the way out read as unbroken wall.
+
+**After:** the lintel goes as the wall comes down, and returns when the camera turns. Two short jambs dressed in basalt are left, level with the walls beside them, with the threshold's stones between.
+
+**Seen:** both rooms at 1440 × 900 on the dev server, and again with the camera turned until the wall stood whole, its lintel back.
+
+**Test:** `cutaways.test.ts` and `doorway.test.ts`; four cases fail on the old step and model.
+
+## A square focus ring, whole houses on the map, and no dot left hanging · 2026-12-22
+
+**Before:** the keyboard's focus ring took its corners from the button's one pixel of rounding and drew them as soft curves of six. On Capernaum's maps the houses that stand askew each showed the dark corners of the square they close to walkers. At 320px the title's "A quiet adventure ·" kept its dot at the end of its line.
+
+**After:** the ring is square about everything square, and round about the map, its compass and its globe. A house on the map is the house alone. Where the title's two phrases take a line each, no dot is drawn.
+
+**Seen:** the ring on the title and in Settings at 1440 × 900. A sweep of the title from 320 to 700px wide at five heights found a dot only where both phrases share a line.
+
+**Test:** `pixel-icons.spec.ts` for the ring, `layout-map.test.ts` for the houses and `title-meta.spec.ts` for the dot; each fails on the old code.
+
+## The channel's and the landing's plans are drawn in pixels · 2026-12-22
+
+**Before:** both plans were stretched to their windows. The channel's names came out at 13px on a desktop and at 7 to 9 on a phone, the landing's at 16px in its full inspection, and each bend of the channel lacked its outer corner.
+
+**After:** both are laid out in pixels, no wider than the smallest phone's page, and shown at one, one and a half or two a unit, where the face has its sizes. The channel is a trough cut in each slab, its bends whole, its basins as tall as the slabs beside them. The landing's plank is wood.
+
+**Seen:** both inspections at 1440 × 900 before a test, and after one the channel's at 1440 and 320 and the landing's work window at both.
+
+**Test:** `pixel-icons.spec.ts` measures both plans at six window sizes, and `spring-inspection.test.ts` still holds each name clear of the slabs. The new cases fail on the old plans.
+
+## The journey map is drawn in pixels, each place its own mark · 2026-12-22
+
+**Before:** the map was a drawing shrunk or stretched to its chart. Its names came out at anything from 7 to 31px, 12.9px on a common desktop, soft beside the lettering around them. Seven of the ten places were the same thin house, "10" overran its badge, and the boat's way to the cove ran along its way to the reeds, so the cove seemed to lie beyond them and a solid line hid a dashed one.
+
+**After:** the map is laid out in pixels and shown at one or two a unit, reduced only where a chart is narrower than it. Its names are 12 or 24px. Each place has its own bitmap of 16 × 16 cells (`src/ui/place-marks.ts`), only sketched in until it is visited. The crossing lies between its two landings. On a phone the numbers grow away from the drawings instead of over them. `src/ui/bitmap.ts` holds what the icons, the logo's mark and these share.
+
+**Seen:** charts with every place open at 1440 × 900, 768 × 1024, 390 × 844 and 320 × 568, with four places at 1440 and 390, and a new journey's one place at 1440.
+
+**Test:** `campaign-map.test.ts` holds that no way runs over another or over a place it does not lead to, and that the map fits its chart in whole numbers; `pixel-icons.spec.ts` measures the scale at four window sizes. Both fail on the old map.
+
+## The branch on the road's stones points west · 2026-12-22
+
+**Before:** the clues of A way remembered say a carved branch points west, to the farm. The game's loader turns a model's x about, so in the world both branches pointed east, and the dark stone stood between the traveler and its own spring. The close inspection was a flat vector drawing of another shape than either stone, captioned "Readable description below".
+
+**After:** the road's layout turns both props half round. The branch points west and the water lies on the near side. The inspection shows a picture of the marker itself, rendered from the shipped model by `tools/blender/studies.py` with the item sprites' hard edge and outline, 440 × 208 and never enlarged on a desktop. The lichen that lay as a square patch behind each carving has moved to the face beside it.
+
+**Seen:** both stones in the world at 1440 × 900 at the nearest zoom, and both inspections at 1440 × 900; the terrace's also at 320 × 568, where the picture is reduced to fit.
+
+**Test:** `markers.test.ts` reads the direction of each carving from the model and its placement, and that no lichen lies on the faces they are cut in; those three cases fail on the old files. `marker-studies.test.ts` holds the pictures' size and budget, and `road.spec.ts` loads both in the browser.
+
+## The ways on the maps join, and lead out · 2026-12-22
+
+- **Before:** on Capernaum's map each lane's dark edge ran across the lane it joined, with a sliver
+  of grass where two met at an angle. Every other place's ways were plain bars with square ends. A
+  road out of a place stopped short of the map's rim, though the ground carries it on over the
+  hills. The fishing, water and bakery symbols were blurred.
+- **After:** the maps draw the same ways as the ground does: every edge beneath every tread, each end
+  rounded, and a road that leaves the place running on past the rim. The geometry both use is in
+  `src/content/ways.ts`. The three symbols are drawn in whole cells.
+- **Seen:** the local maps of Capernaum, the lanes, the Galilean road, the Nain gate, the reed landing
+  and the roadside farm, before and after, at 1440×900. The gathering house, which has no ways, is as
+  it was.
+- **Test:** `tests/unit/layout-map.test.ts` "The ways on the local maps", both cases, failed on the
+  old code. `tests/e2e/pixel-icons.spec.ts` checks the symbols.
+- **Also:** CI caught the new fold mark widening "Show steps" onto a second line on a 568px phone
+  held wide (`quest-focus.spec.ts`). The bold mark is now as narrow as the regular one, and the gap
+  beside it 4px.
+
+## The logo's mark is a medallion of pixels · 2026-12-22
+
+- **Before:** the mark was a thin line drawing shown at seven sizes from 28 to 76px. A thin arc
+  turned around it on the loading page and while traveling. On a phone held sideways the title set
+  "The Way" in the pixel face, and a returning traveler's title ran past its box: at 667×375 by
+  43px.
+- **After:** the same road, dawn and water on a gold medallion, 32 cells a side, shown at 32 or 64px
+  everywhere, the loading page included. "Loading - please wait." stands in the corner of every
+  window while traveling, not only the desktop frame, and the arc is gone. The name keeps its serif
+  sideways, and there a returning traveler's title leaves out the opening's words. The share picture
+  was taken again.
+- **Seen:** the title and travel screens at 1440×900, 390×844, 320×568, 820×1180 and 844×390, the top
+  bar at the last four, and a returning traveler's title at 844×390 and 667×375, where it fits. At
+  568×320 it still scrolls.
+- **Test:** `tests/e2e/pixel-icons.spec.ts`, the last three cases, and a unit test that the loading
+  page's mark is the game's. All failed on the old code.
+
+## The icons are bitmaps, as the lettering is · 2026-12-22
+
+- **Before:** every icon was a thin line drawing on a 24-unit grid, shown at ten sizes from 10 to
+  44px, so at 1x its strokes were soft gray beside the solid lettering. The fold marks and the
+  audio setting's tick were turned corners of a box, or the browser's own smooth triangle, and as
+  soft. The title's closing note and its rule stood left of the middle of their box.
+- **After:** 55 icons are drawn anew by hand as sixteen cells a side and shown at 16, 32 or 48px.
+  The pixel face has marks of its own for a closed and an open fold, a tick and a note, and the
+  narrow space a clock sets before AM and PM. The title's note stands in the middle.
+- **Seen:** the title, story card, steps, journal, satchel, map, settings, messages, help,
+  conversation and a work panel at 1440×900, and the steps, satchel and work panel at 390×844. A
+  sweep of the title, stories, works and scenes listed every icon shown: all were 16, 32 or 48px.
+  The rebuilt faces' existing letters are identical, outline and width.
+- **Test:** `tests/e2e/pixel-icons.spec.ts`, both cases, failed on the old code. The unit test
+  "draw every icon as a bitmap of whole cells on one 16 px grid" replaces the one for the lines.
+
+## The pixel face is drawn without smoothing · 2026-12-21
+
+- **Before:** a centered line of an odd width starts on half a pixel, and on a 1x Mac screen the
+  pixel face was smeared across two columns there. Single lines were already nudged onto the grid,
+  but not a centered paragraph whose lines differ: what a person says in conversation, and the
+  title's paragraphs. Letterspaced headings and the 18px headings were soft as well.
+- **After:** the pixel face asks for no smoothing, so its strokes are whole and in their own color
+  wherever a line starts. The serif faces (the logo, arrival plaques, opening and Scripture) keep
+  theirs.
+- **Seen:** the same crop in Chromium, WebKit and Firefox on a Mac at 1x. Chromium and WebKit are
+  clean; Firefox ignores the setting and is as it was. Compared the conversation, journal and
+  settings before and after at 1440×900. A sweep of the title, stories, works, scenes and opening
+  found no text whose face and smoothing disagree.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "the pixel face is drawn without smoothing, and the serif
+  faces with it", and, on a Mac only, "a centered paragraph is drawn in its own color on every
+  line". Both failed on the old styles. CI runs on Linux, so it runs only the first.
+
+## An upright window's title stands in the middle · 2026-12-21
+
+- **Before:** on an upright tablet the title box stood to the left, with the near boat half out of
+  the picture at the right. Between a phone and a tablet the box stretched across the window while
+  its headline and words kept to the left of it.
+- **After:** in an upright window the box stands in the middle at its own width, its words centred in
+  it, with a boat on the water at either side where a tablet has the room.
+- **Seen:** the title page at 480×900, 600×960, 712×1138, 768×1024, 820×1180, 1024×1366, 390×844,
+  1180×820 and 1024×768. Windows wider than they are tall are as they were.
+- **Test:** `tests/unit/title-view.test.ts` keeps both boats beside the box at four tablet sizes
+  through five minutes, and `tests/e2e/opening.spec.ts` "in an upright window the title box and its
+  words stand in the middle". Both failed on the old code.
+
+## A step that wraps keeps its box beside its first line · 2026-12-21
+
+- **Before:** a story's steps set each box at the middle of its step. At the larger reading size many
+  steps take two lines, and the box fell 13px down, between them, on the story card and in the
+  journal alike.
+- **After:** the box stands beside the first line, on a whole pixel.
+- **Seen:** noticed in a random-play frame of a phone (seed 789). Measured on the card and in the
+  journal at 1440×900 and 360×640, at both reading sizes: every box is within a pixel of its first
+  line. Looked at the card at 1440×900.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "a step that wraps keeps its box beside its first line", on
+  both projects. It failed on the old styles.
+
+## The world runs on behind a work panel · 2026-12-21
+
+- **Before:** with a work panel open the world was drawn only in the part of the window beside or
+  above it. A bare strip showed round the panel, pale on a desktop and a phone and a teal and tan
+  gradient on a tablet. Outside the classic frame a place's arrival plaque also lay over the panel's
+  title and first action.
+- **After:** the world is drawn to every edge and the camera is set aside, so the work stands
+  centred in the open part as before. The plaque centres there too.
+- **Seen:** noticed in a random-play frame of a tablet (seed 785). Looked at the spring channel at
+  1440×900, 900×560, 768×1024, 390×844 and 844×390, and at the working landing and the open resting
+  place at 1440×900 and 390×844.
+- **Test:** `tests/unit/work-staging.test.ts` checks at four sizes that the canvas is whole and the
+  work centred in the open part, and `tests/e2e/exploration.spec.ts` "an arrival plaque stands in
+  the world beside a work panel". Both failed on the old code.
+
+## What is within reach keeps below the story card in a middling window · 2026-12-21
+
+- **Before:** in windows from 701 to 1000px wide the list of what is within reach stood at its whole
+  height. At 800×600 by the working landing it lay 82px over the story card and covered "Show
+  steps". When a notice squeezed the card, the list also grew into the room the card had given up,
+  and the card was left a sliver until the notice went.
+- **After:** the list takes the room beneath the card, as it already did on phones, and scrolls on
+  the windows' own bar. A squeezed card is measured at the height it goes back to, on phones as
+  well, so the list keeps one height as notices come and go.
+- **Seen:** found by random play (seed 778), then recorded frame by frame: the overlap lasted over a
+  second at a time. Measured at seven window sizes and both reading sizes with no overlap left, and
+  looked at 800×600 and 900×560. An earlier report of the walking notice over the card at 900×560
+  (seed 773) did not come back in about 2,900 frames.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "in a middling window what is within reach stays below
+  the story card". It failed on the old code, and again with only the styles changed.
+
+## A work's inspection is crisp in every window, with room about it · 2026-12-21
+
+- **Before:** the inspections of the spring channel, the resting places and the working landing took
+  crisp sizes only in the classic desktop frame. In a lower or narrower window their notes, help and
+  supply names fell to a blurred 16px. Why a piece of work must wait was 13.6px everywhere but on an
+  upright phone, and a neighbor's closing note was 16px even at 1440×900. The resting place's
+  sentence touched its heading and its supplies; the waiting reason touched its button.
+- **After:** they keep the panel's crisp small print on any screen of up to two pixels a point, and
+  the sentence, supplies, waiting reason and return button each have 6 to 12px above them. A phone of
+  three pixels a point keeps 16, which it draws whole.
+- **Seen:** found by random play and by listing every type size set only inside the classic frame.
+  Six saves' work windows, inspections and dialogues were swept at four desktop and two phone sizes,
+  at both reading sizes: nothing is left between sizes. Looked at the olive shade at 1440×900,
+  900×560 and on a phone, and at the spring channel at 900×560.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "the inspection of … is set at the face’s sizes with room
+  about it". On the old styles both failed on a desktop and the resting place failed on a phone; the
+  spring channel was already right there.
+
+## A story's own page is set like the rest of the journal · 2026-12-21
+
+- **Before:** the page for "Company on the road" was set at 16 and 13.6px in every window, blurred
+  on a desktop, with its first sentence against the heading. The village page's small heading was
+  9px on a phone; the replays' note and an empty list of stories were 16px in low windows. The
+  numbers of the road and of the replays stood part of a pixel off, which smeared their stops away.
+- **After:** they read at the cards' 12px, or 18 at the larger reading size, with 6px under the
+  companion's heading. Both numbered lists indent by whole pixels.
+- **Seen:** three saves swept through every journal tab, twelve pages each, at three desktop and two
+  phone sizes and both reading sizes: nothing is left between sizes. Looked at the companion's page
+  at 1440×900 and on a phone, and at both lists' numbers four times enlarged on a desktop. A phone's
+  fractional screen pixels can still put a number between two of them.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "a story’s own page is set at the face’s sizes, its
+  numbers on whole pixels", on both projects. It failed on the old styles, and on a desktop with
+  only the replays' old spacing put back.
+
+## Narrow and low windows draw the pixel face whole · 2026-12-21
+
+- **Before:** under 700px a desktop window took a phone's 16 and 20px headings and objective, which
+  the pixel face draws whole at three screen pixels a point and blurs at one. In a low window a
+  clue's story step read at 16px and a marker study's caption at 12.8. On a phone that caption, the
+  way back to the main story (13px) and, held sideways, the cue to scroll (10px) were off as well.
+- **After:** narrow windows at one or two screen pixels a point take 18px, and the small print is
+  12px. Phones at three keep their 16 and 20.
+- **Seen:** random play now checks every type size it meets, which found the first two. Then six
+  saves were swept through the world, journal, satchel, maps, settings and clues at four desktop
+  and four phone sizes, at both reading sizes: nothing is left between sizes. Looked at 600×800,
+  844×390 and a 375×667 phone at two pixels a point.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "a narrow or low window draws the pixel face at its own
+  sizes" (desktop) and "a phone’s small print keeps to sizes its face draws" (phone). Both failed
+  on the old styles.
+
+## The rendering snapshot is set as the other windows are · 2026-12-21
+
+- **Before:** the snapshot F3 opens read its paragraphs at 16px on a desktop, where the pixel face
+  blurs, between tables at 12px. "Authored assets" and the download inventory stood hard against
+  the last row of the table above each.
+- **After:** its words are 12px and its inventory line 18px, both whole sizes of the face, and each
+  heading stands clear of the table above it.
+- **Seen:** found by eye in the last frame of a random run (seed 761, 390×844). Every other heading
+  in the journal, map, settings and guide was measured, at 1440×900 and on the phone; those close
+  to what is above them stand under their own small label. Looked at both ends of the snapshot.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "the rendering snapshot is set at the face’s sizes, its
+  headings clear of the tables" (both projects), which failed on the old code.
+
+## A saved route's two answers use one word afloat · 2026-12-21
+
+- **Before:** on the lake the box that offers a saved route read "Resume route" and, beside it,
+  "Cancel course".
+- **After:** afloat both say course. Ashore they are unchanged, as is the journal's recap, whose
+  two answers already matched.
+- **Seen:** found by eye in the last frame of a random run (seed 760, 1200×640).
+- **Test:** `tests/e2e/route-recap.spec.ts` "afloat a saved route’s two answers both speak of a
+  course" (both projects), which failed on the old code, and a check in
+  `tests/unit/travel-status.test.ts`.
+
+## The score just played stays in sight as the panel gives up height · 2026-12-21
+
+- **Before:** on a small desktop window the open Music tab gives up height as more comes within
+  reach above it. The height came off the foot of its list, and the score just pressed could go
+  with it.
+- **After:** a control in use that was whole in view stays so when its panel shrinks. One the
+  reader has scrolled away from is left where it is.
+- **Seen:** seed 753 at 1024×600 still showed the last score cut by 25px in a list with 54px to
+  scroll after the entry below; two later runs of the seed, on the old code and the new, did not
+  meet it. A saved route's bar with one action near gives the same 54px. Walking on until the
+  cove's actions joined it cut the score by 51px before, and it is whole now.
+- **Test:** `tests/e2e/music-tab.spec.ts` "the score just played stays in sight as more comes
+  within reach" (desktop), which failed on the old code.
+
+## The score just played stays in sight · 2026-12-21
+
+- **Before:** in the desktop's Music tab, playing a score redrew the list from its top, so on a
+  short screen the score just pressed, still holding the keyboard's focus, could be out of sight.
+- **After:** the list keeps its place, and the pressed score is brought whole into it when "Return
+  to area music" takes a row away.
+- **Seen:** found by random play (seed 753, 1024×600), where the last score lay wholly below the
+  list. Measured there with the farm's save: the last score was cut by 4px before and is whole
+  now. At 1440×900 the list does not scroll and nothing changed.
+- **Test:** `tests/e2e/music-tab.spec.ts` "the score just played stays in sight on a short screen"
+  (desktop, 1024×560), which failed on the old code.
+
+## A name is set at its own person's feet before it hangs over another · 2026-12-21
+
+- **Before:** on a desktop, with the traveler standing just behind someone, that person's name
+  stepped up off the traveler and came to rest over the traveler's head, as if it were theirs.
+- **After:** the name goes under its own person's feet first, and takes the air above only where
+  there is no room there. Phones are unchanged.
+- **Seen:** found by eye in the last frame of a random run (seed 749, "Tamar" at 1024×600). Five
+  saves at 1440×900 were turned through 34 views each with the rule off and on: names moved in 4
+  of the 170 views, Leah's each time, and none was lost. Beside Tamar at 1024×600 her name moved
+  from over the traveler's head to under her feet in three of four places tried; in the fourth it
+  already stood clear.
+- **Test:** `tests/e2e/labels.spec.ts` "a name is set at its own person’s feet, not over the
+  traveler behind them" (desktop), which failed on the old code, and a unit test in
+  `tests/unit/traveler-label-clearance.test.ts`.
+
+## Large reading reaches an empty satchel and the journey map's note · 2026-12-21
+
+- **Before:** with Reading size set to Large, the desktop's satchel tab kept "Your satchel is
+  light. Nothing needs carrying for now." at 12px, though phones enlarged it, and the note that
+  closes the journey map stayed at 12px beneath destinations that had grown.
+- **After:** both read at 18px. The standard size is unchanged.
+- **Seen:** the satchel measured at 1440×900, 1024×600, 390×844, 320×568 and 844×390, and the note
+  at 1440×900, 390×844 and 844×390 with nothing wider than its box. Looked at the satchel at the
+  two desktop sizes and the note at 390×844.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "large reading reaches an empty satchel and the journey
+  map’s note" (both projects). On the old code both measured 12px on the desktop, and the note did
+  on the phone.
+
+## Places are named beside the neighbor who stands there · 2026-12-21
+
+- **Before:** on a desktop a place's name could be written across the body of a neighbor standing
+  in it, as "Room on the road" was over Leah.
+- **After:** a name keeps off other people's figures where it can go elsewhere. It gives that up
+  before anything else it is asked for, so no name is lost to it. Phones are unchanged: names there
+  stay where they stand.
+- **Seen:** seven saves at 1440×900, turned through 26 views each and measured with the rule off
+  and on. Names lay across a neighbor 53 times without it and 8 with it, and the same number of
+  names was shown. The 8 left are all at the roadside farm. Looked at the farm, the courtyard table
+  and the northern shore.
+- **Test:** `tests/e2e/labels.spec.ts` "a place is named beside the neighbor who stands there"
+  (desktop), which failed on the old code, and a unit test in
+  `tests/unit/traveler-label-clearance.test.ts`.
+
+## Large reading reaches the guide to the controls · 2026-12-21
+
+- **Before:** with Reading size set to Large, the guide's opening lines grew to 18px while the
+  controls beneath them and the note at their foot stayed at 12px.
+- **After:** the whole guide reads at 18px. On an upright phone each control stands over what it
+  does, where two columns broke every few words. The standard size is unchanged.
+- **Seen:** found by eye after random play at large text (seed 739), then by measuring each
+  window's text with the setting off and on. Looked at 1440×900, 390×844 and 320×568; measured at
+  1024×600 and 844×390 as well, with nothing wider than its row.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "large reading reaches the guide to the controls" (both
+  projects). On the old code the controls measured 12px at the large size.
+
+## Names keep clear of a sideways phone's list · 2026-12-21
+
+- **Before:** with the phone held sideways and a route's box on screen, the list of what is within
+  reach grows up out of the column at the foot. Names were kept off the column alone, so they
+  stood under the top of the list. A walk's one answer, "Cancel walk", filled half its row and
+  left the other half blank.
+- **After:** names and the arrival title keep off the list itself, and a lone answer fills the row
+  as it does on an upright phone.
+- **Seen:** found by random play (seed 728 at 740×360). Beside Joel with a route saved, turning the
+  camera at 740×360, nineteen different views had a name under the list on the old code and none
+  after.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "on a sideways phone names keep clear of the list
+  above a saved route" (both projects).
+
+## No panel hides part of a neighbor's remark · 2026-12-21
+
+- **Before:** a remark stood above its speaker's name and stepped sideways from a panel. Under a
+  phone's top bar, or between the story card and the map with the phone held sideways, there was
+  no side to step to, and it was drawn partly behind them: at 667×375 Leah's "Two travelers
+  rested here at noon." ran behind the top bar.
+- **After:** a remark takes one line above the name where that fits, then two lines, then stands
+  beneath the name. Where even that would be behind a panel it is not drawn.
+- **Seen:** found by random play (seed 728 at 740×360). Five saves were watched for 18 seconds
+  each at 667×375, 740×360 and 844×390: remarks ran behind the top bar in two of the fifteen on
+  the old code and behind no panel after.
+- **Test:** `tests/e2e/chat-say.spec.ts` "on a phone held sideways no panel hides part of a
+  remark" (phone), and two cases in `tests/unit/labels.test.ts`.
+
+## The camera's frame holds all its buttons · 2026-12-21
+
+- **Before:** a phone held sideways puts the five camera buttons in one row, which needs 236px,
+  in a frame of 228px: the last button, zoom out, stood 4px past the frame's right edge. The
+  route's words in the same view began against their box's edge.
+- **After:** the frame is as wide as its row, and the words are set in a little.
+- **Seen:** found by eye in a landscape shot from random play (seed 727). Measured at 844×390,
+  915×412 and 740×360: the row stands 4px within its frame on either side.
+- **Test:** `tests/e2e/camera-disclosure.spec.ts` "the camera’s frame holds all its buttons" (both
+  projects). On the old code it failed at 844×390.
+
+## A saved route's two answers stand together · 2026-12-21
+
+- **Before:** the box that offers a saved route put "Resume route" beside its words and let
+  "Cancel route" drop to a row of its own, in the middle of the box, wherever the three did not
+  fit in one row: at 768×1024, 820×1180 and 1100×500.
+- **After:** the two answers keep one row and the words beside them take another line, so the
+  box is 56px tall there rather than 112px. Phones, whose answers share a row beneath the words,
+  are unchanged.
+- **Seen:** found by eye in a tablet shot from random play (seed 723). Measured at sixteen window
+  sizes after the change; the answers were level at each.
+- **Test:** `tests/e2e/route-recap.spec.ts` "a saved route’s two answers stand together in its
+  box" (both projects). On the old code they stood on different rows at 768×1024.
+
+## Words overhead keep off panels, and off a phone's names · 2026-12-21
+
+- **Before:** an animal's call kept clear of names but not of the interface, so "Woof!" ran under
+  the chatbox and "Cluck." showed as a sliver above the route's guidance. A neighbor's remark kept
+  clear of the interface, and under a mouse the names step clear of the remark; a phone's names
+  stay where they stand, so there a remark was written across them.
+- **After:** a call steps aside from a panel while it still stands over the animal, and is left
+  unwritten when the animal is behind the panel; it is still heard. On a phone a remark steps
+  aside from the names, or is lifted just above them, and keeps its place if neither is to be had.
+- **Seen:** found by random play (seed 681 at 1440×900, seeds 682 and 684 on phones). Replaying
+  seed 681 no longer reports a call under a panel. Six saves were watched on a phone for 18
+  seconds each: remarks crossed a name in two on the old code and in none after.
+- **Test:** `tests/e2e/chat-say.spec.ts` "no overhead remark is written across a name" now runs on
+  the phone as well, where on the old code "My pouch, safe and dry again." crossed "Enter the
+  gathering house". `tests/unit/labels.test.ts` and `tests/unit/animal-voices.test.ts` cover the
+  calls.
+
+## A name in the world keeps clear of the classic tabs · 2026-12-21
+
+- **Before:** the classic frame draws its tabs in the corner below the world, from a top bar
+  that has no box of its own. Names in the world are kept clear of the HUD pieces measured each
+  frame, and the bar measured as nothing, so a name could stand under the tab stones: at
+  1440×900 by the landing, the story's target "Working landing" and its arrow stood across the
+  journal and satchel tabs.
+- **After:** the tabs are measured on their own, and a name near the corner stands above them.
+- **Seen:** found by a new check in random play that names keep apart from each other and from
+  the HUD (seeds 641, 651 and 653 at 1280×720 and 1440×900). After the change the target's name
+  and arrow stand above the tabs; phones, whose tabs sit in the top bar, are unchanged.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "a name in the world keeps clear of the classic
+  tabs" (desktop). On the old code the name crossed the tabs.
+
+## What is within reach keeps below a closed story card on a phone · 2026-12-21
+
+- **Before:** an opened story card gives way to the column at the foot of a phone's screen, but
+  a closed one keeps its lines. With one of Tamar's markers found, its objective ran to three
+  lines, and at 414×736 a full tray of what is within reach, with Leah's nearby action and a
+  saved route under it, rose 23px over the card's last row, "Choose a story" and "Show steps"
+  under the tray.
+- **After:** the tray takes the room left beneath a closed card and scrolls, as it already does
+  past its own cap.
+- **Seen:** found by random play at 414×736 (seed 582). After the change the tray's top stands
+  8px below the card and its third action shows at the scroll edge; replaying the seed no
+  longer reports the overlap.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "what is within reach keeps below a closed story
+  card on a phone" (both projects). On the old code the tray's top stood above the card's foot.
+
+## A journal filtered to one story leaves out the sections of others · 2026-12-20
+
+- **Before:** the road's and Living Galilee's story sections were drawn whatever story the
+  journal was filtered to, empty for any other. Their margins stood as a blank band of about
+  74px before Recent memories, and each was an empty named region to a screen reader.
+- **After:** a section whose stories the filter leaves out is not drawn, as the landing's and
+  the lake's already were not.
+- **Seen:** found by random play at 414×736 (seed 582), filtered to The way home. After the
+  change no filter of the seventeen leaves an empty section, and Recent memories follows the
+  story's card at the ordinary spacing.
+- **Test:** `tests/e2e/journal-refresh.spec.ts` "a journal filtered to one story leaves out the
+  sections of others" (both projects) tries every filter. On the old code "Beyond Capernaum"
+  and "Living Galilee stories" stood empty.
+
+## A notice the growing foot lifts into the Emotes panel stands at its foot · 2026-12-20
+
+- **Before:** a notice stands clear of the controls at the foot of a phone's screen and rises as
+  they grow. With the Emotes panel open, "Your hands are full." stood just below it; a press on
+  the map set a route, its guidance came up at the foot, and the notice rose 38px across the
+  panel's last row of gestures at 375×620 with large text.
+- **After:** a notice that rises into an open side panel is taken in at the panel's foot, as one
+  placed over the panel already is, and stays there while both stand.
+- **Seen:** found by random play at 375×667 and large text (seed 581). After the change, at
+  375×620 the notice stands inside the panel's foot once the route's guidance comes up.
+- **Test:** `tests/e2e/emotes.spec.ts` "a notice that the growing foot lifts into the Emotes
+  panel stands at its foot" (both projects). On the old code the notice lay across the panel's
+  edge from outside it.
+
+## The world keeps its place in the order of keyboard stops · 2026-12-20
+
+- **Before:** the page gives the world's canvas a tab index of 0, but the 3D engine reset it to
+  1 at every move of the pointer, and a positive tab index ranks a keyboard stop ahead of the
+  whole page's own order.
+- **After:** the engine is told to keep the canvas at 0, so it holds its place in the order the
+  page sets out.
+- **Seen:** found by an audit of names, references and keyboard stops in the world, every side
+  tab and window, a story's dialogue and the Choose Option menu, on three saves at 1440×900
+  and 390×844. After the change no element on the page has a positive tab index.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "the world keeps its place in the order of
+  keyboard stops" (both projects) moves the pointer over the world. On the old code the canvas
+  read 1.
+
+## A story's lone answer keeps no blank number column · 2026-12-20
+
+- **Before:** a story's lone answer, such as "Return to the path", has no key number before it,
+  but it kept the number's empty column, so its words stood 31px in from the answer's edge,
+  past a blank square with nothing to line up with.
+- **After:** the lone answer gives up the column and its words start at the answer's own
+  padding. Space and 1 still answer it; the desktop frame, where it reads as the centred blue
+  line that continues, is unchanged.
+- **Seen:** at 390×844 the net's "Leave the rack" and the boat's "Return to the path" start at
+  the padding.
+- **Test:** `tests/e2e/presence.spec.ts` "a story’s lone answer keeps no blank number column"
+  (both projects). On the old code the words stood 31px in.
+
+## A notice above a story's dialogue leaves the menus clear · 2026-12-20
+
+- **Before:** on a window held wide a story's dialogue stands close under the top bar, and the
+  notice kept 12px above it lay across the menus: "Your place on the lake is kept. Resume at
+  the shoreline viewpoint." over the journal, satchel and map at 568×320, and over the journal
+  at every size up to 915×412.
+- **After:** where the dialogue leaves the notice no room under the bar, it stands in the bar
+  instead, over the game's name and beside the menus, wrapping to fit, and stays there while it
+  lasts. Where it fits above the dialogue it stands there as before; a window too narrow for
+  it beside the menus (390×320) keeps the old place.
+- **Seen:** found by random play at 568×320 (seed 526). After the change, at 480×320,
+  568×320, 640×360, 740×360, 844×390 and 915×412 the notice lies over neither the menus nor
+  the dialogue.
+- **Test:** `tests/e2e/dialogue-short-window.spec.ts` "a notice above a story’s dialogue
+  leaves the menus clear" at 568×320 and 844×390 (both projects). On the old code it lay over
+  the menus.
+
+## A press on the chat log hands the keys back to the world · 2026-12-20
+
+- **Before:** with the chat log out of the tab order, a press on it still gave it the keyboard,
+  since a box with its own tab index takes focus when clicked, so the keys again rested in a
+  box hidden from assistive technology.
+- **After:** a press on the log hands the keys to the world, as a press on the world does. The
+  wheel still scrolls it, and its words still cannot be selected, as before.
+- **Seen:** found by random play at 1280×800 and 1680×1050 (seeds 512, 513), the press landing
+  on the log. After the change the world holds the keys.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "a full chat log is no keyboard stop" now
+  also presses on the log. With only the tab order changed, the log kept the keyboard.
+
+## A full chat log is no keyboard stop · 2026-12-20
+
+- **Before:** the chatbox's log mirrors the messages that Messages keeps readable and
+  announced, so it is hidden from assistive technology. Once it filled past its height, the
+  browser made the scrolling log a keyboard stop of its own, and Tab came to rest in a box a
+  screen reader is told is not there.
+- **After:** the log is taken out of the tab order; the wheel still scrolls it, and the chat's
+  own line and filters are reached as before.
+- **Seen:** found by random play at 1920×1080 and large text (seed 504). After the change no
+  scroller or keyboard stop stands inside a hidden part of the frame, in the world or any
+  side tab, across three saves.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "a full chat log is no keyboard stop"
+  (desktop) fills the log with twelve lines and tabs back and on from the chat's line. On the
+  old code Shift+Tab rested in the log.
+
+## An opened story card gives way to a notice above a story's dialogue · 2026-12-20
+
+- **Before:** on a phone a story's own dialogue box leaves the story card in sight above it,
+  with a notice standing between them. The card gave way to a notice only with no window open,
+  so with its steps opened at large text, "Main story tracked · Peace, be still." lay over the
+  card's foot, "Choose a story" and "Show steps" under it: 47px deep at 390×760.
+- **After:** while a story's dialogue is open, the card gives way to the notice above it, and
+  to the dialogue itself, as it does to the column at the foot; its steps scroll. The desktop
+  frame, where the dialogue stands in the chatbox, is unchanged.
+- **Seen:** found by random play at 390×844 and large text (seed 482). After the change, at
+  390×844, 390×760 and 390×700 the card stops 12px above the notice.
+- **Test:** `tests/e2e/quest-notice.spec.ts` "an opened story card gives way to a notice above
+  a story’s dialogue on a phone" (both projects). On the old code the card ran into the
+  notice.
+
+## A phone conversation says when more of it waits below the fold · 2026-12-20
+
+- **Before:** a window marks more below its fold with "More below ↓" in its footer, but a
+  conversation on a phone shows no footer, so the cue went with it. At 320×568 and large text,
+  Leah's words ran on under "Tap here to continue" with nothing to say so. The parchment that
+  covers the reading beneath the pinned answers also began inside their border, hiding the
+  box's foot and leaving a dark corner pixel below it.
+- **After:** a window without its footer hangs the same plate at the foot of its pinned
+  answers, or on its frame below the words where none are pinned, and it goes once the
+  reader reaches the end. The cover starts outside the answers' border, so the box keeps its
+  foot.
+- **Seen:** at 320×568 and large text with Leah (v8 save) and Miriam (v10 save), the plate
+  stands clear of every line and of "Tap here to continue". Hung above the answers, it had
+  lain over the last line in sight; inside their top, it would have met "Select an Option".
+- **Test:** `tests/e2e/scene-fold.spec.ts` "a phone conversation says when more of it waits
+  below the fold" (both projects) checks the plate shows, crosses no line in sight and goes at
+  the foot, and that the cover starts outside the border. On the old code the plate was not
+  there; with the old cover, it started 2px inside.
+
+## A narrow nearby button wraps its verb and name as one phrase · 2026-12-20
+
+- **Before:** at 320×568, by the lake's overlook, the nearby button read "Approach" on one
+  line with "View / over / the lake" stacked in a column of its own beside it: the button lays
+  its parts out in a row, and the verb and the coloured name were separate parts, each wrapping
+  on its own.
+- **After:** the verb and the name are one run of text inside the button and wrap as a
+  phrase, "Approach View / over the lake", the name keeping its cyan. Wider buttons are
+  unchanged.
+- **Seen:** found in a screenshot while walking the replay scenes at 320×568. After the
+  change the button is two lines, 140×46px.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "a narrow nearby button wraps its verb and name as
+  one phrase" (both projects). On the old markup the name was a block of its own. The lane
+  well's helper now reads the verb and name from their shared run of text.
+
+## An upright phone gives a scene's title the leaf's width · 2026-12-20
+
+- **Before:** on an upright phone the scene leaf's small line and title shared one column
+  beside "Pause motion". At 320×568, "We never saw anything like this" and the line above
+  it each ran to three lines, and the reading kept 34px; at 390×844 "A little way from land"
+  stopped short of the leaf's right edge for a button whose own row it was not on.
+- **After:** the small line stands beside "Pause motion", and the title takes the leaf's
+  whole width under both. The longest title takes two lines at 320px, one at 390px, and the
+  reading has 48px at 320×568. A phone held wide keeps its own layout.
+- **Seen:** walking all 31 replay stories scene by scene at 320×568, at both text sizes, and at
+  360×640: every way on inside the leaf and the screen; at 320×568 the three scenes with the
+  longest titles had kept 34px of reading, and now 48px.
+- **Test:** `tests/e2e/arrival-clearance.spec.ts` "a short phone’s scene leaf holds its ways
+  on and some reading" now also opens the roof story's last scene and holds its title to two
+  lines. Without the change the title took three.
+
+## A short phone's scene leaf holds its ways on and some reading · 2026-12-20
+
+- **Before:** on a 320×568 phone, a replay's scene leaf was held to 55% of the height, 312px.
+  Its title, progress and ways on alone needed more, so the reading had 23px (a sliver of the
+  source line), the last way on, "Return to your journey", ran to 573.6px, past the screen's
+  foot, and the page itself grew 16px. Opening "Choose a scene" then scrolled the page up,
+  sliding the toolbar and the library off the top. At large text the leaf scrolled within
+  itself but kept the same sliver of reading.
+- **After:** a phone's leaf takes 55% of the height or 405px, whichever is more, but always
+  leaves 150px for the world above. At 320×568 it fits inside the screen with 64px of reading.
+  At 844px tall it is unchanged.
+- **Seen:** found by random play (seed 432) at 320×568, as the page scrolling after "Choose a
+  scene". After the change, at 320×568, 375×667 and 390×844 the page is exactly the screen's
+  height and every way on stands inside the leaf.
+- **Test:** `tests/e2e/arrival-clearance.spec.ts` "a short phone’s scene leaf holds its ways
+  on and some reading" at standard and large text. On the old rules the last way on stood at
+  573.6px on a 568px screen with 23px of reading.
+
+## A story's opened steps give way to what is within reach on a phone · 2026-12-20
+
+- **Before:** on a 390×844 phone, with "A place to rest" showing its steps, the bench's two
+  actions and their reason within reach, "Visit Shoreline viewpoint" as the nearby action and
+  a walk to the village well under way, the column at the foot rose 20.6px over the story
+  card's lower edge. The card gave way only to a notice below it. Separately, the nearby
+  action was shown or hidden after the interface had measured itself, so the card and the
+  world's names worked from the frame before for one frame.
+- **After:** an opened card gives way to the column at its foot as it does to a notice,
+  keeping 12px between them and scrolling its steps, wherever its whole height would run into
+  the column; otherwise it is left unlimited, as before. The nearby action is settled before
+  the interface measures itself.
+- **Seen:** found by random play (seed 402) at 390×844. On the reproduction, with the change
+  to the card alone, the column still stood 7.6px over the card for the frame the nearby
+  action appeared; with both, the card kept 12.5px clear throughout the walk.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "a story’s opened steps give way to what is
+  within reach on a phone" (phone) watches every frame of the walk. On the old code the
+  column stood 20.6px over the card. A first version limited the card whenever the column
+  stood below it, which `tests/e2e/phone-route-hud.spec.ts` caught on CI: a card's limit is
+  set only while something needs it.
+
+## A replay's title plaque stays clear of the scene's leaf · 2026-12-20
+
+- **Before:** opening a replay of "Into the deep" on a 1180×820 touch screen, the title plaque
+  was placed 12px above the scene's leaf as the leaf began its entrance. The leaf rises 14px
+  as it fades in, so its top corner settled 2px over the plaque's lower edge.
+- **After:** the plaque is placed against where each piece stands once its entrance has
+  played, and stays clear of the leaf throughout.
+- **Seen:** on the dev server at 1180×820, sampled each frame, the leaf still fades from 0 to 1
+  and rises from 264.5px to 250.5px over about 200ms, as before.
+- **Test:** `tests/e2e/arrival-clearance.spec.ts` "a replay’s title plaque stays clear of the
+  scene’s leaf once it has risen" (both projects) measures every frame. On the old code the
+  touch layout's plaque was 2.05px under the leaf.
+
+## The local map's north mark is not read as a lone "N" · 2026-12-19
+
+- **Before:** the local map's north mark, an "N" beside an arrow, was read between the map's
+  picture and its destinations as a lone "N".
+- **After:** the mark is drawn as before and not read; the destinations follow the map's
+  picture directly.
+- **Seen:** the local map on the Galilean road looks as before.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "the tabs and the nearby action are named without
+  their key, given as a shortcut" (both projects). On the old markup the map's accessibility
+  tree held `text: "N"`.
+
+## A window's way back, and the playing track, read as they are named · 2026-12-19
+
+- **Before:** the button at the foot of every window was read as "Return to your journey
+  Esc", its key cap counted as part of its name. In the music list, a stray "♪" was read
+  before the playing track, whose name already ends "playing". The chat line's "Traveler:"
+  prompt was read after the save notice, as "Journey saved · on this device Traveler:".
+- **After:** the button is "Return to your journey" (or "Back to the account", "Back to the
+  title"), with Escape given as its shortcut. The note still stands in yellow before the
+  playing track and is not read, and the prompt stands before the chat box unread; the box is
+  named "Say something aloud". A rule that drew a second "Traveler:" before the save notice,
+  always overridden in the same frame, is gone.
+- **Seen:** the journal's footer and the music list on the dev server look as before.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "the tabs and the nearby action are named without
+  their key, given as a shortcut". On the old markup it read "Return to your journey Esc";
+  on the old style the music list's accessibility tree held the "♪", and on the old markup
+  the chatbox's held "Traveler:".
+
+## A button is named without its key · 2026-12-19
+
+- **Before:** the key printed on a button was read as part of its name. The tabs were
+  "Journal J", "Satchel I" and "Map M", and the nearby action was "E Inspect Terrace marker".
+  On a screen under 900px wide, where the tabs show only their icons, they were called by
+  their tooltips instead: "Travel journal (J)", "Local and journey maps (M)".
+- **After:** the tabs are "Journal", "Satchel" and "Map" on every frame, and the nearby action
+  is "Inspect Terrace marker". Each declares its key as its shortcut (`aria-keyshortcuts` J, I,
+  M and E); the key shown follows the keyboard's own letter once the browser reports it, as
+  the printed cap does.
+- **Seen:** the phone toolbar and nearby action at 390×844 look as before, icons alone and
+  "Inspect Terrace marker" in its cyan.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "the tabs and the nearby action are named without
+  their key, given as a shortcut" (both projects); "the nearby button names a place in the
+  menus’ cyan" now expects the name without the key.
+
+## What is within reach stays under the camera buttons · 2026-12-19
+
+- **Before:** in the desktop frame between 1001 and 1320px wide, what is within reach stands
+  over the tabs at the world's right edge, with nothing to stop it growing. Walking from Leah
+  to the olive shade with the screen in hand at 1001×560, the list (two actions and the
+  shared reason), "Talk to Leah" and the walk's status rose until the list's top stood 116px
+  above the bottom of the camera's buttons, across them and under the minimap.
+- **After:** the column stops 8px under the camera's buttons; the list gives up its height
+  and scrolls, on the same stone scrollbar as the chat and the music list.
+- **Seen:** on the dev server at 1001×560, on that walk, the list stood from 216px down with
+  its two actions in view and its reason cut at the list's edge (284px of list in a 160px
+  box), and "Talk to Leah" and "Approaching the olive shade" under it. Headless Chromium
+  hides scrollbars, so the stone bar itself was not seen there.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "a long list within reach stays under the
+  camera buttons in a narrow desktop frame" (desktop) watches every frame of the walk. On
+  the old style the column reached 115.6px above the buttons' bottom.
+
+## A notice at work stands in the world beside the panel · 2026-12-19
+
+- **Before:** in the desktop frame a notice was centred on the whole window. With a work
+  panel open at 1001×560, "The plank runs along the water. Turn it east-west so both ends
+  rest on dry stone." ran 96px across the panel's title, and the arrival card for the
+  Galilean road ran 6px under the panel's edge.
+- **After:** while a work panel is open, notices and the arrival card centre on the world to
+  its left, as notices in a scene centre beside the reading panel.
+- **Seen:** random play at 1001×560 found the notice over "Working landing"; in the new test
+  at 1001×560, 1280×800 and 1440×900 the channel's notice and the road's card stood left of
+  the panel, the notice above the card, neither touching it.
+- **Test:** `tests/e2e/work-messages.spec.ts` "a notice raised at work, and the arrival card,
+  stand in the world beside the work panel" (desktop). On the old style the card's right edge
+  reached 611px against the panel's 605px. The card is measured while it is still up; on a
+  slower machine it has gone when the work opens (as on the first CI run), and one set up
+  with the game's own markup is measured instead, which gave the same 611px on the old style.
+
+## The table not chosen asks nothing · 2026-12-19
+
+- **Before:** with the courtyard table chosen and the filled jug in hand, the bakehouse
+  table's window said "You chose the courtyard table for your welcome; this one stays as it
+  is." and then closed on "Bring bread to the table you chose with Hannah.", a step for the
+  other table, and for bread rather than the water in hand.
+- **After:** the table not chosen says it stays as it is and closes there, as the unused
+  repair material does.
+- **Seen:** a scan of every reason that speaks of choosing, in every window of every saved
+  journey, found this one out of place; after the change it no longer appears, and the
+  chosen courtyard table still offers "Set the filled jug on the table".
+- **Test:** `tests/unit/table-objective.test.ts` "asks nothing at the table not chosen". On
+  the old code the window held "Bring bread".
+
+## A window gives an action's reason once · 2026-12-19
+
+- **Before:** with the lashing chosen and the handcart handle in hand, the cord basket's
+  window listed "Borrow the spare lashing cord" with its reason, "To free your hands, return
+  the handcart handle to its shelf in the bakehouse.", and then a second line under it:
+  "Choose this repair method at the landing bench, then free your hands." The landing bench
+  did the same with "Choose a repair method. Keep only its material in your hands." Both
+  asked for a method already chosen.
+- **After:** the closing line that names what to do next is left out when that action is
+  already listed with its own reason, so each window says it once.
+- **Seen:** a scan of every place's window in every saved journey and along the bench and
+  handle steps found these two windows, and only these, showing both; after the change it
+  finds none.
+- **Test:** `tests/unit/bench-inspection.test.ts` "gives the free-hands guidance once when
+  other work occupies your hands" expects the free-hands reason at the basket and the bench
+  and neither choosing line. On the old code both lines were there.
+
+## The repair material not chosen says it is not needed · 2026-12-19
+
+- **Before:** the cord basket by the landing said "Borrow it if you chose that method" before
+  any method was chosen, and went on saying it once the wooden brace was chosen, with no way
+  to borrow the cord; under it the window asked "Choose this repair method at the landing
+  bench, then free your hands." After the bench was mended with the brace, the basket still
+  asked the same. Hannah's brace shelf did the same for the lashing.
+- **After:** the chosen material says "Borrow it for the repair"; before a choice the text
+  only describes the material and the line under it says to choose; the material not chosen
+  says "You chose a wooden brace for the bench, so the cord is not needed", or that it lies
+  unused once the bench is mended, and asks nothing.
+- **Seen:** on the dev server at 1280×800 from the interrupted repair save (brace chosen and
+  in hand), walked from the bakehouse to the shore and opened Spare lashing cord: the window
+  read "Spare cord lies in its basket beside the landing. You chose a wooden brace for the
+  bench, so the cord is not needed.", then "In your hands: Wooden brace", and no line asking
+  for a method.
+- **Test:** `tests/unit/life.test.ts` "ask for a method to be chosen before either is
+  borrowed" and "offer the chosen material, and say the other is not needed";
+  `tests/unit/bench-inspection.test.ts` now expects the unused material's window to say
+  "unused" without the choosing line. All fail on the old code.
+
+## Each Gospel account opens with its title card alone · 2026-12-19
+
+- **Before:** opening Through the roof raised a notice, "Through the roof · Mark 2:1–12",
+  in the corner beside the title card that read "Chapter II", "Through the roof" and "Mark
+  2:1–12", and wrote the same line into the chatbox. At the gate did the same with "Luke
+  7:11–17". Into the deep and Peace, be still open with their card alone.
+- **After:** all four open with the card alone; the notice and the chat line are gone from
+  the second and third.
+- **Seen:** on the dev server at 1280×800 from the living Capernaum save, walked into the
+  gathering house and chose "Witness the account in the house": before, the notice stood at
+  the top left over the scene from about a second in, beside the card; after, no notice
+  showed in the first 4 seconds and the chatbox kept its last line.
+- **Test:** `tests/unit/notice-stops.test.ts` "lets each Gospel account open with its title
+  card alone" expects no notice for any of the four ways in. On the old code the roof's
+  gave "Through the roof · Mark 2:1–12".
+
+## At the supply rack, a supply in hand is offered only back · 2026-12-19
+
+- **Before:** arriving at Leah's supply rack with the folding screen in hand, the work
+  panel offered "Carry the mat", "Carry the water" and "Carry the screen", each disabled,
+  and under each the same two sentences: "You are carrying the screen. Set it at your
+  resting place or return it to the rack first." The screen's own way back stood last. The
+  rack's window did the same, and added "Find the return point", a button that walked the
+  traveler to the rack they stood at.
+- **After:** the screen in hand is not offered again; its "Return the screen to the rack"
+  stands beside the mat and the water. A reason shared by several actions is said once,
+  under them all, in the work panel and in the window alike. At the rack the window no
+  longer sends the traveler to find it. The action tray follows the same rule.
+- **Seen:** rendered the rack's window from the supply-on-the-road save with the traveler
+  at the rack. Then, on the dev server at 1280×800 and on a phone at 412×915, walked from
+  the road to the farm and to the rack with the screen in hand: the panel shows the mat, the
+  water and the return, then the reason once. Searched every window of every fixture save
+  for a sentence said twice in one window; this was the only one.
+- **Test:** `tests/unit/galilee.test.ts` "at the supply rack, offers the screen only back,
+  and says its reason once" checks the window, the work panel and the tray. On the old code
+  it found "Carry the screen" offered.
+
+## The tables say where they stand, and none is "chosen" too soon · 2026-12-19
+
+- **Before:** until a table was chosen with Hannah, the courtyard's and the bakehouse's
+  windows opened word for word alike: "A plain table offers a place to share bread and
+  water. Hannah can help you choose where to prepare a welcome." Beneath it each said "Bring
+  bread to the table you chose with Hannah." before any table had been chosen, or the story
+  even begun, and the jug's shelf in the bakehouse sent the jug on "to your chosen table".
+- **After:** the courtyard's is "A plain table out in the courtyard, under the open sky."
+  and the bakehouse's "A plain table indoors, a few steps from Hannah's oven.", each
+  followed by the offer to share bread and water. Until one is chosen, the note reads
+  "Choose a table with Hannah in her bakehouse first, then bring bread to it.", and the jug
+  waits "Once a table is chosen with Hannah". Once one is, the other table still says "You
+  chose the courtyard table…" and the jug goes "to your chosen table", as before.
+- **Seen:** compared the opening lines of every neighbourhood window by the share of words
+  they hold in common; the two tables were the only pair to match outright, apart from the
+  boat at its three landings. In game from the interrupted walk, before the table story is
+  begun, the courtyard table's window shows the new line and the new note. Every window of
+  every fixture save was then searched for "chosen" or "you chose" said of a table or a
+  resting site not yet chosen; only the jug's shelf remained, in three saves.
+- **Test:** `tests/unit/table-objective.test.ts` "says where each table stands while the
+  choice between them is open" and "asks for a table to be chosen before speaking of the one
+  chosen". On the old code the first found the two lines equal and the second found "you
+  chose". `tests/e2e/campaign.spec.ts` passes on both projects.
+
+## The way into the roof's account reads as a plain line · 2026-12-19
+
+- **Before:** the button that opens Chapter II read "Witness Through the roof", its title
+  capitalised in the middle of the line. The other ways in name the account by where it
+  happens or who wrote it: "Witness the account on the lake", "Witness Mark's account",
+  "Witness Luke's account".
+- **After:** "Witness the account in the house", as the first chapter's is "on the lake".
+  "Mark's account" was not used, as it already opens the storm.
+- **Seen:** counted every answer and action label in the content; this was the only one to
+  quote a chapter's title. The house viewpoint's window, rendered from the neighbourhood
+  state, holds a button reading "Witness the account in the house".
+- **Test:** `tests/unit/campaign.test.ts` "names each way into a Gospel account in a plain
+  line, not by its chapter’s title" holds that no Witness label on the neighbourhood, road
+  or lake contains a chapter title. On the old label it found "Through the roof".
+
+## Every memory in the journal has a title of its own · 2026-12-19
+
+- **Before:** the first errand's close and the trust reflection were both titled "An
+  invitation to trust". A traveler who chose that reflection found two memories under one
+  heading in the journal, one about the errand and one about Simon's answer.
+- **After:** the errand's close is "A first errand done". The reflection keeps its title,
+  which is one of the three the traveler chooses between.
+- **Seen:** grouped every journal entry by title; this was the only pair of the 165
+  entries. All three fixture saves that finish the first chapter hold the errand's close.
+- **Test:** `tests/unit/episode.test.ts` "gives every journal entry a title of its own"
+  found `reflection-trust` and `complete` under one title on the old entries.
+  `tests/e2e/journey.spec.ts` "a traveler completes the chapter, saves, reloads, and
+  exports" reads the new heading in Memories.
+
+## Dalia's remarks are her own · 2026-12-19
+
+- **Before:** Dalia, by the cove, said "Mind the wet rocks." overhead, a word from the water
+  tender's greeting in Capernaum, "Mind the wet stones."
+- **After:** she says "Driftwood burns bright, but fast.", of the fisherman's driftwood fire
+  that burns in the cove, which her line after the traveler's visit already invites them to
+  sit by.
+- **Seen:** compared every overhead remark and every greeting from a neighbor without a name
+  by the share of words they hold in common. Dalia's and the water tender's shared 60%. The
+  next closest pairs, at 50%, are different news in one shape ("The olives are heavy this
+  year." and "The figs are early this year.") and two greetings.
+- **Test:** `tests/unit/chatter.test.ts` "gives each neighbor remarks of their own, not a
+  near copy of another’s" holds every pair under 60% shared words. On the old lines it
+  received 0.6 for "Mind the wet rocks." and "Mind the wet stones."
+
+## The boat is told by where it waits · 2026-12-19
+
+- **Before:** the boat read "A wooden boat with broad seats, waiting beside the landing."
+  at Capernaum, among the reeds and in the cove alike. The house's door read "The doorway
+  back out to the lanes." and the bakehouse's "The door back out to the lanes."
+- **After:** Capernaum's boat keeps its line. Among the reeds it is "tied up among the
+  reeds", and in the cove "rocking gently in the cove". The bakehouse door adds "The smell
+  of bread follows you." The four channel stones, which are one piece turned four ways, and
+  James and John, each named beside his brother, keep their parallel lines.
+- **Seen:** compared every character and place Examine line with every other by the share
+  of words they hold in common: the three boats and the four channel stones matched word
+  for word, the doors shared 71%. In game from the cove-berthed save, Examine on the boat
+  wrote "A wooden boat with broad seats, rocking gently in the cove." in the chatbox.
+- **Test:** `tests/unit/examine.test.ts` "tells one thing in several places by where it is,
+  and two doors apart" expects three boat lines, the reeds and the cove named, and the doors
+  under 60% shared words. On the old lines it found one boat line.
+
+## A homecoming's answers stand in view under the speech · 2026-12-19
+
+- **Before:** a neighbour's answers are pinned to the foot of the speech, and the speech
+  stops between two lines above them. Both reached only answers standing straight in the
+  window's reading. A homecoming ("The way home"), Eliab's landing and a piece of work at
+  the spring or the resting place hold theirs in a section of their own, and there they
+  were left where the words ended. At 1024×640 Miriam's window at the familiar shore opened
+  with "Remember looking closely" focused 94 px below the fold, and nothing but scrolling
+  the speech found it.
+- **After:** answers one step in are pinned as well, and the speech is fitted to the
+  answers in sight. A piece of work can hold an empty set of answers of its own ahead of
+  the ones shown, so the fold now measures from the first set that is shown. The window's
+  "More below ↓" marks the rest of what Miriam says. Eliab's lone answer, which already
+  stood in view with the landing's plan below it, stays where it was.
+- **Seen:** random play at 1024×640 with the lake-complete save reported the focused answer
+  cut 131 of 38 px by the window's reading. On the dev server at 1024×640: the answers'
+  position was `static` and the focused answer stood at 677–714 px under a reading that
+  ended at 583 px. After the fix it was `sticky`, at 491–528 px, with both answers under
+  "Select an Option" in view. With the pin alone, a line of the speech ran under the answers
+  at 1001×560, 1024×640 and 1440×900; with the fold as well, none did at those sizes or at
+  1100×620 and 1280×720. Eliab's window measured the same before and after, apart from the
+  answers' position. Leah's window, whose work section holds the empty set, still stops
+  between two lines.
+- **Test:** `tests/e2e/connection.spec.ts` "a homecoming’s answers stand in view under the
+  speech, focused" opens the familiar shore from the lake-complete save, with the first
+  answer focused. On a desktop it checks 1024×640, 1001×560 and 1440×900, and on a phone
+  held at 844×390. It expects both answers inside the reading's visible box and no line of
+  the speech cut by them. On the old code an answer was out of view at 1024×640 and on the
+  phone. With the pin but not the fold, a line was cut at 1001×560.
+  `tests/e2e/scene-fold.spec.ts` "a neighbour’s long speech stops between two lines above
+  the answers" keeps Leah's window covered.
+
+## Each thing's Examine line is its own · 2026-12-19
+
+- **Before:** a plain oven read "A clay oven. The fire is kept low and steady, for bread.",
+  a word or two from Hannah's oven, "A clay oven, its fire kept low and steady for the
+  day's bread." The net workbench and the cart handle both ended "worn smooth by hands."
+- **After:** the plain oven is "A clay oven, a small fire glowing in its mouth.", the fire
+  drawn there, and the handle "A handcart's handle, its grip polished dark by use." Hannah's oven and the
+  workbench keep their lines.
+- **Seen:** compared every scenery line with every other Examine line by the share of words
+  they hold in common. The ovens shared 79%. The closest pair left is two cracked rocks at
+  50%, then the parallels kept on purpose (two fishing boats, two neighbours by the gate
+  and the cove).
+- **Test:** `tests/unit/scenery-examine.test.ts` "gives each thing its own line, not a near
+  copy of another thing's" holds every scenery line under 60% shared words with any other
+  Examine line. On the old lines it received 0.79 for the ovens.
+
+## A cut destination list says more waits below it · 2026-12-19
+
+- **Before:** the map's local destinations scroll inside their own box and stop on a whole
+  entry. At 1024×640 by the cove the box showed Miriam, Ezra, the fishing net and the well,
+  4 of 18 destinations, with Joel among those out of sight. A desktop in the classic frame
+  draws a stone scrollbar beside the list. A touch screen does not, nor does a Mac that
+  hides scrollbars until they are used, and there the cut read as the list's end.
+- **After:** a "More below ↓" plate hangs under the list's right edge, in the space above
+  the map's key, in the same yellow on dark stone as the window's own. It turns to "More ↑
+  ↓" partway down and "More above ↑" at the end, as the route and action cues do.
+- **Seen:** on the dev server with the lake-complete save: at 1024×640 and 1440×900 on the
+  desktop, and at 390×844 and 768×1024 on touch, the list scrolled inside its box every
+  time (208 of 934 px shown at 1024×640). The plate stood 3 px under the list and clear of
+  the key, and read "More above ↑" once the list was scrolled to its end. The browser pane
+  draws no scrollbar even for the chat log, so whether the stone scrollbar shows in a real
+  Mac browser was not observed.
+- **Test:** `tests/e2e/campaign-map.spec.ts` "a destination list cut short says more waits
+  below it", at 1024×640 and on an upright 768×1024 tablet: it reads the plate's words at
+  the top, a little way down and at the end, and its place between the list and the key. On
+  the old code no plate was found.
+
+## The way back keeps to the footer's right at a reading's end · 2026-12-19
+
+- **Before:** a window puts a lone "Return to your journey" at its footer's right. A long
+  window's "More below ↓" stands beside it and is hidden, not removed, once the reading's
+  end is in view. The way back was then no longer the footer's only child, and in the
+  desktop journal it jumped from the right edge to the left as the reader scrolled down to
+  it (561 px from the right).
+- **After:** with the cue hidden, the way back stays 20 px from the footer's right edge, as
+  it stood beside the cue.
+- **Seen:** on the dev server at 1024×640, journal with the lake-complete save: the button
+  stood 20 px from the right at the top and 561 px from it at the end. After the fix it
+  stood 20 px from the right at both. On phones at 390×844 and 844×390 it already stayed
+  right, under the phone layout's own rule.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "the way back keeps to the footer’s right
+  at the end of a long reading" scrolls the journal to its end and compares the button's
+  distance from the footer's right edge. On the old code it received 561 for 20.
+
+## The first chapter's notice ends with a full stop · 2026-12-19
+
+- **Before:** accepting Simon's request raised "Chapter begun · A place by the water", the
+  one notice in `src/content/notices.ts` without a full stop. Its neighbours in the game
+  messages, "Supplies delivered · Jesus is waiting by the water." and "Village story begun
+  · An ordinary morning. …", end as sentences do.
+- **After:** "Chapter begun · A place by the water."
+- **Seen:** listed every string in the source that carries a "·" mark. Labels, captions and
+  save statuses go without a stop, and every notice ends with one, except this one. The
+  new wording has been checked only by the unit test.
+- **Test:** `tests/unit/notice-stops.test.ts` plays the first morning (accept, collect
+  both, deliver, listen) and expects each notice to end with ".", "?" or "!". On the old
+  wording it did not find "Chapter begun · A place by the water.".
+
+## A side story's tracking notice names it after the mark · 2026-12-19
+
+- **Before:** tracking a side story raised "A way together is now tracked." The story's
+  title led a sentence of its own, where every other notice that names a story puts the
+  title after a mark: "Chapter begun · A place by the water", "Main story tracked · Through
+  the roof."
+- **After:** "Story tracked · A way together.", in step with the main story's notice.
+- **Seen:** on the dev server, random play on an upright 768×1024 tablet (living Capernaum,
+  pouch carried) raised the old notice over the journey map's footer. The new wording has
+  been checked only by the unit test.
+- **Test:** `tests/unit/track-label.test.ts` "names a side story after its mark, as it
+  names the main story" tracks a side story and the main story in the living Capernaum
+  save and reads each notice. On the old wording it received "An ordinary morning is now
+  tracked.".
+
+## Examine names the thing a way or a door is · 2026-12-19
+
+- **Before:** a way out of a region or a door is named as its own action, so its first
+  option reads "Continue to the road". Examine took the same name, and Choose Option offered
+  "Examine Continue to the road", "Examine Enter the gathering house" and "Examine Enter
+  Hannah's bakehouse": an action where a classic menu names the thing looked at.
+- **After:** Examine names the way or the building: "Examine Way to the road", "Way to
+  Nain", "Way to the lanes", "Gathering house", "Hannah's bakehouse". The first option still
+  reads as the action.
+- **Seen:** on the dev server at 1440×900, right-clicking every visible label in five saves
+  (arrival, Galilee complete, the cove, the road investigation, living Capernaum) and
+  listing the entries: before, the four gateways above read as actions after Examine;
+  after, as things. Three labels that answered only "Walk here" in that sweep had moved
+  between being measured and being clicked (Neri walks); right-clicking a label uses its own
+  place.
+- **Test:** `tests/unit/interaction-verb.test.ts` "the thing Examine names" (every gateway
+  in the content) and `tests/e2e/classic-interface.spec.ts` "Examine names the thing a way
+  or a door is, not the action its name says" (fails on the previous code).
+
+## The journal's own buttons share one height with a mouse · 2026-12-19
+
+- **Before:** on the desktop, "Browse all stories" at the foot of Your journey stood 44 px
+  tall, 9 px taller than Journey recap and Replay Gospel scenes above it, since the
+  overview gave its buttons a finger's 44 px on every screen.
+- **After:** the overview's buttons are 44 px where a finger works them, and with a mouse
+  they stand as the journal's other buttons do.
+- **Seen:** on the dev server at 1440×900 with the completed Galilee save, by eye in a
+  screenshot of the journal, before and after.
+- **Test:** `tests/e2e/tap-targets.spec.ts` "the journal's own buttons share one height with
+  a mouse, and are 44px for a finger" (desktop fails on the previous styles by 9 px; the
+  phone keeps 44 px).
+
+## A dialogue's way into its work is 44 px · 2026-12-19
+
+- **Before:** a dialogue that leads to work in the world ends with "Work in the world" after
+  its answers. That button is drawn in the dialogue rather than a window, so the touch
+  layout's 44 px rule for a window's buttons missed it: 35 px tall on every touch screen.
+- **After:** a dialogue's secondary buttons are 44 px wherever a finger works them, as a
+  window's are.
+- **Seen:** found by random play with the tap-size check at 740×360 in the spring channel
+  save (135×35). Also seen in that run and left as it is: pressing "Release a little water"
+  in the wide phone's action column brings the answer in above it, which scrolls the
+  column to the top and cuts the pressed button with a "More below" cue; the 115 px column
+  cannot hold both, and the answer is read first by design.
+- **Test:** `tests/e2e/tap-targets.spec.ts` "a dialogue's way into its work is 44px" (phone
+  project, at the supply basket, at 390×844, 740×360 and 768×1024; fails on the previous
+  styles at 35 px).
+
+## In a scene, a gesture's answer stands at the Emotes panel's foot · 2026-12-19
+
+- **Before:** outside a scene, a notice an open side panel would cover stands at the panel's
+  foot. A scene was left out, and its notices stand under the top bar, where an upright
+  phone hangs the Emotes panel: at 390×844 in the lake scene, "You can't do that right
+  now." lay across the panel's heading and its first row of gestures.
+- **After:** a scene's notice is taken in by the panel too, at its foot, as anywhere else;
+  a tap puts it away. On a phone held wide the panel stands right and the notice left, as
+  before.
+- **Seen:** on the dev server in the lake scene, Wave with Emotes open: before, the notice
+  over the heading at 390×844 (random-play screenshot, and in two more scene saves); after,
+  at the panel's foot at 390×844 and 320×568, and where it was at 844×390, 667×330 and
+  768×1024, where the panel did not cover it.
+- **Test:** `tests/e2e/emotes.spec.ts` "in a scene, a gesture's answer stands at the Emotes
+  panel's foot, clear of its heading" (fails on the previous code).
+
+## A place's narration has a 44 px cross, as a neighbour's talk has · 2026-12-19
+
+- **Before:** on a touch screen a neighbour's conversation had a 44 px cross, but a place's
+  narration ("At the village well") kept the 34 px one.
+- **After:** every dialogue's cross is 44 px wherever a finger works it.
+- **Seen:** found by random play with the tap-size check at 1024×768, 390×844 and 844×390; on
+  the dev server the well's narration now has a 44×44 cross at 390×844, 844×390 and
+  768×1024, sitting in the header beside the title (screenshot).
+- **Test:** `tests/e2e/tap-targets.spec.ts` "a place's narration has a 44px cross, as a
+  neighbour's talk has" (fails on the previous styles at 34×34).
+
+## What a finger presses is 44 px, upright and held wide · 2026-12-19
+
+- **Before:** four kinds of control stood under the 44 px the touch layout keeps everywhere
+  else. The nearby action ("Talk to Leah") was 42 px on every phone: its 44 px rule is read
+  before the sheet that sets 42 px. The journal's tabs, the story filters and the map's tabs
+  were 40 px on a phone held wide (844×390), where the 44 px rule stopped at 699 px of width.
+  The way to a place on the journey map was 40 px, and a neighbour's answers, with the lone
+  "Tap here to continue", were 42 px. On a tablet (768×1024) a story's buttons in the journal
+  (Open story, Track this story, Follow the path) were 42 px, and so was the quest card's way
+  back to another story.
+- **After:** each is 44 px on a narrow screen, a short one, or any screen a finger works. The
+  desktop frame with a mouse keeps its sizes.
+- **Seen:** on the dev server with a touch phone emulated at 390×844 and 844×390, a sweep
+  listing every shown, enabled control under 44 px in the frame, the steps, Emotes, each
+  journal tab, an opened story, the satchel, both maps, settings, messages, help and a
+  conversation: before, the controls above; after, none, on three saves (Galilee complete,
+  the road investigation, carrying bread), and the same sweep at 768×1024, 1024×768, 1180×820,
+  360×640 and 932×430. The settings checkboxes are 24 px boxes inside 56 px labels and were
+  left as they are. Not tried on a real phone or tablet.
+- **Test:** `tests/e2e/tap-targets.spec.ts` "what a finger presses is 44px on a phone, upright
+  and held wide, and on a tablet" (phone project; fails on the previous styles at the nearby
+  action, and at the story's buttons before the second fix) and "the quest card's way back to
+  another story is 44px on a tablet" (fails on the previous styles at 242×42; that one was
+  found by random play with the same check).
+
+## What is within reach rises above an open side panel clear of the camera's buttons · 2026-12-19
+
+- **Before:** on the classic frame under 1320 px wide, what is within reach rises above an
+  open side panel, and the panel is sized so both fit under the minimap. The sizing allowed
+  for the one-line nearby action. At the sheltered cove's berth, at 1100×680, the list of what
+  is within reach (its heading and "Board the boat", 94 px) rose 21 px into the camera's
+  buttons, which stood across its top corner, with Emotes, Music or Rest open.
+- **After:** the open panel gives up the height the list overruns by (29 px here, never
+  leaving itself less than 170 px), so the list stands 8 px under the camera's buttons. If
+  there were still no room the list would step away, as what a side panel covers does. The
+  height comes back when the panel closes or the list shortens.
+- **Seen:** on the dev server at 1100×680 with the berthed save: before, the list at 186 to
+  280 over a cluster ending at 207 (screenshot); after, the list at 215 to 309, the panel 317
+  tall and scrolling its last row, for each of the three tabs; closed again, the list back at
+  the frame's foot and the panel's height restored; with the satchel docked the list is not
+  shown and nothing is given up. Found by random play with an overlap check. The step-away
+  for a list too tall to fit at all was not seen: no save here raises one.
+- **Test:** `tests/unit/under-side.test.ts` (the height given up) and
+  `tests/e2e/emotes.spec.ts` "what is within reach rises above an open side panel clear of the
+  camera's buttons" (desktop project; fails on the previous code with the list over the
+  camera's buttons).
+
+## A story filter pressed part-way down the journal stays under the pointer · 2026-12-19
+
+- **Before:** the Stories page of the journal has its filters (All, Active, Available,
+  Completed) 156 px down the page, 204 to 252 px on an upright phone. A reader who had scrolled
+  them up to the head of the window and pressed one was sent back to the top of the page: the
+  filter just pressed jumped 136 to 232 px down from under the pointer, and at 667×330 ended
+  31 px of its 44 below the window's foot. Pressing the filter already chosen did the same.
+- **After:** a filter chosen on the page in hand changes the list under the filters and leaves
+  the page where it is. Another part of the journal still opens at its head.
+- **Seen:** on the dev server with the road-investigation save at 1440×900, 1000×600, 667×330,
+  390×844 and 844×390, each of the four filters pressed with the row scrolled to 20 px under
+  the window's head: before, the page at 0 after every press; after, the page and the row
+  where they were, except at 1440×900 where the Active and Completed lists are shorter than
+  the window and there is nothing to scroll. Found by random play with a check that a pressed
+  control stays in sight. The story drop-down beside the filters shares the change; it and
+  a press that leaves the button unfocused (a finger's tap in Safari) were tried by the test
+  only, in Chromium.
+- **Test:** `tests/e2e/journal-refresh.spec.ts` "a story filter pressed part-way down the
+  journal stays under the pointer" (both projects; fails on the previous code at its first
+  press).
+
+## Opening the steps on a phone held wide keeps Hide steps in sight · 2026-12-19
+
+- **Before:** on a phone held wide the quest card has to scroll once its steps are open. The
+  steps open above the toggle that opened them and pushed it under the card's foot: at 667×330
+  Hide steps lay 96 px below the card's last visible line (138 px at 568×320, and all but 8 px
+  of it at 932×430), holding the keyboard out of sight, in a card with nothing to say that it
+  scrolls. The card already kept a pressed control in sight, but only while a notice was
+  showing, and never on a wide phone.
+- **After:** the card's own page moves to bring the toggle just pressed to its foot: the
+  steps, Follow the path, Choose a story and Hide steps are all in sight, and the card's
+  heading is what scrolls off. The frame does not move.
+- **Seen:** on the dev server with the sailing save at 667×330, 844×390, 740×360, 932×430 and
+  568×320: before, the toggle outside the card's visible page at every size; after, inside it
+  at every size, still there 2.5 s later, and Hide steps closing the card again. Screenshot at
+  667×330. Found by random play with a focus check. Not tried with a notice showing at the
+  same moment, nor on the two other chapters' longer step lists.
+- **Test:** `tests/e2e/quest-focus.spec.ts` "opening the steps on a phone held wide keeps Hide
+  steps in sight" (three sizes, both projects; fails on the previous code at 667×330).
+
+## The frame never scrolls under a reading brought into view · 2026-12-19
+
+- **Before:** on a phone held wide (844×390), during Tamar's investigation, "Review the clues"
+  on the quest card opened the journal and scrolled the whole document up 114 px: the frame's
+  top went off the screen, the journal's heading with it, and the bottom third of the screen
+  showed the bare page behind the game. Nothing but a reload brought it back. The cause: words
+  kept for a screen reader far down the journal's page were placed against the window rather
+  than the page inside it, so they lay at y=571 on a 390 px screen and gave the document 181 px
+  to scroll; bringing the clues into view then moved the document as well as the page.
+- **After:** those words are held at the corner of whatever positions them, so nothing lies
+  below the screen and the document has nowhere to scroll. (A first version also cut the game
+  off at the screen's edge with `overflow: clip`; CI showed that this stopped Chrome fetching
+  the lazily loaded faces further down the journal's People list before they were reached,
+  and it was taken out again.)
+- **Seen:** on the dev server at 844×390 with the road-investigation save: before, scrollY 114
+  and the document 571 px tall (screenshot); after, scrollY 0, the document 390 px tall, the
+  clues' heading at the top of the journal's own page. Found by random play with a
+  page-scroll check. Not tried in Safari.
+- **Test:** `tests/e2e/frame-still.spec.ts` (both projects; fails on the previous styles with
+  the frame scrolled 114 px).
+
+## Home, End, Tab and the windows' keys work in every Choose Option menu · 2026-12-19
+
+- **Before:** the game has two Choose Option menus. The world's (right-click on the ground, a
+  person, a place) took Home and End to its first and last line, closed on Tab, and closed
+  before a window's key (J, I, M, ?, F3) opened its window. The other (the compass, the run
+  and map orbs, things in the satchel) ignored Home and End; Tab walked out of it, so two
+  presses left focus on the game's title with the menu standing open behind it; and J opened
+  the journal with the menu still drawn over it.
+- **After:** both answer the same keys. Home and End go to the first and last line; Tab and
+  Shift+Tab put the menu away and go on from the control that raised it; a window's key puts
+  the menu away first, and closing the window gives the keyboard back to that control.
+- **Seen:** on the dev server at 1440×900 with the menu key on the run orb and the compass:
+  before, End and Home left focus where it was, Tab ×2 left the menu open with focus outside
+  it, and each of J, I, M, ? and F3 left one menu showing over its window; after, End went to
+  Cancel and Home to the first line, Tab closed the menu and went on to the camera's buttons,
+  Shift+Tab closed it and stepped back to the map button, and the five keys each opened their
+  window with no menu left. Not tried on a thing in the satchel by hand (the satchel's own
+  spec passes).
+- **Test:** `tests/e2e/compass-menu.spec.ts` "Home, End, Tab and the windows' keys work in the
+  compass menu as they do in the world's" (desktop project; fails on the previous code at
+  End).
+
+## Tab goes from a side panel's tab straight into the panel · 2026-12-19
+
+- **Before:** the Emotes, Music and Rest panels hang under their tabs but are written elsewhere
+  in the page. A keyboard player who opened one with Enter and pressed Tab went on to the
+  other tabs, the quest card and every name in the world first: 14 presses to the first
+  gesture at 1440×900, 13 to the first tune, 12 to Rest for now, 6 to 10 on smaller screens.
+- **After:** while a side panel is open, Tab reads it as standing straight after its tab. One
+  press enters it, Shift+Tab comes back to the tab, Tab from its last control goes on to the
+  next tab, and the panel is passed over where the page wrote it. Closed, the page's order
+  is untouched.
+- **Seen:** on the dev server at 1440×900, 900×600, 390×844 and 844×390: one press from each
+  tab the size shows into its panel, all 14 gestures, 9 tunes and the Rest button visited in
+  order with a focus ring, none clipped or covered, then on to the next tab; Escape closing
+  the panel with focus back on its tab. Not tried with a screen reader.
+- **Test:** `tests/unit/under-side.test.ts` (the order, both ways, both ends) and
+  `tests/e2e/emotes.spec.ts` "Tab goes from a side panel's tab straight into the panel, and
+  on to what follows the tab"; the browser test fails on the previous code at its first Tab.
+
+## A scene's reading steps away from a side panel opened in its place · 2026-12-19
+
+- **Before:** a Gospel scene leaves the frame's tabs in use. On the desktop frame and on a
+  phone held wide the Emotes, Music and Rest panels opened underneath the scene's reading:
+  at 1100×680 the reading covered 302×342 of the 330×346 panel, the tab lit and a strip
+  showed at the screen's edge, so the door out of the game was out of reach mid-scene. Any
+  later change of state also closed a panel the reader had opened.
+- **After:** the reading joins the pieces that step away whole while a side panel touches
+  them. Only a scene's beginning puts the side panels away. Escape closes the panel and gives
+  the keyboard back to the scene's Continue.
+- **Seen:** on the dev server at Nain's gate, two desktop sizes and two phone sizes: each tab
+  the size shows, a gesture (refused in a notice), a tune chosen from Music, 2.5 s of waiting
+  with the panel still open, Escape, then Enter going on to the next scene. At 390×844 the
+  two do not touch and both stayed in sight. Screenshots at 1100×680 and 844×390. Found by
+  random play with an overlap check.
+- **Test:** `tests/e2e/emotes.spec.ts` "a scene's reading steps away from a side panel opened
+  in its place, and Escape goes back to the reading". It fails on the code before this change.
+
+## A notice the Emotes panel would cover stands at the panel's foot · 2026-12-19
+
+- **Before:** a gesture refused with full hands answers "Your hands are full." in a notice. On
+  a phone held wide the open panel covers the column notices stand in: at 667×330 and 568×320
+  the notice was wholly underneath the gestures, at 740×360 mostly. On an upright phone short
+  enough for the sheet to pass the middle of the screen (320×568, 360×640, 600×430) the sheet
+  counted as part of the foot and lifted the notice onto the toolbar's tabs.
+- **After:** a notice an open side panel lies over stands at the panel's foot, inside its
+  frame, as a window keeps its notices; a tap puts it away, and closing the panel sends it
+  back to its own place. A sheet hung from the tabs no longer lifts a notice.
+- **Seen:** on the dev server carrying water in Capernaum, Wave with the panel open at five
+  desktop and nine phone sizes: the notice stood at the panel's foot at 320×568 and the four
+  wide sizes, below the sheet at 360×640, 390×844 and 600×430, and where it always did at the
+  others. Screenshots at 667×330 and 320×568. Not tried: the Music and Rest panels, which a
+  phone does not show.
+- **Test:** `tests/e2e/emotes.spec.ts` "a notice the Emotes panel would cover stands at the
+  panel's foot, and keeps off the tabs". It fails on the code before this change.
+
+## A task's panel steps away from a side panel opened in its place · 2026-12-19
+
+- **Before:** a task's panel (the resting place, the scoop rack) leaves the frame in use, so
+  the Emotes, Music and Rest tabs still open their panels. On the desktop frame the panel
+  opened underneath the task's panel: at 1100×680 the task covered 314×342 of the 330×346
+  panel, the tab lit and a 16px strip showed past the task's edge. Escape then closed the
+  task and left the covered panel open.
+- **After:** the task's panel joins the pieces that step away whole while a side panel
+  touches them. Escape and Back close the side panel first; the task's panel returns.
+- **Seen:** on the dev server at the unfinished resting place, three desktop sizes and three
+  phone sizes: tab, a gesture, Escape, the tab twice, Music then Back (desktop), and Escape
+  twice more. The task stepped away at every size but 390×844, where the two do not touch
+  and both stayed in use. Screenshot at 1100×680. Found by random play with layout checks.
+- **Test:** `tests/e2e/emotes.spec.ts` "a task's panel steps away from a side panel opened in
+  its place, and Escape closes the side panel first". It fails on the code before this change.
+
+## The nearby action steps away from an Emotes panel that reaches it · 2026-12-19
+
+- **Before:** on a phone held wide the open Emotes panel reaches the middle of the screen,
+  where the nearby action stands. At 740×360 it covered 116 of the prompt's 166px, and since
+  the panel grew to four gestures a row it clipped 44px of it at 844×390 as well.
+- **After:** the nearby action, the action tray and the route bar join the pieces that step
+  away whole while a side panel touches them, and return when it closes.
+- **Seen:** on the dev server beside Leah at the roadside farm, 13 sizes on both projects: the
+  prompt was hidden at 844×390, 740×360, 667×330 and 568×320 and shown everywhere else, and
+  nothing stayed hidden after closing. Screenshot at 844×390.
+- **Test:** `tests/e2e/emotes.spec.ts` "the nearby action steps away from an Emotes panel that
+  reaches it". It fails on the code before this change.
+
+## A damaged save is told as the file's fault, not as something to try again · 2026-12-19
+
+- **Before:** the importer's lake, landing, spring and way-home checks each word their own
+  complaint ("This save contains inconsistent lake travel or Gospel progress.") but threw it
+  as a bare error, and only errors written for the player are shown. A save damaged in any of
+  those parts, or one afloat with a damaged position, was answered with "Something went
+  wrong. Please try again." Trying the same file again never helps.
+- **After:** those four complaints reach the player as written, and a damaged position is
+  named as one before the road and the lake are asked about it.
+- **Seen:** on the dev server, a copy of the afloat fixture with its position set to words was
+  refused with "This save contains invalid progress or a damaged player position." Eight
+  other broken files (not JSON, empty, an array, a newer version, too large, cut short, a
+  picture, an unknown region) already had clear messages and still do.
+- **Test:** `tests/unit/told.test.ts` "tells every damaged save as a save's fault" names the
+  five messages, then removes or replaces each part of all 47 fixture saves, and each piece of
+  each part in four of them, and requires that none is answered with the generic line. It
+  fails on the old importer.
+
+## A journey that replaces another starts its chat afresh · 2026-12-19
+
+- **Before:** the chatbox and Messages are kept for the play session, and a journey begun,
+  loaded or imported over one under way kept the other's lines above its own. A journey
+  imported on the Galilean road still read "Welcome to Capernaum. Speak with Simon by the
+  boats to begin." in its chatbox, a finished journey's congratulations stood over a new
+  one's first line, and the unread count carried across.
+- **After:** when a journey replaces one already under way (a new journey, a loaded slot or
+  an imported file), the chatbox, Messages and the unread count begin again, as a new login's
+  do. The first journey of a session keeps anything said before it began. Resting already
+  reloads the page, so it was never affected.
+- **Seen:** on the dev server, three fixture saves (the road, the cove, the way home) imported
+  one after another over a new journey: each chatbox read "Welcome to The Way." and its own
+  "Your imported journey is ready" line only. Loading a slot was not tried by hand; it takes
+  the same path through the code, and the new journey is covered by the browser test.
+- **Test:** `tests/unit/messages.test.ts`, and `tests/e2e/messages.spec.ts` "a journey that
+  replaces another starts its chat and Messages afresh". The browser test fails on the old
+  code, which kept three lines of the replaced journey.
+
+## What an open side panel lies over steps away whole · 2026-12-19
+
+- **Before:** hung from the tabs of a small window (640×480), the Emotes panel covered the top
+  175px of the minimap's 216 and cut the camera's lower row of buttons through the middle. On
+  a phone held wide it covered all but a 10px sliver of the minimap, and its last gestures,
+  "Yes" and "No", lay a scroll away under the panel's foot. A 600×430 window's sheet left the
+  last 24px of the quest card showing beneath it.
+- **After:** whatever an open side panel touches (the quest card; the minimap with its orbs
+  and the camera's frame) is not drawn while the panel is open, and returns when it closes or
+  the window gives it room. On a screen up to 420px tall the gestures stand four to a row, and
+  five up to 365px, so all fourteen are in sight at once.
+- **Seen:** on the dev server at 21 sizes from 320×568 to 1100×560, no piece of the frame was
+  left partly under a panel and every piece returned on closing; screenshots at 640×480,
+  600×430, 844×390 and 568×320. At 568×280 the panel still scrolls by one row. On tablets
+  (700 to 1000px wide) the minimap was already wholly under the panel; nothing changes there
+  to the eye. Not tried on a real phone.
+- **Test:** `tests/unit/under-side.test.ts`, and in `tests/e2e/emotes.spec.ts` "what an open
+  Emotes panel lies over steps away whole, and a wide phone shows every gesture" (six sizes,
+  both projects). The browser test fails on the old code.
+
+## The journal stops growing on a tall monitor · 2026-12-19
+
+- **Before:** on desktop the journal is nine tenths of the screen's height, so that it keeps
+  one size from tab to tab. On a 2560×1440 or 3440×1440 monitor that made a column 900 by
+  1,296px, taller than any classic window, with the first page ending about 300px above the
+  foot.
+- **After:** the window stops at 1,000px tall and stands in the middle of the screen. Up to a
+  1080p screen nothing changes (810px at 1440×900, 972px at 1920×1080).
+- **Seen:** the journal's first page at 2560×1440 and 3440×1440 on the dev server: the page
+  fills the window to its "About these stories" note, and longer tabs scroll inside as before.
+  No monitor of that size was at hand; these are browser windows of that size at one device
+  pixel per CSS pixel.
+- **Test:** `tests/e2e/window-clearance.spec.ts` "the journal keeps one size from tab to tab
+  and stops growing on a tall monitor" walks the five tabs at four screen sizes. It fails on
+  the old stylesheet (1,296px at 1440p).
+
+## The side panels are stone, and a phone's Emotes cover the quest card whole · 2026-12-19
+
+- **Before:** the Emotes, Music and Rest panels let the pointer through wherever they had no
+  button: 24%, 84% and 90% of their area on the desktop frame. A click on the word "Emotes",
+  on a line of the Rest panel or in the seam between two gestures walked the traveler to the
+  ground under the panel, and the wheel over the Music list turned the camera. On a phone the
+  Emotes panel hung from the tabs over the right of the quest card, cutting "A place by the
+  w…" and "Fol…" mid-word; a tap between two gestures pressed "Choose a story" or "Show steps"
+  beneath. A place's plaque, still standing after arrival, lay over the lower gestures.
+- **After:** the three panels take the pointer, as the bars, tabs and chatbox have since the
+  15th. On a screen under 640px wide (and taller than 420px) the Emotes panel is a sheet of
+  the quest card's own width, five gestures to a row at 390px and four at 320 to 360px, so
+  the card is covered whole and the panel is 222px tall where it was 347. A side panel opened
+  while the plaque stands moves the plaque clear.
+- **Seen:** on the dev server, a sweep of every third pixel of each open panel reached nothing
+  beneath it (it reached the canvas on 3,012, 10,440 and 11,166 of 12,426 points before); a
+  click on the Emotes title left the traveler standing; the sheet at 320, 360, 390, 430 and
+  600px wide. The Music list's wheel was not tried by hand: nine tracks do not overflow it.
+- **Test:** `tests/e2e/classic-interface.spec.ts` (the solid-surfaces case now opens each side
+  panel) and two new cases in `tests/e2e/emotes.spec.ts`. Each fails on the old code.
+
+## A slow first install still fetches the rest of the game · 2026-12-18
+
+- **Before:** twenty seconds into a journey the page asks the offline worker to fetch the
+  places not yet visited. If the worker was still installing then, as it can be on a slow
+  line now that it starts only once the title is up, the request was dropped and not made
+  again that visit: the game stayed kept only "as far as the places you have visited" until
+  the next one.
+- **After:** a request made before the worker is ready is remembered and sent when it is.
+- **Seen:** not in a browser; a slow install is not something the local server reproduces.
+  This rests on the unit test.
+- **Test:** a new case in `tests/unit/offline.test.ts`, which finds nothing sent on the old
+  code.
+
+## A small phone held wide keeps the quest card's links on one line · 2026-12-18
+
+- **Before:** in a wide window under 700px and no taller than 420px, the closed quest card
+  gave "Choose a story" and "Show steps" half the card each. Under 600px wide "Show steps"
+  stood on two lines, and at 568 by 320 "Choose a story" did too. A desktop browser zoomed to
+  250% lands in the same layout.
+- **After:** each link takes the width of its own words and the toggle's side padding is 2px
+  there, so the pair share one line down to 568px. Narrower than that they wrap as before.
+- **Seen:** the card at 568 by 320, 576 by 360, 640 by 360 and 699 by 400 on the dev server:
+  one line each, the toggle still at the far edge under the story count.
+- **Test:** a new case in `tests/e2e/quest-focus.spec.ts`, which reads two lines for each
+  link on the old stylesheet.
+
+## An exported journey is named for the player's own day · 2026-12-18
+
+- **Before:** the exported file took its date from the universal clock. A journey exported at
+  half past nine on the evening of the 18th in Chicago was named
+  `the-way-journey-2026-12-19.json`, beside a slot that read "Dec 18, 9:30 PM".
+- **After:** the name is dated by the device's own calendar (`persistence/export-name.ts`).
+- **Seen:** on the dev server with the browser's zone set to Chicago and to Sydney and the
+  clock held, the download was named for the 18th and the 19th, each matching its slot.
+- **Test:** `tests/unit/export-name.test.ts` (both zones; the old expression gives the 19th
+  for Chicago) and a new case in `tests/e2e/saved-when.spec.ts`.
+
+## An early save keeps its clock's leading nought · 2026-12-18
+
+- **Before:** a journey saved before ten in the morning on a twenty-four hour clock read
+  "19 Dec, 6:58". That clock writes 06:58; asking for the day and the time in one pattern
+  drops the nought. Found by CI, where the browser test for a French device ran at 06:58 UTC
+  and failed; it had passed here only because it was evening.
+- **After:** the day and the region's own short time are written apart and joined: "5 Mar,
+  06:58" on a twenty-four hour clock, "Mar 5, 6:58 AM" on a twelve hour one.
+- **Seen:** the slot in Settings on a production build with the device set to fr-FR and to
+  ar-EG and the page's clock held at 06:58, on both projects.
+- **Test:** a new case in `tests/unit/when.test.ts`, which fails on the old code ("5 Mar,
+  9:07"); `tests/e2e/saved-when.spec.ts` now holds the clock at an early hour and expects the
+  exact words, so it no longer depends on when it runs.
+
+## A phone does not enlarge the frame's text by itself · 2026-12-18
+
+- **Before:** nothing in the page said how a phone's browser should treat its text sizes.
+  Left to itself, Safari enlarges text when an iPhone is turned sideways. Every size in the
+  frame is set to the pixel and every sideways layout here was measured in emulation, which
+  never enlarges, so on a real phone those windows could hold larger words than they were
+  measured for.
+- **After:** the game and the wrong-address page set `text-size-adjust: 100%` (and the
+  `-webkit-` form Safari reads). Reading size in Settings remains the way to larger text.
+- **Seen:** only that the request is made, in Chromium on both projects. Not seen: an
+  iPhone, before or after. The iOS Simulator needs a full Xcode install, which this machine
+  does not have; this entry rests on Safari's documented behaviour, not on observation.
+- **Test:** a new case in `tests/e2e/install.spec.ts`, which reads `auto` on the old code.
+
+## A long chat line ends on a whole character · 2026-12-18
+
+- **Before:** a line said aloud is cut at eighty units, and a picture character (an emoji)
+  is two units long: one that straddled the limit was cut in half, leaving a blank box at
+  the end of the line in the chatbox and overhead.
+- **After:** `spokenLine` drops a half left at the end.
+- **Seen:** in the unit test only; not typed into the browser.
+- **Test:** a new case in `tests/unit/spoken-line.test.ts`, which fails on the old code.
+  With it, `tests/unit/pixel-face.test.ts` (three cases) guards the frame's typeface: every
+  printing character of plain English and every other character the game's own text uses
+  has a drawing in `tools/fonts/build_pixel_font.py` (all fifteen do today; checked in the
+  browser by measuring each against four fallback faces, in both weights).
+
+## A saved journey's time is in the game's language · 2026-12-18
+
+- **Before:** the time under each saved journey was written in the device's language. On a
+  device set to Arabic the slot read right to left in Arabic letters and figures
+  ("١٨ ديسمبر، ١٠:٣٠ م"), on a French one "18 déc., 22:30", on a Japanese one
+  "12月18日 22:30", each in whatever face the device fell back to, inside the English frame.
+- **After:** `ui/when.ts` writes it in English. A reader of English keeps their own region's
+  order ("Dec 18, 9:54 PM" or "18 Dec, 21:54"); anyone else gets English with their own
+  clock, twelve hours or twenty-four. Figures are always Latin, and the narrow no-break
+  space newer browsers put before PM is a plain one.
+- **Seen in the browser:** the Autosave row with the browser set to Arabic, French and
+  Japanese, before and after: "Dec 18, 10:31 PM", "18 Dec, 22:31", "18 Dec, 22:31".
+- **Then:** such a browser also offers to translate the page in place. The pixel face has
+  no accented letters (measured in the browser: é, ü, ñ and thirty more fall back to
+  another face), so a translated frame would be a patchwork, and the quoted Scripture
+  would be reworded under a caption naming the World English Bible. Both pages now carry
+  `translate="no"` and the `notranslate` hint. Not seen: a browser's translate prompt
+  itself, which automation does not raise.
+- **Test:** `tests/unit/when.test.ts` (five cases, eight scripts),
+  `tests/unit/page-language.test.ts`, and `tests/e2e/saved-when.spec.ts` (Arabic and French
+  devices, both projects), whose pattern the old text does not match.
+
+## A launcher has icons of its own · 2026-12-18
+
+- **Before:** the manifest offered a launcher the 16-pixel drawing and Apple's 180-pixel
+  square. Android asks for 192 and 512 pixels and for an icon it may cut to its own shape;
+  without them it sets a small icon inside a white disc, and a splash screen has nothing
+  large to show.
+- **After:** `icon-192.png` and `icon-512.png` (the tab icon, every pixel a whole square of
+  12 or 32) and `icon-maskable-512.png` (the dawn alone on stone that runs to every edge,
+  inside the circle a launcher always keeps), written from `favicon.svg` by
+  `tools/site/make-icons.ts` and listed in the manifest. The worker keeps them with the
+  other icons; together they weigh 6 KB.
+- **Seen:** the three pictures themselves, and each loading at its stated size from the
+  built site in the browser. Not seen: a launcher drawing them, which needs a phone. The
+  offline worker's answer to a redirected page (now passed to the browser to follow) is
+  unit-tested only.
+- **Test:** `tests/unit/favicon.test.ts` (seven new cases: each file is the crest in whole
+  squares, the manifest lists it, nothing of the dawn falls outside the kept circle, the
+  writer reads back) and the install case of `tests/e2e/install.spec.ts`, which fails on
+  the old manifest.
+
+## A shared link shows the game · 2026-12-18
+
+- **Before:** the page named a title and a description for link previews and no picture,
+  so a link to the game posted in a chat showed text alone.
+- **After:** `public/share-card.jpg` (1200×630, 106 KB): Capernaum from above as a new
+  journey opens on it, under the game's own crest, taken from the running game by
+  `tools/site/capture-share-card.ts`. `tools/site/share.ts` adds `og:image` with its size
+  and a description, `og:url`, a canonical link and the large-card hint at build, from
+  `SITE_URL`; the CI build sets that to the repository's Pages address or the `SITE_URL`
+  repository variable. A build without it names no picture rather than a wrong one. The
+  offline worker does not keep the picture.
+- **Seen:** the picture itself, and the head of a page built with and without `SITE_URL`.
+  Not seen: a preview drawn by a chat or social service, which needs the deployed site.
+- **Test:** `tests/unit/share.test.ts` (five cases: the file's stated size and weight, the
+  tags, the address handling, no picture without an address, absent from the worker's
+  lists).
+
+## Failures are told in the player's words · 2026-12-18
+
+- **Before:** whatever was thrown was shown as thrown. A place that failed to load said
+  "The region could not load its models", and any other error (a browser's own, or a
+  broken assumption in the code) put its developer's message in the notice box. The page
+  shown when the browser cannot draw the world said what was needed twice, and told a
+  player whose connection was fine to check it.
+- **After:** `game/told.ts` marks the errors written for the player (`ToldError`; a save
+  file's faults are one kind). Only those are shown as they are; anything else is logged
+  and the notice says "Something went wrong. Please try again." A place that fails to load
+  says "This part of Galilee could not load. Check your connection, then try again.", or,
+  when the browser says there is no connection, that there is none and to connect. The
+  pause page says the one thing once, keeps "Existing saves stay on this device.", gives
+  its two-line heading room on a phone, and puts focus on Try again.
+- **Seen in the browser:** the pause page with WebGL 2 withheld, desktop and phone, before
+  and after; the no-connection notice on the title on both. Not seen: a real device
+  without WebGL 2, or an unexpected error arising in play (that path is unit-tested).
+- **Test:** `tests/unit/told.test.ts` (four cases), `tests/e2e/pause-page.spec.ts` (both
+  projects) and a no-connection step in the failed-lake case of
+  `tests/e2e/episode.spec.ts`. All three assert wording the old code did not have.
+
+## The game opens without a connection · 2026-12-18
+
+- **Before:** nothing of the game was kept on the device. Added to a home screen it opens
+  in its own window, and with no connection that window showed the browser's "no internet"
+  page. The architecture notes listed offline caching as deferred.
+- **After:** the build writes `sw.js` (`tools/site/offline.ts`), a service worker that
+  keeps the page, scripts, styles, fonts and icons when it installs, keeps each model and
+  picture as the game asks for it, and on request fetches the rest (156 files) two at a
+  time. `persistence/offline.ts` registers it in production builds and asks for the rest
+  twenty seconds into a journey, unless the browser is sparing data. It cannot show an
+  older game than the network would: the page and every file with a stable name are asked
+  of the network first, and the kept copy answers only when the network fails, answers
+  badly or says nothing for four seconds; only files the build names by content answer
+  from the kept copy at once. The kept page is replaced only when a new worker installs,
+  together with the scripts it names, and a page handed back under a file's name (a
+  network's sign-in page) is never kept or served over a kept copy. Settings says when the
+  game is kept. The dev server has no worker, and the existing e2e suites block workers so
+  `page.route` still stands in for the network.
+- **Seen in the browser:** on the production build, through the test below: after one
+  visit and the fill, with the network cut, a reload showed the title with the journey to
+  continue, the journey resumed in Capernaum, all 122 models answered, and a stand-in left
+  under a picture's name came back as left while a request the worker does not handle
+  failed (so the network really was cut). Not seen: an installed home-screen window on a
+  real phone, or a deployment replacing an older one in the field.
+- **In Firefox and WebKit:** the Chromium cases cut the network with the browser's own
+  switch, which Playwright's WebKit cannot reload under. `tests/compat/offline.spec.ts`
+  instead serves the build from a second server and stops it: in both browsers the reload
+  showed the title, the journey resumed, and all 122 models answered from the device. The
+  same check passed in Chromium when run by hand.
+- **Test:** `tests/unit/offline-worker.test.ts` (thirteen cases, the written worker run in a
+  stand-in scope: install, takeover, network first, fallback on failure, bad answer and
+  silence, a sign-in page under a model's name, fill), `tests/unit/offline.test.ts` (six, the page's side) and
+  `tests/e2e/offline.spec.ts` (two, desktop and phone, with the worker let in). The offline
+  case cannot pass without the worker.
+
+## A tap is not a hover · 2026-12-18
+
+- **Before:** a touch screen keeps the last tap as a hover until something else is tapped,
+  and sixty-six rules lit a control under the pointer. On a phone the Emotes tab tapped
+  shut stayed at `rgb(92, 76, 51)`, nearly its open fill, where a tab at rest is
+  `rgb(59, 50, 37)`; a toolbar tab, a stone button or a link under the last tap stayed lit
+  the same way. Only the dialogue's answers were guarded.
+- **After:** the build keeps hover styles to screens where something can hover, and where
+  nothing can, gives the same look while a finger is down. `tools/site/hover-capable.ts` is
+  a PostCSS plugin, named in `vite.config.ts`, that moves a rule's plain `:hover` selectors
+  under `@media (any-hover: hover)` in place and writes them again as `:active` under
+  `@media (any-hover: none)`, so the stylesheets stay as written and the cascade keeps its
+  order. Without the second half a slot's Save, an emote, a map row and a link would have
+  lost the only sign of a tap they had. A selector that shares its rule with the keyboard's
+  ring is split, and the ring stays for everyone. `:hover` inside `:not()` or `:is()`,
+  keyframes, and rules already under a hover media query are left alone.
+- **Seen in the browser:** on the phone profile, the Emotes tab at rest, open, and tapped
+  shut, before and after; the title's button and link, a toolbar tab, a slot's Save, Export
+  and a window's close button at rest, hovered, pressed and let go (no change hovered, lit
+  pressed, at rest again let go), and the same controls hovered on desktop (all still
+  change). What sent me looking was "Return to the shore" underlined beside two plain
+  links in a Gospel scene at 844×390. Not seen on a real phone: the profile is Chromium's
+  touch emulation, which reports `any-hover: none`.
+- **Test:** `tests/unit/hover-capable.test.ts` (seven cases on the plugin) and
+  `tests/e2e/tap-hover.spec.ts` (phone: the tab tapped shut and a hovered Save are as at
+  rest, a pressed Save is lit and at rest again let go; desktop: hover still lights them
+  and the keyboard's ring is still drawn). The phone case fails without the plugin.
+
+## The title card on a phone held sideways · 2026-12-18
+
+- **Before:** at 844×390 the title's closing line ("A quiet adventure · Explore at your
+  own pace") was centred in what Saves & settings left of its row, 70px left of the title,
+  the lead and Begin above it. A returning traveler's card set the recap flush left above
+  Continue with half the card empty beside it, and so ran 460px into a 358px card: Start a
+  new journey, the closing line and Saves & settings were below the fold. Opened, the
+  recap ended "0 unfinished stories."
+- **After:** the closing line sits under the card's centre (an empty column as wide as the
+  button balances it; on the narrowest sideways phones the button keeps its one line and
+  the centring gives way). With a recap, the card is two columns: the recap at the left,
+  Continue and Start a new journey beside it, the closing line and Saves & settings
+  beneath. Nothing scrolls at 844×390, 932×420 or 667×375; at 568×320 and 480×320 the card
+  still scrolls but Continue is on the first screen. The recap counts unfinished stories
+  only when there are some.
+- **Seen in the browser:** the fresh and returning cards at 844×390, the returning card at
+  480×320 and with its recap opened. Portrait and desktop cards measured unchanged.
+- **Test:** `tests/e2e/title-meta.spec.ts` (two sideways cases, phone project) and the
+  recap assertion in `tests/unit/connection.test.ts`. The two e2e cases fail on the old
+  styles.
+
+## A tap puts away a notice that sits in a window · 2026-12-18
+
+- **Before:** a notice raised while a window is open takes a row of that window, between
+  the page and its footer, for at least 4.8 seconds. On a phone held sideways (844×390)
+  that row was about a third of the reading, and nothing put it away sooner: the notice
+  let every press through and did nothing with it.
+- **After:** in a window, a tap or click on the notice puts it away at once
+  (`Interface.onNoticeClick`), through the same path as its timer, so a page scrolled to
+  its foot stays put. The press does not take keyboard focus from the control it was on.
+  A notice held up for a condition still unresolved stays, a conversation's news stays
+  written on its page, and out in the world a notice still lets every click through to
+  the ground. The words remain in the chat's messages.
+- **Seen in the browser:** the saved notice over Settings, the journal and the map at
+  844×390, which is what prompted this; then a touch tap on it there, after which the
+  notice was gone and the reading had grown from 152px to 218px.
+- **Test:** `tests/e2e/notice-rest.spec.ts`, "a tap on a window’s notice puts it away, and
+  the window stays as it was" (desktop and phone). Fails on the old code.
+
+## Save and Load ask before they lose a journey · 2026-12-18
+
+- **Before:** Save and Load stand side by side in every slot, and each lost a journey at
+  one press. Save wrote over whatever the slot held. Load dropped the journey under way,
+  whose autosave then followed the loaded one. Starting again already asked first.
+- **After:** a press that would lose a journey asks where it is (`Interface.confirmed`).
+  Save on a slot that holds a journey turns to a red "Replace?", and Load on a slot other
+  than the autosave, while a journey is under way or an autosave exists, turns to "Load?";
+  the row says beneath what a second press loses. Focus and the reading position do not
+  move, so the keyboard flow is the same key twice. Looking away or four seconds takes the
+  question back, and neither two presses run together (under 0.4 s) nor a key held down
+  counts as the answer. An empty slot still saves at one press, and the autosave still
+  loads at one.
+- **Seen in the browser:** the armed Save at 1280×800 and on a phone (77px wide, the note
+  on two and three lines, nothing pushed off the row), and the armed Load.
+- **Test:** `tests/e2e/slot-confirm.spec.ts` (two cases, desktop and phone: storage read
+  directly to show nothing is written by the first press, a double press, a held key, a
+  look away, the title screen's wording). Both fail on the old code. Three existing tests
+  that load or re-save a slot now press twice (`pressTwice` in the browser helpers).
+
+- **Then:** Import replaces the journey under way too. Choosing a file is already a second
+  step, so it does not ask again; a line beneath the button says beforehand what it will do
+  ("An imported journey replaces the one you are on. Save it to a slot first to keep it.",
+  or from the title screen "An imported journey becomes your autosave."), and is the file
+  input's description for a screen reader. Seen at 1280×800 (one line) and at 320×568
+  (two). The same spec reads both wordings.
+
+## Space continues the opening instead of ending it · 2026-12-18
+
+- **Before:** the first journey's opening put focus on Skip. Space and Enter press whatever
+  button has focus, so the key that continues every conversation in the game ended the
+  whole opening on its first card, and a new player who pressed it never saw the rest.
+- **After:** focus starts on Continue (`ui/cinematic.ts`). Space or Enter moves to the next
+  card and, on the last, begins the journey. Skip is one Tab away and Escape still skips
+  from anywhere. A key held down is one press: repeats are swallowed, so a long press on
+  the title screen's Begin cannot run through every card.
+- **Seen in the browser:** the opening played through as a new player at 1280×800 (four
+  cards over about 34 seconds, the focus ring on Continue), then by keyboard: Space to the
+  second card, Enter held through five repeats moving one card only.
+- **Test:** `tests/e2e/opening.spec.ts`, "a first journey opens with a skippable cold
+  open…" (desktop and phone), which fails on the old code at the first focus check.
+
+## The chat line's Enter key says what it does · 2026-12-18
+
+- **Before:** on a tablet's on-screen keyboard the chat line's Enter key showed the plain
+  return arrow, though Enter there says the line aloud.
+- **After:** the chat line carries `enterkeyhint="send"`, so the key reads Send (or its
+  local word). Nothing else about typing changes.
+- **Seen in the browser:** the attribute only; no on-screen keyboard was seen.
+- **Test:** one line in `tests/e2e/chat-say.spec.ts`, "typing in the chatbox speaks
+  overhead…", which fails on the old markup.
+
+## Two quick taps on the frame are not a zoom · 2026-12-18
+
+- **Before:** only buttons set `touch-action`. A phone browser may take two quick taps
+  anywhere else on a page (a story card, the chatbox, a window's text) as "zoom into this",
+  leaving the frame enlarged and off-centre until it is pinched back.
+- **After:** `body { touch-action: manipulation }`. What a touch may do is the least that an
+  element and everything around it allow, so the whole frame now scrolls and pinches as
+  before and does not zoom at a double tap, while the world's canvas still takes every
+  touch for itself.
+- **Seen in the browser:** the allowed gestures only, worked out up the tree on desktop and
+  the emulated phone. **The zoom was not reproduced**: two quick touches on the story card,
+  chatbox and minimap left Playwright's Chromium at scale 1 on the old stylesheet too, so
+  this rests on how phone browsers are documented to behave, not on something seen here.
+- **Test:** `tests/e2e/install.spec.ts`, "two quick taps on the frame are not a zoom into
+  it" (desktop and phone), which fails on the old stylesheet.
+
+## A finger drawn down the frame does not reload the game · 2026-12-18
+
+- **Before:** the page set no `overscroll-behavior`. Chrome on Android reloads a page when
+  a finger is drawn down from its top, even one that cannot scroll. The world's canvas
+  takes its own touches (`touch-action: none`), but a drag that began on a window's
+  heading, the chatbox or the story card could pull the game down and start it again.
+- **After:** `html, body { overscroll-behavior: none }` in `ui/styles.css`. Windows keep
+  their own `contain`, so scrolling inside them is as it was.
+- **Seen in the browser:** the computed style only, on desktop and the emulated phone, with
+  a window open and closed. **The reload itself was not reproduced**: Playwright's Chromium
+  has no pull-to-refresh, so neither the fault nor the fix was seen on a real phone.
+- **Test:** `tests/e2e/install.spec.ts`, "a finger drawn down the frame cannot pull the page
+  down to reload it" (desktop and phone), which fails on the old stylesheet.
+
+## A wrong address shows the game's own page · 2026-12-18
+
+- **Before:** the build had no `404.html`, so a mistyped or outdated link to the published
+  game showed the host's own error page: nothing of the game, and no way to it.
+- **After:** `tools/site/lost-page.ts`, a small Vite plugin, writes `404.html` into the
+  build (and serves it at that address while developing). It is the title card's black
+  panel with the crest and wordmark: "Page not found", "This road goes no further.", and a
+  "Return to the shore" link. The file carries everything it draws (styles, both weights of
+  the pixel face and the crest, 15 kB), because a host shows it for a missing address at
+  any depth, where a relative file would not be found. For the same reason its link is
+  found by script: it walks up from where it was shown to the nearest
+  `manifest.webmanifest`, and falls back to the folder it is in.
+- **Seen in the browser:** the page at 1280×800, on a phone and at 320×480: pixel face
+  loaded, no sideways scroll, the link 50px tall (74px where it wraps), and the link
+  arriving at the title screen. **Not seen on GitHub Pages itself**: the deep-address case
+  was shown by answering `/an/old/link` with the file, as a static host does.
+- **Test:** `tests/unit/lost-page.test.ts` (self-contained, named, kept out of search
+  results) and `tests/e2e/lost-page.spec.ts` (desktop and phone), which fail without the
+  plugin.
+
+## A save to a slot asks the browser to keep saved journeys · 2026-12-18
+
+- **Before:** the browser was never asked to keep the game's storage. Storage that is not
+  marked persistent may be cleared when the device runs short of space, and the autosave
+  and the three slots go with it.
+- **After:** `persistence/keep.ts`. Saving to a slot calls `navigator.storage.persist()`,
+  once a visit and not at all when the storage is already kept. It waits for a save because
+  Firefox puts the question to the player, and a save is when that question makes sense;
+  Chrome and Safari answer quietly by their own rules. A refusal, a browser without the
+  call, or one that throws leaves saving exactly as it was.
+- **Seen in the browser:** Save on Journey 1 through the real call in headless Chromium:
+  asked, quietly refused (`persisted()` false before and after), and the slot saved and was
+  loadable. **A grant was not observed**, and Firefox's question was not seen.
+- **Test:** `tests/unit/keep.test.ts` (four cases) and `tests/e2e/kept-saves.spec.ts`
+  (desktop and phone, with a stand-in for the browser's answer: nothing asked on beginning
+  or autosaving, one question across two saves), which fails on the old code.
+
+## The browser plan fits GitHub's matrix again · 2026-12-18
+
+- **Before:** the push of the walking-keys and trackpad commits failed CI before any test
+  ran: "Browser plan exceeds 256 jobs". The planner gives a case with no recorded runtime
+  180 seconds, which is a group of its own, and 258 of the 740 cases written on this and
+  the last branch had none. The push before it had squeezed in at exactly 256 checks.
+- **After:** `tools/ci/browser-durations.json` records the 242 of those cases that the last
+  green run measured (run 50431259973, read from each browser group's log by the file's own
+  rule: printed seconds plus the rounding interval, skipped cases 1), raises 118 older
+  cases that run measured slower, lowers none, and drops two cases that no longer exist.
+  The plan is now 740 cases in 94 groups, longest estimate 600 seconds. The 16 cases newer
+  than that run keep the 180-second estimate until a run has measured them.
+- **Checked:** `npm run test:e2e:plan` locally (it also verifies each group's list selects
+  exactly its cases) and `tests/unit/browser-shards.test.ts`. Run 50436872223 then passed
+  on that plan, 98 jobs in about 19 minutes where 256 had taken an hour.
+- **Then:** that run's own times were recorded too (16 cases added, 146 raised, none
+  lowered), which leaves 746 cases in 91 groups and only the six newest cases estimated.
+  With every long journey measured, two of the five journeys that once shared a group can
+  share one again, so the unit test for them now says what matters: they are spread over
+  at least three groups, and any that share one fit its 300-second target together.
+
+## A phone does not dim over a reading · 2026-12-18
+
+- **Before:** the game never asked the screen to stay on. A phone dims and then locks after
+  about half a minute without a touch, which is how long a passage takes to read, so a
+  reading was interrupted by the lock screen.
+- **After:** `ui/awake.ts`. While a journey is under way the screen's wake lock is held for
+  five minutes after the last touch, key or scroll, then given up, so a phone left on a
+  table still sleeps. The title screen holds nothing. The browser takes the lock back when
+  the page is hidden, and it is asked for again on return if the last touch was recent. A
+  browser with no lock to give is left alone, and a refusal (a battery saver's, say) is not
+  asked again until the page next returns. A tab that lost its journey to another tab lets
+  go.
+- **Seen in the browser:** only the refused path. Headless Chromium and the desktop app's
+  browser pane both deny the lock ("Wake Lock permission request denied"); the game asked
+  once on beginning a journey, was refused, logged nothing and did not ask again. **A real
+  grant was not observed**, on a phone or anywhere else.
+- **Test:** `tests/unit/awake.test.ts` (six cases against a pretend phone with its own
+  clock: the five minutes, the return from the background, a late grant handed back, a
+  refusal, no lock at all, disposal) and `tests/e2e/stay-awake.spec.ts` (desktop and phone,
+  with a stand-in for the browser's lock), which fails on the old code.
+
+## Back closes the open window before it leaves the game · 2026-12-18
+
+- **Before:** the Back of a phone, of a browser or of the installed app left the game with
+  whatever window was open. On a phone, where Back closes a sheet everywhere else, reading
+  the journal and going back closed the game instead.
+- **After:** `ui/back.ts`. An open window is one entry on the browser's history: Back closes
+  the window, as Escape does, and stays in the game; a Back with nothing open leaves as
+  before. A window swapped for another in the same turn is still one entry, a window closed
+  by Escape, its button or a tab takes its entry away, and a page loaded again with a
+  window's entry on top starts clean. Settings opened from the title screen go back to the
+  title; the title itself is not a window to step out of.
+- **Then:** the side panels (emotes, music, rest) open without a window and were left out;
+  Escape closes them, so Back now does too, by the same single entry. The end-to-end test
+  opens the emote panel, closes it by Back, then by its own tab, and finds no entry left.
+- **Seen in the browser:** the journal opened and closed by Back at 1280×800 and on a phone,
+  three open-and-Escape rounds leaving no entries behind, a recap opened from the journal
+  closed by one Back, and the next Back leaving the page.
+- **Test:** `tests/unit/back.test.ts` (six cases against a pretend history whose Back lands
+  later, as a browser's does) and `tests/e2e/back-closes.spec.ts` (desktop and phone). Both
+  end-to-end tests fail on the old code. Back was sent as `history.back()`; a real phone's
+  gesture and the installed app were not tried, and a browser may skip an entry for a window
+  that opened with no touch or key before it.
+
+## A trackpad pinch over the world moves the camera, not the page · 2026-12-18
+
+- **Before:** a pinch on a laptop's trackpad reaches the page as a wheel turned with Ctrl
+  held (Chromium, Firefox) or as a gesture (Safari), and the world declined neither. The
+  browser magnified the whole page, sliding the frame off the window, while the camera took
+  the pinch's small turns for hundredths of a wheel notch: six of them moved it 3.6%.
+- **After:** `scene/pinch.ts`, bound once to the canvas. The page's own answer is declined,
+  and the camera moves by how far the fingers spread: doubling the spread draws it in four
+  steps, as far as four presses of the zoom button, and halving draws it back. A real wheel
+  notch with Ctrl held is one bounded step. A plain wheel is the camera's as before. Behind
+  an open window the camera keeps still, and over a window or the chat the browser keeps its
+  own zoom, for reading.
+- **Seen in the browser:** events sent as each browser sends a pinch; the distance between
+  two people on screen grew by more than 15% for a pinch of half again, and shrank for a
+  closing gesture, with the page's scale at 1.
+- **Test:** `tests/unit/pinch.test.ts` and `tests/e2e/trackpad-pinch.spec.ts` (desktop). The
+  end-to-end test fails on the old code at the first pinch, which the page was left to
+  answer. No physical trackpad was used, and Safari's gesture events were sent by hand, not
+  by Safari.
+
+## The walking keys are the same four keys on every keyboard · 2026-12-18
+
+- **Before:** every key was read by the letter printed on it. On a French keyboard the four
+  keys under the left hand (printed Z Q S D) walked back and right only: forward was W on
+  the bottom row, left was the key that should turn the camera. A Russian, Greek or Hebrew
+  keyboard, which prints no W, A, S, D, E, J, I or M, could not walk by letter keys, interact
+  with E or open the journal, satchel or map by key at all. On a French digit row, which
+  types & é " unshifted, a neighbor's numbered replies could not be chosen by number.
+- **After:** `game/keys.ts` reads each press. W A S D and Q, E, R answer by where the key
+  sits; a cluster letter printed elsewhere is no walking key. J, I and M answer to the
+  printed letter, or to the place where no Latin letter is printed. An unshifted digit-row
+  key answers by its number. English keyboards behave exactly as before, and a press that
+  does not say where its key sits is taken at its letter. Where the browser reports the
+  layout (Chromium), the hints, the controls list, the boat's steering note and the world's
+  accessible label name the keys as printed: Z Q S D, with A to rotate.
+- **Seen in the browser:** presses sent as a French and a Russian keyboard send them walked,
+  stopped on release, opened the journal and map, and answered Simon by `&`; with a French
+  layout map the hint card read Z Q S D.
+- **Test:** `tests/unit/keys.test.ts` (seven cases: English, French, digit row, Russian and
+  Greek, Dvorak, a press with no place, key caps) and `tests/e2e/keyboard-layouts.spec.ts`
+  (four tests, desktop). The walking and digit tests fail on the old code. No physical
+  non-English keyboard was used; Firefox and Safari do not report the layout, so their hints
+  stay W A S D while the keys still answer by place.
+
+## A journey open in two tabs is saved from one · 2026-12-18
+
+- **Before:** a device keeps one autosave, and every open tab wrote to it. With the game
+  open twice, the older tab saved what it knew each time it was left, paused or closed, over
+  everything done in the newer tab since. Seen directly: a new journey in one tab, a later
+  journey taken up in a second, the first tab's page-hide, and the second tab's next
+  "Continue your journey" opened on the shore of the first tab's journey instead of its own
+  lanes.
+- **After:** the tab a journey is begun, continued, loaded or imported in claims it over a
+  `BroadcastChannel` (`persistence/claim.ts`). A tab that held it before stops saving at
+  once, pauses its world and sound, changes its save line to "Not saved here · open in
+  another tab", and shows a window, "Continued in another tab", with no close and no Escape
+  and one button, "Load it here", which loads the page afresh; continuing there takes the
+  journey from where it now stands and tells the other tab in turn. A tab waiting on its
+  title screen holds nothing and is not disturbed. A browser without the channel plays as
+  before.
+- **Seen in the browser:** two tabs at 1280×800 and on a 412×915 phone; the window sits in
+  the frame's own style over the paused world.
+- **Test:** `tests/unit/claim.test.ts` (five cases with tabs of a pretend browser) and
+  `tests/e2e/two-tabs.spec.ts`, on desktop and phone. On the old code the second tab's
+  journey came back as `capernaum` instead of `capernaum-lanes`. The page-hide in the test is
+  a dispatched event; real tab switching and two separate windows were not driven by hand.
+
+## A reading sent to a printer comes out as a reading · 2026-12-18
+
+- **Before:** there were no print styles. A transcript printed inside the window's frame
+  with its close button, a "More below ↓" cue and "Back to the account · Esc" on the last
+  sheet, the gold title smeared by its shadow, and closed "Describe this scene" lines nobody
+  can open on paper. A Gospel account's card printed under a blank rectangle where the
+  world was, with a clipped row of toolbar buttons; the journal kept its tabs and buttons.
+- **After:** `ui/print.css` (print only). The world, the frame and every control are left
+  off; the open window prints as black text on white over as many sheets as it needs, its
+  title over a rule. Transcript beats, memories and people's cards are not split across
+  sheets, a row that held only buttons leaves no empty box, a link is followed by its
+  address, and an opened description prints while a closed one does not. With no window
+  open a Gospel account's card prints (heading, narration, Scripture); otherwise the game's
+  name over the story card. The title screen prints as its card. The screen is untouched.
+- **Seen on paper (PDF from the browser):** the storm transcript on four A4 sheets, the
+  account's card, the journal's journey, stories, people and 43 memories (six sheets), the
+  bare world and the title.
+- **Test:** `tests/e2e/print.spec.ts`, on desktop and phone, under print media and back to
+  the screen again. Both tests fail without the stylesheet. Not printed on a real printer,
+  and only Chromium's paging was seen.
+
+## Words chosen to copy are marked in the frame's ink, and buttons stay out of them · 2026-12-18
+
+- **Before:** a drag across a window's reading to copy it was painted in the browser's
+  pale blue over the parchment, and it swept up every button on the way: the journal's
+  headings ("Your journey", "Stories", "People"…), "Journey recap", "Follow the path" and
+  "Open story" all landed in the copied text between the lines of the reading.
+- **After:** chosen words are marked dark with pale gold letters on the parchment, and gold
+  with dark letters on a window's or scene's dark title bar; a shadowed title is marked
+  without its shadow. Buttons, headings that are tabs, disclosure lines and form labels are
+  not selectable, so a drag takes the reading alone. Scripture, its caption and the
+  narration in a scene still copy whole. A forced palette keeps its own marking.
+- **Seen in the browser:** the journal at 1280×800 dragged corner to corner, the journal's
+  title bar, and a storm scene's card and heading with everything chosen.
+- **Test:** `tests/e2e/classic-interface.spec.ts`, "the heads-up frame selects no words,
+  while a window's text still can", now drags across the journal and expects no line of the
+  copy to be a button's label, and reads the marking's colors. It fails on the old styles
+  (the copy held "Your journey", "Stories", "Journey recap"…).
+
+## The game can be added to a home screen · 2026-12-18
+
+- **Before:** the page had an icon and a description but no manifest, so "Add to Home
+  screen" on a phone made a plain bookmark that opened in a browser tab under its address
+  bar, and a shared link carried no title or description of its own for a preview.
+- **After:** `public/manifest.webmanifest` names the game ("The Way"), opens it as its own
+  window on the loading screen's black, and points at the pixel icon as a picture that scales
+  to any size beside the existing 180-pixel one. Every path in it is relative, as the build's
+  are, so it works from a domain root or a project folder. `index.html` links it and adds the
+  home-screen title and plain Open Graph title and description. No new binary files.
+- **Seen in the browser:** the production build serves `./manifest.webmanifest` and both
+  icons with their types, and the built page links them relatively.
+- **Test:** `tests/unit/manifest.test.ts` (names agree with the page, nothing is rooted at
+  the site, every icon exists) and `tests/e2e/install.spec.ts` (the manifest and each icon
+  are fetched from where the page is served). Not checked on a real phone's install prompt.
+
+## A press on the world beside a neighbor's speech leaves the keyboard with the speech · 2026-12-18
+
+- **Before:** a neighbor's speech leaves the world in sight and the camera in reach, so a
+  press beside it lands on the world, and the scene takes the keyboard to the world on every
+  press. The speech stayed open, still marked as the one window in use, with the focus
+  standing outside it on the canvas: Tab began again from the world, and a screen reader was
+  left outside the only thing it had been told it may read. A random-input run with a
+  "focus stays inside an open window" check found it.
+- **After:** what held the keyboard in the speech is given it straight back when a press on
+  the world takes it (`onWorldPress` and `onWorldFocus` in `src/ui/interface.ts`). The camera
+  still turns under the drag, and once the speech is closed the world takes the keyboard on a
+  press as before.
+- **Seen in the browser:** at 1280×800 with Ruth speaking, "Click here to continue" held the
+  focus; a click on the world at 400, 200 moved it to the canvas before and leaves it on the
+  button now, and Space still continues the speech either way.
+- **Test:** `tests/e2e/conversation-focus.spec.ts` clicks and middle-drags the world beside
+  Adina's speech and expects the focus inside it, then closes it and expects a press to give
+  the world the keyboard. On the old code it fails on both projects at the first press
+  (`inSpeech: false`).
+
+## A browser with scripts off is told so · 2026-12-18
+
+- **Before:** the loading screen is in the page itself, so it showed with JavaScript off too:
+  the red bar filled again and again over "Preparing the shores of Galilee…", and the one
+  line that said the game needs JavaScript lay behind that screen, never seen.
+- **After:** the line is inside the loading card (`index.html`), and only when it is real
+  (a `noscript`'s contents are elements only with scripts off) the bar and its message give
+  way to it (`#loading:has(.loading-noscript)` in `src/ui/osrs.css`). No inline style or
+  script is used, so a strict content policy leaves it working.
+- **Seen in the browser:** the production build opened with JavaScript disabled at 1280×800.
+  Before: the bar, filling for ever. After: the mark, "The Way", its subtitle, and "The Way
+  needs JavaScript, and a browser with WebGL 2. Turn JavaScript on for this page and load it
+  again." With JavaScript on the loading screen is as it was.
+- **Test:** `tests/e2e/noscript.spec.ts`, on both projects with `javaScriptEnabled: false`.
+  The old page has no such line in the card and fails at the first expectation.
+
+## A forced palette still shows what is chosen, open, locked and set · 2026-12-18
+
+- **Before:** with the system forcing its own colours (Windows High Contrast, emulated here
+  with `forced-colors: active`) the frame kept its layout but lost every state it tells by a
+  fill or a glow. The journal's and map's chosen heading looked like the others, as did the
+  chat's chosen filter and the open side tab; tunes not yet heard were the same ink as heard
+  ones; a volume's groove vanished and left a knob on nothing; and grain and scroll shades,
+  being pictures, stayed as smudges on the story card and under the title's button.
+- **After:** `src/ui/high-contrast.css`, read only under a forced palette, tells each of
+  these again in the system's own colours: the chosen one takes the selection pair (and is
+  exempt from the plate the palette lays behind words, which hid its letters), the open tab
+  is ringed, an unheard tune takes the palette's "not yet" ink, the groove is drawn as a
+  line, and the smudging pictures are dropped.
+- **Seen in the browser:** at 1280×800 and on the phone project under the emulated palette,
+  the title, world, journal, map, satchel, music list, Settings, a Gospel scene and a
+  conversation. "Your journey" and "Local destinations" stand filled beside their fellows,
+  "All" beside "Game" and "Public", the journal tab ringed, four tunes dimmed beside five,
+  the grooves drawn, the story card clean. A sweep for controls outlined on only some sides
+  found one, the phone story card's button with no top edge, which now has all four.
+- **Test:** `tests/e2e/high-contrast.spec.ts`, two tests on both projects. Both fail with
+  the stylesheet left out (the button keeps its picture; the chosen heading looks like its
+  fellow) and pass with it. The grooves cannot be read from computed style and were checked
+  by eye.
+
+## A scroll made as a notice leaves the sideways list is not pulled back · 2026-12-18
+
+- **Before:** on a sideways phone the list of nearby actions kept the action scrolled to whole
+  when a notice left it, but it did so a frame late, from whichever action it had last seen
+  whole. A finger that moved the list in between was pulled back to the old action and the
+  one just scrolled to was left cut off. Hosted CI, whose frames are slow, hit exactly this:
+  the compact-landscape check scrolled to "More actions" 120 ms after the notice left, the
+  list scrolled back to the action before it, and the check waited a minute for a button that
+  never came whole (run 50412018528, browser 29, 844×390).
+- **After:** the action is found and kept in the same step that puts the notice away
+  (`hideNotice` in `src/ui/interface.ts`), measured fresh with the notice still standing.
+  Anything that moves the list afterwards, even in the same frame, stays where it was put.
+- **Seen in the browser:** at 480×320, 520×300, 568×320 and 844×390 every nearby action,
+  scrolled to while the notice stood, was still whole after it left; and an action scrolled
+  to in the instant the notice went was whole two frames later, where before the list had
+  jumped back.
+- **Test:** `tests/e2e/graphics-resize.spec.ts`, "a scroll made as a notice leaves the
+  sideways list is not pulled back", scrolls to the next action from a mutation observer the
+  moment the notice is hidden. It fails on the old code on both projects ("844: action 1"
+  not in the viewport) and passes on the new; the earlier keep-whole test still passes.
+- **Also in this pass, a check only:** the narrow work-reading check
+  (`tests/helpers/work-reading-browser.ts`) read the notice's place after steps that a slow
+  host can spend longer on than the notice lasts (run 50412018528, browser 169, notice gone
+  on the first try and there on the retry). It now takes the reading again under a fresh
+  notice. Nothing in the game changed for it.
+
+## An animal's call is lifted over a name set under the traveler's feet · 2026-12-18
+
+- **Before:** an animal's "Woof!" is lifted clear of every name on screen, but a name that had
+  been set under the feet (the Familiar shore's, when the traveler stands on its point) was
+  measured as hanging below its foot rather than standing above it, as every placed name
+  does. The call was checked against empty ground and written across the name. Hosted CI saw
+  it once in fifty samples ("Woof! × Familiar shore", run 50412018528, browser 8).
+- **After:** `nameBoxes` in `src/ui/labels.ts` boxes every placed name from its foot, and the
+  calls are measured against those boxes.
+- **Seen in the browser:** sampling every frame for 100 seconds on the way-home save at 4×
+  CPU throttling, the old code drew "Woof!" at 677–709 × 518–530 across the name at
+  703–807 × 506–532; the new code drew 165 frames of calls with none across a name.
+- **Test:** `tests/unit/labels.test.ts`, "boxes a name from its foot whether it stands over a
+  head or under the feet", with those same numbers; `tests/e2e/chat-say.spec.ts` "no overhead
+  remark is written across a name" is the sampled check that caught it.
+
+## A window scrolled to its foot stays put when its notice leaves · 2026-12-18
+
+A notice in a window stands above its footer and takes its room from the page. When it left a page scrolled to its foot, the page had nothing more to show there and slid down by the notice's height, so a click or tap meant for the last button fell on whatever stood above it. Hosted CI had been meeting this by turns as a save export that never downloaded: run 50389664350's trace of the phone moored-boat check shows Export measured steady at y 550, the click sent there 40 ms later, and the failure screenshot with Export at y 647 and the click's place on the Journey 3 row, the notice having left in between. The page now keeps the notice's room as blank at its foot and stays where the reader had it; the blank closes as they scroll up, with the page moving by the scroll alone. A neighbour's speech, which is refitted to its window, is left as it was. In the browser at 390×844, Settings scrolled to its foot with "Your journey has been saved to Journey 1." showing kept every button in place when the notice left, with 76px of blank parchment where it had stood. A new browser test saves a slot, scrolls Settings to its foot, waits for the notice to leave, requires Export within a pixel of where it was and a click there to download the save, then scrolls up and requires the blank to close by the same amount and be gone at the top; on the old code Export slid 66px on the desktop project and 62px on the phone. Unit tests cover the blank's arithmetic: a page that did not slide, one a little above its foot, and a second notice.
+
+## A refitted reading no longer raises a page error · 2026-12-18
+
+The dev server's log held 24 reports over two days of "ResizeObserver loop completed with undelivered notifications", an error event on the page that no test listened for. A watcher tagged onto every size observer traced it to the one that measures open work: it fits a reading's fold between two lines, which resizes the scene card it is watching, and a browser reports a watcher that resizes what it watches. Larger text chosen during a Gospel scene raised it every time on a phone. The observer now measures at once only when the game window itself was resized, since everything the measuring may resize lies inside it and is told of in the same frame; a reading or window resized on its own, by larger text or a notice, is measured at the start of the next frame. The scene test now listens for page errors while the reading size changes and requires the refitted fold to fall between two lines; it passes ten of ten across both projects and fails on the old code on the phone project with the error above. The scene, conversation, work-reading, road, lake and type-size specs pass on both projects with no report in the log.
+
+## The controls list tells a finger to hold the compass · 2026-12-18
+
+The controls list kept "Right-click the compass: Look north, east, south or west" for the desktop alone, from when a touch screen had no way to that menu. A held finger opens it now, so the row reads "Hold the compass" under a finger and "Right-click the compass" under a mouse, as the world-target row beneath it already did. Seen in the browser at 390×844 with touch and at 1280×800 with a mouse. The controls-list browser test requires the row visible with the right words on both projects; it fails on the old code on both, where the row had one wording and was hidden from a phone.
+
+## The corner says what a click does with an emote or a score · 2026-12-18
+
+Hovering an emote or a music track put only its name in the corner, "Wave" or "Lanterns in the Lanes", in the white of an action. Everything else under the mouse reads as an action and then a name: "Examine" and a satchel item in orange, "Walk here", "Talk-to" and a neighbor. The corner now reads "Perform" and the gesture, "Play" and the score, with the name in the items' orange, and a score not yet heard, whose click answers in the chatbox with where it plays, reads "Unlock hint" and its name. In the browser at 1440×900 the corner read "Perform Wave" with Wave at rgb(255, 144, 64), "Play First Light on the Water" and "Unlock hint Lanterns in the Lanes". The unit test for the corner's words and the Emotes and Music tab browser tests assert the new text; all three fail on the old code.
+
+## The action scrolled to stays whole when a notice leaves the sideways list · 2026-12-18
+
+On a sideways phone the short list of nearby actions is 96px tall while a notice stands in it, so a strip of the list shows under the notice, and 68px without. When the notice left, the list gave the 28px back from its top and lost the notice's 56px of content above, and the action the reader had scrolled to was left cut off at an edge. Hosted CI found it: run 50374709483 failed the compact-landscape reachability check twice at 568×320, where its trace shows the third action scrolled into view and then a minute's wait for it to be wholly on screen, the notice having left in between (locally the check finishes before the notice does). The list now remembers the action last seen whole and, when a notice leaves and the list changes height, scrolls the least it must to keep that action whole. A notice arriving is left to be read from its first line, and a turned phone lays the list out afresh. A probe at 568×320 and 480×320 measured the list at 116–212 with the notice and 144–212 without, and each action clipped by up to 46px after the notice left on the old code. A new browser test scrolls to each action in turn at both sizes with a notice up, waits for the notice to leave and the list to shorten, and requires the action wholly in view; it passes on both projects and fails on the old code at the first action. The compact-landscape check and the sideways list check pass on both projects, under software rendering as well.
+
+The same run failed the short-phone route check on two hosted jobs: the wait for `scrollend` added earlier that day was set before the Home key, and where the scroll had already ended the wait never did. The helper now waits for a quarter second with no scroll after each key, which cannot be missed; the two cases pass twelve of twelve across both projects. The run's other 17 failures were checkouts that could not reach github.com.
+
+## A touch that puts a menu away is not also a walk · 2026-12-18
+
+On a phone a Choose Option menu is put away by touching somewhere else, and that touch was also taken as a tap on the world: dismissing a menu over the ground sent the traveler walking to wherever the finger had fallen, and over a name it set off for that person. A mouse never meets this, since its menu goes as soon as it wanders off. A finger that touches the ground or a name while a menu is up (the world's own, an orb's or a satchel item's) now closes the menu and does no more; the next touch is an ordinary tap. Touches on the interface's own buttons are unchanged. Seen at 390×844 with touch on v7-road-investigation: with the world's menu up, and again with the compass's, a tap on open ground closed the menu and the traveler stayed at the same spot on the minimap with no "Walking to chosen point"; the same tap again walked there. A unit test opens the menu by a hold, touches elsewhere, and requires the menu closed, the tap cancelled, its click swallowed and no new hold; then an ordinary tap with no menu up; then the same for the interface's menu. The phone browser test for the orbs taps the ground with the compass's menu up and requires the traveler unmoved. Both fail on the old code. The phone specs that press and tap the world pass (20 passed, 13 skipped).
+
+## A finger held on the compass, an orb or a satchel item opens its menu · 2026-12-18
+
+The compass, the globe, the run orb and the satchel's items answered a right-click or the keyboard's menu key with their Choose Option menu, and a finger with nothing: a long press on the world opened its menu, but held on the compass it did nothing, so a phone had no way to Look South, East or West, and none to the World Map from the globe. A finger resting half a second on one of these now opens the same menu where it rests, as a long press on the world does. The release that follows is neither a tap on the control (the globe does not also open the local map, the run orb does not turn) nor a choice from the menu now under the finger; the next touch is the choice. A drag, a quick tap, a second finger and a mouse open nothing, and keyboard activation is untouched. Seen at 390×844 with touch on v7-road-investigation: held, the globe showed Local Map / World Map / Cancel with no window opening behind it, the compass its four directions, the run orb Toggle Run / Cancel with the orb unturned; and on v3-carrying-bread the loaves showed Examine Barley loaves / Cancel over the open satchel. Ten unit tests cover the hold (the half second, tremor, the swallowed release, a release that makes no click, the keyboard, taps and drags, other pointers, a control that is disabled, released or gone). A phone browser test holds each orb, requires the menu whole on the screen with lines at least 40px tall and nothing done by the release, then looks south, opens the World Map and toggles run from the menus; it fails on the old code at the first menu. The compass, satchel, minimap, HUD input and tab specs pass on both projects (30 passed, 8 skipped).
+
+## An empty satchel space keeps a faint edge in a window · 2026-12-18
+
+On a phone or tablet the satchel opens as a window, and its well of four spaces was one dark box: with nothing carried, a blank black rectangle under "0 / 4 spaces used" that read as a picture that had not loaded. On the desktop frame the same well sits in the stone frame of the side tabs and is the classic inventory, where an empty space is simply empty. In a window each empty space now keeps a faint edge, so the well reads as four places with some of them filled; the desktop tab is unchanged and bare. Seen at 390×844 with an empty satchel (four faint squares), at 600×800 carrying the loaves (the loaves selected in white and three faint squares beside them), and at 1280×800 (the docked tab, bare as before). A browser test opens the satchel with one item and requires three empty spaces more than 40px wide, each with a faint white edge on the phone and a transparent one on the desktop; on the phone it fails on the old styles.
+
+## A greeted worker stops and turns as a passer-by does · 2026-12-18
+
+A neighbor out walking stopped and turned when greeted, and so did the company at the doorway, but the tender at the water point and the worker at the bakehouse oven went on with their round: greeted mid-walk, the tender carried on down the lane with their answer still over their head. A worker on their feet now leaves off where they stand, turns to the traveler and stands at ease for the length of the greeting, then goes on from the same step; their round is held for those seconds rather than skipped. Company sitting on a bench still answers from it. Seen in the browser at 1280×800 on v6-living-capernaum with the traveler set down by the water point: the tender answered "Mind the wet stones.", stood facing the traveler at the same spot for the next six seconds, and three seconds later was 1.8 m down the lane. A unit test greets the tender mid-walk and requires no movement, the Idle pose and an eastward facing two seconds on, then the Walk pose less than 0.2 m from that spot once the greeting is over, and no response from seated company or to anyone else's name; it fails on the old code, which has no such answer.
+
+## The short-phone route check waits for a key scroll to rest · 2026-12-18
+
+The short-phone route check pressed Home in the route text, waited until the text read as back at its top, and at once held the Down arrow, expecting it to scroll. A key scroll eases to its place and reads as there some 35 to 50 ms before the browser counts it ended, and Chromium drops an arrow key that arrives in between. On this build the check lost that race in three of four cases on the production build and four of six on the dev server; it had been seen once before under load. A probe that logged each key and scroll showed the Down arrow reaching the focused text unprevented and no scroll following whenever it came before the Home scroll's `scrollend`, in five of six runs, and scrolling in eight of eight when it waited for that event. Nothing in the game changed: the text scrolls for anyone who presses a key after the last has come to rest. The helper now waits for `scrollend` before reading the place, and the two cases pass twelve of twelve across both projects.
+
+## A neighbor at a place or a task has a word of it · 2026-12-18
+
+Every unnamed neighbor answered Talk-to from one shared list taken in turn, so the first person greeted anywhere said "Peace to you, traveler." and the one sitting on the bench the traveler had mended might say there was fresh bread at the bakehouse. Those who keep a place or a task now say a word of it the first time each is greeted: the neighbor on the mended bench that it holds, the two at the courtyard table that there is room and that the bread is good, the tender at the water point to mind the wet stones, the worker at the oven that it wants watching, the company in the gathering house to come in out of the sun, the two at the doorway that the traveler has been far, the wayfarer at the cleared spring that the water is cold, the two in the arranged resting place that it is kind and shaded, and the one at the cove that the water is quiet. After that word, and for the neighbors out walking, the common greetings come in turn as before. None of the lines speaks of a Gospel account or echoes Scripture, and the crowds in the accounts still have no words. Seen in the browser at 1280×800: "There is room on the bench." at the table on v6-living-capernaum, "Welcome back, traveler." at the doorway on v10-way-home-complete, and "Wayfarer: The shade is welcome." at the resting place on v8-living-galilee-complete, each over the head and in the chatbox. Unit tests require a word of their own for each of the thirteen placed neighbors, no two the same, each short and whole and unlike any named neighbor's remark; none for the walkers or a crowd; and, greeting the bench and the table by turns, each one's own word once and then the common greetings in order. The Talk-to browser test now expects the table's word first and a different one second.
+
+## The run orb says why a press changes nothing · 2026-12-18
+
+On the lake the boat keeps its rowing pace, and on a walk in company the traveler keeps the companion's. The run orb is still there and still turns, so a press lit it and nothing came of it, and nothing said why; with the store empty it did not turn at all, as silently. A press that changes nothing to be seen is now answered with one game message: "The boat keeps its own pace. You will run again ashore." afloat, "You keep your companion's pace for now." on a shared walk, and "You are too tired to run just yet." when the store is empty. The orb still turns in the first two, so the traveler runs once the pace is theirs again, and turning it off there says nothing. Seen in the browser at 1280×800 on v9-afloat: the first press lit the orb and put the boat's line in the chatbox, the second put it out and added none. A unit test covers each case of the rule, including the two that say nothing; a browser test, on desktop and phone, loads the save afloat and requires the lit orb, the line as a notice, and exactly one such line in the messages after the orb is put out again.
+
+## The globe orb is named for the map it opens, and reaches the journey map · 2026-12-18
+
+The globe under the minimap read World Map in the corner and in its right-click menu, and opened the map of the place the traveler stands in, on its Local destinations tab; the map of the whole journey was a second click away on the window's other tab, and nothing on the frame opened it. The classic orb's menu has two entries, one for each way of opening its map. The globe now reads Local Map, which is what a click on it opens, and its menu offers Local Map, World Map and Cancel; World Map opens the window on its Journey map tab. Opened that way on a first morning, the journey map described Capernaum, the only place known then, as "The village shore, lake memories and a place beside Miriam's stall", which names what the lake's story and the way home leave there long afterwards. It now reads "The village shore: the landing, the well and Miriam's stall." Seen in the browser at 1280×800 on v1-arrival: the corner reads Local Map over the globe, the menu lists the three options, and World Map opens "Your journey through Galilee" with Capernaum marked and described as above. The orb's browser test now requires the corner text, the three options, the journey map with its tab pressed from World Map, and the local map with its destinations from Local Map; the hover unit test requires the new name, and a new unit test requires every place's description to be one sentence and Capernaum's, the only one read before anything has happened, to name nothing a later story leaves there. The last fails on the old line. The corner also counts what else a right-click on a control offers, as it has for anything in the world: "Look North / 3 more options" over the compass and "Local Map / 1 more options" over the globe, in the old plural, and no count over the run orb, which has one action. Seen over the compass at 1280×800; the orb's browser test reads all three from the corner, and the hover unit test requires the two counts.
+
+## A right-click on the game's own face opens no browser menu · 2026-12-18
+
+On the desktop frame the world, the stone tabs, the chatbox and the camera stones already kept a right-click for the game, but the story card, its buttons, a nearby action and every open window did not: a right-click there opened the browser's Back, Reload and Save as over the game. Found by sending a right-click to every visible piece of the interface and listing those that let it through: the whole story card, the nearby actions and their tray, and every part of the journal. The whole face is the game's now. A line being typed keeps the browser's menu, so it can be pasted into; a link out keeps it; and chosen words keep it, so Scripture can still be copied from a window. Phones are as they were. The same sweep now lists only the chat's typed line on the heads-up frame and nothing in the journal. The three chatbox stones, the only controls on the frame that read nothing in the corner, now say All messages, Game messages and Public chat there. A new browser test right-clicks the story card, its heading, its line and its button, the chat's lines and stones, the minimap, and a window's header, text and button, and requires the game to take each; requires the typed line to keep the browser's; and chooses a word in the window and requires that to keep it too. On the old rule it fails at the story card. A unit test requires each chat stone's corner text.
+
+## Every person is a yellow dot on the minimap · 2026-12-18
+
+The minimap showed animals as the classic radar's yellow dots and people with business for the traveler as markers, and nobody else: the neighbors at the table, out in the lanes and at the doorway, who can now be spoken to, were not on it at all. In the classic radar every person is a yellow dot. Each person in the scene other than the traveler who has no marker of their own now has one, in the same yellow, size and outline as an animal's, kept in a group of its own so the count of animals is as it was; a named person whose story is not under way, and so has no marker, has a dot too. Seen in the browser at 1280×800: seven dots in the lanes on v6-living-capernaum, two of them drifting up and down their lane, two by the doorway on v10-way-home-complete, two at the roadside farm on v8-living-galilee-complete, and none on a first morning where nobody unnamed is about. The Talk-to browser test now requires at least four people's dots in the lanes, styled exactly as the animals' are and in the radar's yellow, and at least one of them to move; before, the group did not exist.
+
+## What is seen through a faded crown is looked at and greeted through it · 2026-12-18
+
+A tree's crown or a house wall that stands between the view and the traveler is drawn thin, 0.3 or 0.18 of itself, so the traveler can be seen behind it. Whatever else stood behind it could be seen too but not reached: Examine and an animal's or a neighbor's own action still went to the crown, as though it were whole. Found greeting the company at the doorway on v10-way-home-complete, one of whom stands behind an olive: with the traveler under the tree and the crown faded to dots, a right-click on the neighbor in plain view offered Walk here, Examine Olive tree, Cancel. A look now passes through whatever is more gone than there and takes the nearest thing behind it, and a faded crown answers for itself only where nothing else is seen through it. Seen in the browser at 1280×800 on that save: with the crown whole the same point offered Examine Olive tree, rightly, since the neighbor was hidden; with the traveler under it and the crown faded it offered Talk-to Villager, Walk here, Examine Villager, Cancel, and the plain click was answered "Peace to you, traveler." New unit tests run the interaction layer's own look and touch over a crown, a neighbor and a jar at set distances and require the crown to hide them while whole, the nearest of them to answer once it has faded, the crown to answer where nothing or only something under the ground lies behind, and one pick, as before, when nothing is faded; another runs the world's own fading over a tree and a house and requires their meshes to be named faded only once past the middle of the fade and no longer when the tree returns. With the look-through removed the second of the first group fails.
+
+## A greeted neighbor stops and turns to the traveler · 2026-12-18
+
+A neighbor pacing the lanes who was greeted answered over their shoulder and kept walking, and one of the company at the doorway answered with their back turned. A passer-by spoken to in the classic games stops and faces whoever spoke. A lane neighbor now stops where they are for the four seconds their answer stands, turns to the traveler, and walks on from the same step: their walk is timed from a shared clock, so the time spent standing is kept and taken off, where otherwise they would have jumped to wherever the clock had got to. One of the doorway company turns to the traveler and then back to the others. People seated at the table or resting by the road stay as they sit. Seen in the browser at 1280×800 on v6-living-capernaum moved beside the western lane: the neighbor stopped mid-walk and stood turned to the traveler under "Peace to you, traveler.", then walked on. New unit tests, on the shipped models, greet a lane neighbor a second into their walk and require four seconds standing on the spot in Idle, turned to within a few degrees of the traveler and a quarter turn off their walking line, the neighbor beside them walking on meanwhile, and the walk resumed within 15 centimetres of where it stopped; and greet one of the doorway company from behind and require them to come round to the traveler, the other to stay as set, and both to stand as set again once it is over.
+
+## An unnamed neighbor answers Talk-to · 2026-12-18
+
+The people of the village with no names, the two at bread at the courtyard table, the neighbors pacing the lanes, the company at a doorway, the travelers resting by the road, answered only Examine: a click on one walked to the ground behind them. In the classic games a passer-by always has a Talk-to. They have one now. The plain click or tap walks the traveler over, who turns to them and raises a hand, and they answer with a short word of their own, taken in turn from a few: "Peace to you, traveler.", "Good day to you." It stands over their head in yellow for four seconds as an animal's call does and is read in the chatbox as speech, "Villager:" in black and the words in blue, under Public. A traveler resting by the road answers as one, "Peace to you. Is the road dry ahead?", and is now called Wayfarer in Examine and in the chatbox: until now they examined as "Traveler", which is the player's own name there. Only placements set out as village or road company answer; the crowds that stand in a Gospel account are given no words, and a test names them. The answer showed a second fault at once: an overhead word was written straight across any name beside it, here "Courtyard table", and an animal's call could do the same. A word is now lifted clear of each name and remark it would cross. Seen in the browser at 1280×800 and 1440×900 on v6-living-capernaum: hovering a seated neighbor read "Talk-to Villager / 2 more options", a right-click offered Talk-to Villager, Walk here, Examine Villager, Cancel, the traveler walked round the table, waved, and "Peace to you, traveler." stood above the table's name, not across it; a tap at 390×844 did the same with the words in the notice; and on v8-living-galilee-complete a resting traveler offered Talk-to Wayfarer and Examine Wayfarer and answered as "Wayfarer:". New unit tests walk the scene's own Talk-to to a neighbor and require the wave, the line and the next line on a second greeting, a traveler's word for a traveler, silence for six placements that must not speak, and no word when the traveler turns elsewhere or has no way over; others cover the speech markup, the Public filter and the lifting of a word over one name and then a second. A new browser test does the whole exchange by right-click and by plain click and requires the saved journey to be unchanged; with the lift removed it fails on "Courtyard table".
+
+## On a sideways phone the nearby actions stop under the traveler · 2026-12-18
+
+On a phone held sideways the list of nearby actions stands in the middle of the screen and grew upward with every action. Beside the working landing, where five things can be done, it ran from just under the top bar to the bottom of the screen: at 844×390 its top stood at 74 pixels with the traveler's feet at 217, so the traveler, the landing and the arrow over it were all behind the list. The list now stops short of the traveler, who is framed a little above the middle on these screens, and scrolls under its "More below" cue; and the row of message and help stones that stood under it moves up into the top bar's free middle, which leaves the list room for two whole actions and the start of a third rather than one. The narrowest such screen, 480 pixels wide, gives up the wordmark for the stones and keeps the mark; its story card, whose heading and links wrap there, now clamps the objective to one line, where a second pushed the card's two links 18 pixels out of its frame. Seen in the browser at 844×390, 667×375, 568×320 and 480×320 on v11-landing-observed and v9-cove-berthed: the traveler and the landing in clear view above the list, the stones between the title and the tabs, the notice taking the list's first row when one shows, and the journal, the messages window and a work view opening as before. A new phone test loads the same save at all four sizes and requires the list to stand wholly below the traveler's feet in the traveler's own part of the screen, its first action whole and 44 pixels tall, its last reached by scrolling, the cue to say so, the story card to show all of itself, and the stones to stand inside the top bar clear of the mark and the tabs and to open the messages window; with the two rules removed it fails at the first size, 74 against 216.6. A full run of the phone project afterwards caught what the shorter column cost the narrowest screen in large text with a saved route under the list: the route's ribbon and a notice together need more than the column's height, the ribbon's Resume and Cancel ran off the bottom of the screen, and the notice filled the list's whole window, so the list could not be dragged while it showed. What will not fit now grows up from the bottom edge, and while a notice shares the window the list keeps a strip of its own under it. `graphics-resize.spec.ts` "saved routes keep touch controls and nearby work reachable in compact landscapes", which drags that strip with a real touch, failed on the first version and passes on this one. The same run failed `graphics-recovery.spec.ts` "full inspection stays readable while physical commands pause and resume" at its last check, that the traveler's dot on the radar had not moved once the screen was turned to the west side. It does move: the screen then stands where the traveler did, and they step one pace clear, as they are meant to. The radar shows it a frame later, and the check passed only when it read the radar before that frame. Built from the last commit that passed in CI, the test passes as written and fails with a pause before that check; it now waits for the radar to show the step, and passes on both builds, on desktop and phone, twice each. And it failed `route-anchor.spec.ts` at 568×320, which required the route's ribbon to stand above the hints wherever the two share a column; on these screens the hints now stand in the top bar, far above it. The check asks for the five clear pixels either way, and passes on desktop and phone.
+
+## No prop model is left without a line · 2026-12-18
+
+With story props now answering as scenery whenever their story is not under way, the ones with no scenery line would still have been silent: the mended bench in either of its two forms, the cord, cloth, brace, thread and cart handle of the village's errands, the spring's stone and scoop, and Ruth's sewing pouch, which lies on the courtyard table as plain scenery once it is home and answered nothing. Each has a line now, for example Pouch, "A small pouch for needles and thread, neatly stitched." Seen in the browser at 1280×800 on v6-living-capernaum: a right-click on the pouch beside Ruth offered Walk here, Examine Pouch, Cancel, where it offered Walk here, Cancel before. A new scenery test lists every prop and animal model with no line and requires the list to be exactly the five that need none: tufts and pebbles, which are the ground, and the two roof pieces and the bier's frame, seen only inside a Gospel account.
+
+## Capernaum's jetty answers Examine · 2026-12-18
+
+The cove's jetty is a model and has always answered "Examine Jetty". Capernaum's, the first one a player walks out on, is built in code from sixteen planks and six posts and answered nothing: a right-click on its deck or a post offered only Walk here. Scenery built in code can now name the model whose line it shares, and the jetty names the cove's, so both read "A wooden jetty reaching out over the water." It stays unpickable, so a plain click on the deck still walks out along it. Found in the same list of drawn meshes with no answer that found the birds and the shrubs. Seen in the browser at 1280×800 on v11-landing-observed: a right-click on the deck and on a post each offered Walk here, Examine Jetty, Cancel, where both offered Walk here, Cancel before. A new unit test runs the world's own dock builder and requires deck and posts to answer with the cove jetty's line while carrying no model's name, a look down onto a plank and onto a post to find them, a plain pick to pass through, and the water beside the deck to answer nothing.
+
+## A story prop standing by is scenery until its story begins · 2026-12-18
+
+Capernaum shows the props of its later stories from the first morning: the rocking bench by the landing, and at the working landing the net cargo, the jars, the plank and a loose rope; after the lake account, the mooring coil and the gathering mat stay where they were. Each is built as a thing to click, but until its story is under way it is not among the places the traveler can go to. It still took the click: a plain click on the bench did nothing at all, the pointer showed no hint over it, and a right-click opened no Choose Option, or over the cargo opened "Examine Quay, Cancel" with no Walk here, reading the stones behind. The world now rests every such prop whenever the journey changes: it takes no click of its own, so the ground under it is walked to like any other, and Examine treats it as the scenery it is. The cargo, plank and mat already had lines; the loose bench ("A low bench with a loose leg. Sit down gently."), the pieces under it, the coil of rope and the landing's loose rope have new ones. When its story begins the prop is a place again, with its own options. Found by listing every pickable story prop in every save fixture against the places then open, and clicking each on a new game. Seen in the browser at 1280×800 on v1-arrival with the view drawn back: before, the bench gave no hover, no menu and no walk, the jars, nets and rope gave "Examine Quay, Cancel" and no walk, and the plank gave nothing; now each of the five shows "Walk here / 1 more option" at rest, opens Walk here, Examine (Bench, Jar, Net, Plank, Rope), Cancel, and a plain click walks the traveler there. No save fixture shows a story person standing by in this way. A new examine browser test stands a first-morning traveler by the bench and requires Walk here first at nine points across it, Examine Bench at three or more, the resting hint, the line in the chatbox and a walk on a plain click; with the resting switched off it fails at the first point for want of any menu. The scenery test covers a resting jar, bench, coil and rope, the rope silent while its story is live, and a resting person with no line.
+
+## Shrubs and wildflowers answer Examine · 2026-12-18
+
+Open ground is scattered with tufts, pebbles, shrubs and clumps of flowers, each kind drawn as one mesh in many copies. None of it answered a right-click, because a pick would find only the one base copy, and the scenery test set all ground cover aside as "never picked". A shrub is the size of a jar and stands out on the grass, so a classic player's look at one found only Walk here. Every shrub and every clump of flowers now has an undrawn box its own size around it, drawn nowhere and tested copy by copy on a right-click alone. Like the fish rack's box it takes no ordinary click, so the plant is still walked to, and the world's sight test now passes over every thin-instanced mesh, so no plant hides a name. Tufts and pebbles stay the ground itself. The lines are new: Shrub, "A tough little bush that asks for nothing but sun.", and Wildflowers, "They came up after the rains, all on their own." Picking the leaves and stalks themselves was tried first and measured in the browser: 6 of 25 points across a shrub's frame and 0 to 2 of 25 across a clump of flowers found the plant, where the boxes give 17 to 19 and 21 to 22 (the rest are the corners of the frame outside the box). Seen in the browser at 1280×800 on v9-cove-berthed: a right-click on the shrub west of the path offered Walk here, Examine Shrub, Cancel, the flowers below it offered Examine Wildflowers, both lines read in the chatbox, and a plain click on the shrub walked the traveler to it. A first cut sized the box from the mesh's bounds, which had grown to hold every copy, and answered Shrub across the whole cove; the unit test now requires the box's own extent to equal one plant's. A new asset-library test builds a field of cover and requires one box per copy of each plant, never drawn, found by a look down through the nearest copy and by nothing well clear of them all, with the tufts silent, and the boxes replaced on a quality change and gone on leaving. A new examine browser test right-clicks the nearest shrub and flowers at the cove, requires the three options, reads each line and walks to the shrub; with the boxes made mute it fails for want of Examine Shrub.
+
+## A bird on the wing answers Examine · 2026-12-18
+
+Gulls wheel over the shore and the lake and sparrows over the lanes, the farm and the road, as one mesh posed in code each frame. Nothing answered for them: a right-click on a sparrow crossing the lanes found only Walk here, though the butterflies under it, drawn the same way, have answered Examine since they were added. Each bird now carries an undrawn target around it, a little wider than its wings, that follows it through the sky. Like the fish rack's box it takes no ordinary click, hides nothing in the world's sight test and is never drawn, and it leaves the sky with the flock under Reduce motion. A gull overhead reads the shore gull's line; the sparrow has its own ("A small brown bird with a great deal to say."), with its name in a creature's yellow. Seen in the browser at 1280×800: on v6-living-capernaum a right-click on a sparrow over the courtyard offered Walk here, Examine Sparrow, Cancel and the line read in the chatbox, and on v9-cove-berthed with the view drawn back a gull crossing the grass offered Examine Gull. Before the change a list of every drawn mesh in four regions showed the two flocks as the only living things with no answer. A new atmosphere test requires a target centred on each of the seven gulls and reaching past nose, tail and wing tips, found by a scenery pick along the view and missed by an ordinary one, silent under Reduce motion, and replaced by nine sparrow targets in the lanes and none indoors. A new wildlife browser test points at the sparrow nearest the middle of the view until Choose Option offers Examine Sparrow, then reads the line and checks the journey is unchanged; with the targets made mute it fails for want of the offer.
+
+## The cove's fish rack answers Examine across its frame · 2026-12-16
+
+The fish rack by Dalia is two posts, a pole and a row of hanging fish. Scenery is examined by a right-click that picks the drawn model itself, so a right-click among the fish, or between them and the posts, usually found only Walk here. The interactive nets and supply rack already had an undrawn clickbox (see "A scoop rack answers across its whole frame"). Open-work scenery set out on its own now gets one too, with three differences: the box takes no ordinary click, so the ground under the rack is still walked to; it carries the piece's examine name; and the world's sight test ignores it, so it hides nothing behind the gaps. Batched copies get no box, because the batch would draw it. The fish rack is the first piece to use this. It was found by measuring every examinable prop from the game camera's angle, where only 17% of the rays through its bounds touch it. Seen in the browser at 1280×800 on v9-cove-berthed: right-clicks at nine points across the rack's frame offered "Examine Drying fish" at 2 of 9 on the previous code and 9 of 9 now. A plain click at one of the former misses still walks the traveler there. A new asset-library test finds a ray through a gap that touches none of the rack: the scenery pick answers with the rack's line, an ordinary pick passes through, and the box is never drawn. A new examine test right-clicks the nine points in the cove and requires all nine to offer Examine (the previous code fails it), then checks the line and the walk.
+
+## The map names each place as the world does · 2026-12-16
+
+The local map's destination list gave places their full prose names: "The inward landing", "A view over the lake" and "The quiet lookout". The same places' names in the world, the Choose Option menu, the corner and the nearby action are bare: Inward landing, View over the lake, Quiet lookout, as the classic menus name things. A list row now passes through the same `menuName` the world labels use (an action name such as "Return to Capernaum" stays whole, as it does on its label). The row descriptions and the travel prose ("Approaching the quiet lookout") keep their articles. Seen in the browser at 1280×800 on v9-cove-berthed: the rows read Lake boat, Inward landing, View over the lake, Quiet lookout and Dalia, each the name over its place. A new campaign-map test opens the map at the cove and requires every row's name to equal that place's world label. On the previous code it fails with "The inward landing" where "Inward landing" is expected.
+
+## The landing's water lies lower than its stones · 2026-12-16
+
+Eliab's landing has a wet middle strip that the plank must cross. It was one flat sheet of pale teal on the sand, which read as paint laid between the quay stones, not water in a gap. A darker band of the same water (#4c7276 under the strip's #678f91) now runs down each long edge, as if the quay edges shade it. Both bands are one merged mesh, so they cost one draw. A cream foam lip, as the lake has at its bank, was tried first, but at the landing it read as a white selection outline and competed with the route line. Seen in the browser at 1280×800 on v11-landing-north, zoomed in and at the default camera: the strip reads as sunk between the paving, and the plank and route line are unchanged. A new harbor-staging test requires one unpickable shade mesh, darker than the strip, lying just above it along both long edges for its whole length. It fails on the previous code, which has no shade.
+
+## The spring panel says a tested route once · 2026-12-16
+
+Releasing water at the spring put the same sentence in the work panel twice, a line apart. "Water stops before the entry section: its west end is closed." stood as the channel's status under the title, and again as the result under the button that tested it. When the result is word for word the status line, it is now only announced to screen readers and not drawn again. The status line changes in place, so the button just pressed stays where it was under the pointer. Hiding the status line instead, as the landing plan's result line already does, moved the button up a line under the pointer, so I chose this way. Seen in the browser at 1280×800 on the channel-prepared fixture: the button's top stays at 136 px before and after the test, the sentence shows once, and the announced result measures 1×1. A new galilee test runs the spring test and requires the status to name the entry. It also requires the result to say the same words while visually hidden, and the button not to move. It fails on the previous code, where the result is a second visible copy.
+
+## A home-screen icon in the tab icon's pixels · 2026-12-16
+
+The game offered only an SVG tab icon. An iPhone takes no SVG for a home-screen bookmark and uses a screenshot of the page instead. `public/apple-touch-icon.png` is now the tab icon's 16×16 pixels, each drawn as an even 11-pixel square. That is 176 px, framed by 2 px of the icon's own dark edge to make 180×180. The image is opaque: the tab icon's clear corners take the frame colour, since a home-screen icon fills transparency with black. `index.html` links it. Seen through the dev server: the head carries the link, and `/apple-touch-icon.png` is served as image/png (761 bytes). The new favicon test decodes the PNG and compares every one of its 32,400 pixels with the tab icon's grid and frame. A smoothly resized copy of the same icon fails it, and the test also fails without the link or the file. The icon is listed with the shipped runtime assets in the evidence audit (`tools/ci/evidence.ts`). On its first push, CI's evidence check had rejected it as an undeclared binary.
+
+## A name with no room over the traveler's head stands under the feet · 2026-12-16
+
+Names are kept off the traveler: one that stands where the traveler stands steps up over the head. When the traveler says something aloud, the line takes that space. A name with nowhere else to go then gave up the clearance and lay across the traveler's chest. Standing on Capernaum's familiar shore and saying "red:wave:Shalom to all", the shore's name covered the traveler. Before giving up the clearance, such a name now tries just under the feet, its arrow turned up at the spot where the traveler stands, as a person's own name already does. Only when even that is off the page does it still show over the traveler. Seen in the browser at 1280×800 on the way-home fixture: before speaking, "Familiar shore" stands over the head (top 316 px). While the line hangs, it now stands under the feet (top 450 px, turned below) instead of across the chest. A new clearance test sets a wide line over the head and a neighbor's name above it. It requires the shore's name to turn below, under the feet, clear of the traveler and the line. It fails on the previous code, where the name lies across the body. The "nowhere else to go" test now stands its traveler at the foot of the screen, where nothing fits under the feet either.
+
+## A scoop rack answers across its whole frame · 2026-12-16
+
+The spring's scoop rack, and the resting supplies' rack at the farm, are open slats on legs (`supply_rack`), and a pointer between the slats went through to the ground. The rack now joins the drying net among things of open work: an undrawn box over its frame answers for its gaps. Seen in the browser at 1280×800 on the supply-on-the-road fixture, zoomed in. In a 6×5 grid of hover points across the rack, 14 of 30 found it before, and 26 did after. The other four lie outside the rack, at corners of the screen-aligned grid. The corner reads "Inspect Scoop rack". The open-work unit test now covers the rack, looking down through its slats. Without the rack in the set its case fails: the pick finds nothing.
+
+## The corner names what a mouse comes to rest on · 2026-12-16
+
+Picks under a moving mouse are spaced 80 ms apart. A move that came before the next pick was due was dropped, with nothing to look again once the mouse stopped. A mouse that came to rest within 80 ms of its last pick kept naming what lay under it a moment before. Coming straight off open ground onto Simon still read "Walk here", or nothing, until the mouse moved again. A dropped move now schedules one trailing pick for when the spacing allows it, at the point where the mouse stopped. A press, a pause or disposal cancels it. CI run 49970169190 lost a browser job this way: `classic-interface` "right drags orbit…" waited a minute for "Walk here" after moving onto ground in four quick steps. A new classic-interface test moves onto open ground and then straight onto Simon's name. It requires "Talk-to Simon" and no "Walk here". It fails 3/3 on the previous code, where the corner reads nothing, and passes 3/3 now.
+
+## A landmark reached by boat carries its name over itself · 2026-12-16
+
+The lake's reed bank and split rock are reached by boat, so each place point is where the boat stops: 5 m short of the reeds and 4 m short of the rock. Each name stood over that patch of open water. A place whose own layout model stands away from its point now carries its name over the model, at the height a thing's name keeps. The boat still stops where it did, and every other place keeps its name where it was; only these two lake landmarks have their model elsewhere. Seen in the browser at 1280×800 on the crossing-evidence fixture: "Reed bank" moved from over the water beside the boat (814, 355) to over the reeds (919, 345). Pointing just under the name now reads "Study Reed bank" where it read "Steer here". A new labels test points 25 px under the name and requires the corner to read "Study Reed bank". It fails on the previous code, where the corner shows only "Steer here".
+
+## A drying net answers across its whole frame · 2026-12-16
+
+The drying net by Capernaum's shore is a frame of real cords, and a pointer between them went through to the sand. Hovering the net mostly read "Walk here", and a click walked past it. A classic clickbox is the whole model, so each interactive net now carries an undrawn box over its frame. Hover, click and Choose Option all find that box. Seen in the browser at 1280×800 on the way-home fixture:
+
+- Before: seven points across the frame read "Walk here" except where a cord happened to lie.
+- After: all seven read "Inspect Fishing net", and the sand beside the frame still reads "Walk here".
+- A right-click through a gap offers "Inspect Fishing net" first.
+- A left-click there walks to the net and opens "The drying rack".
+- Nothing new is drawn, and the decorative net beside it is unchanged.
+
+A unit test loads the real net and finds a ray that passes between its cords. It requires an ordinary pick along that ray to find the net, and a ray beside the frame to find nothing. It also requires the box never to be drawn, the decorative net to have no box, and the asset visibility counts to be unchanged. It fails on the previous code: the pick finds nothing.
+
+## Large reading reaches the journey recap · 2026-12-16
+
+The journal's "Your journey so far" recap read at 18 px on a desktop and 12 px on a phone, whatever the reading size. Its own size, and a phone's 12 px for every window paragraph, outranked large reading. Every other window paragraph on the phone already reached 18 px. Under large reading the recap now reads at 24 px on a desktop, the pixel face's next crisp size, and 18 px on a phone, as the phone's other windows do. Standard reading is unchanged. On the phone, every window paragraph in the journal's five tabs and the recap was compared before and after under large reading: only the recap's four paragraphs changed. Seen in the browser at 1280×800 and 390×844. A new type-size test opens the recap at standard and large reading on desktop and phone and requires 18 → 24 px and 12 → 18 px. It fails on both with the previous stylesheet.
+
+## Large reading reaches a transcript · 2026-12-16
+
+A transcript sets its narration at a fixed 18 px and its Scripture at 1.1 em. Under large reading the narration stayed at 18 px and the Scripture grew only from 17.6 to 19.8 px. Under large reading both now read at 22 px in the reading face; standard reading is unchanged. Seen in the browser in the roof replay's transcript at 1280×800: the narration and the quoted Mark 2:1–2 now read visibly larger than on the standard page. The large-reading type-size test now opens the scene's transcript and requires 22 px for both. It fails on the previous stylesheet at 18 and 19.8 px.
+
+## Large reading reaches a scene's description · 2026-12-16
+
+With large reading on, a Gospel scene's narration and Scripture now grow, but its "Describe this scene" text stayed at 12 px. It is the scene's own description, read in the same panel. Under large reading it now reads at 18 px with the narration. Measured in the browser in the roof replay at 1280×800: the description goes from 12 to 18 px, and standard reading is unchanged. The large-reading type-size test now opens the description too and requires 12 px standard and 18 px large. It fails on the previous stylesheet, at 12 px.
+
+## Large reading reaches a Gospel scene's words · 2026-12-16
+
+Settings' "Reading size: Large" covers dialogue, Scripture and journal text, but in a Gospel scene it changed nothing. The scene's own text rules, 12 px narration and 18 px Scripture, outranked the larger sizes meant for it. With large reading on, a scene's narration now reads at 18 px, the pixel face's next crisp size, and its Scripture at 24 px in the reading face. Standard reading is unchanged. Seen in the browser in the roof replay's "Words before the waiting room" at 1280×800 and on a 390×844 phone, before and after (12/18 px → 18/24 px). A new type-size test opens the storm account, requires 12 and 18 px, switches to large reading and requires 18 and 24 px, on desktop and phone. It fails on both with the previous stylesheet.
+
+## Notices stay up long enough to read · 2026-12-16
+
+Every notice left after 4.8 s, whatever its length. On a phone, Examine appears as a notice rather than in a chatbox. A 17-word description such as Simon's needs about a second to be seen and four more to read, so it could fade first. A notice now stays a second plus about 230 words a minute, and never less than the familiar 4.8 s, so short notices such as "Your hands are full." keep their time. Measured on a 390×844 phone by holding Simon and choosing Examine: his description now stays about 5.5 s. Two browser tests that hold a notice open for layout checks now hold any notice-length timer, not only one of exactly 4.8 s. A new interface test requires every Examine and scenery text to stay a second plus reading time at 240 words a minute, and a short notice to keep 4.8 s. Under the old fixed time Simon's 17 words would get 4.8 s against the 5.25 s required.
+
+## The opening's cards stay up long enough to read · 2026-12-16
+
+Every card of the opening stayed up for 5.8 s, so the three long cards, of 25 to 30 words, were at full strength for about 4.7 s. At an ordinary reading pace a 30-word card needs about 7.5 s, so the narration faded out before most players finished it. A card now holds for 260 ms a word once faded in, never less than the old 5.8 s, and Continue still moves on for a quicker reader. Measured in the browser while watching the opening again: the two 30-word cards now stay at full strength about 8 s, the 25-word card about 6.5 s, and the closing line keeps its time. A new interface test requires every opening card to stay at full strength long enough to read at 240 words a minute, and the short line to keep its time. The old fixed 5.8 s would give the 30-word cards 3.9 s against the 7.5 s required.
+
+## Choose Option keeps its margin at the foot of a short screen · 2026-12-16
+
+The Choose Option menu and the satchel's item menu were clamped to the screen using offsetWidth and offsetHeight, which round to whole pixels. On an 844×390 phone, a menu opened low against the foot of the screen came to 382.19 px, a fifth of a pixel past its 8 px margin. Both now clamp with their drawn size. The phone's classic-interface test, which requires the menu within 8 px of every edge, failed this way when Simon's name was moved under his feet. It passes with the drawn size.
+
+## A person's name stands clear of their figure · 2026-12-16
+
+On a 390×844 phone at the first arrival, the quest card covered the space over Simon's head. His name was pushed 56 px down, from y≈266 to y≈322, so its yellow hint arrow lay across his body, the figure the player is sent to tap. A standing person's name now knows where their feet are. When it cannot stand over the head and would otherwise cross the figure, it stands under the feet, with the hint arrow turned to point up at them and the name below it. A remark said by that person follows the name below. Names with room over the head, and names of places and things, are placed as before. Seen in the browser on that phone: Simon is now fully visible, with the arrow beneath him and his name under it. The living Capernaum courtyard and the road investigation look unchanged on desktop and phone. A new label test sets Simon's measured layout under a 262 px card and requires his name under the feet. With room it requires the usual place, and for something not a standing person the old step down. It fails on the previous layout.
+
+## A phone lights no answer the finger has not chosen · 2026-12-16
+
+A touch screen keeps the last tap as a hover. Tapping "Tap here to continue" in Simon's conversation on an 844×390 phone drew the next answers, and "Until we speak again" came up under the finger. It was lit in the chosen band's brown with white text and a yellow number, as though already picked. Where nothing can hover, a leftover hover now leaves an answer unlit, as the dialogue already does when a click opens it. Desktop hover is unchanged (measured lit at 1280×800), and a key still lights the answer it reaches. Seen in the browser by tapping through Simon's first lines, before and after. A new phone presence test hovers the second answer and requires it unlit, then requires an arrow key to light one. It fails on the previous stylesheet.
+
+## The scene library opens at the scene being read · 2026-12-16
+
+"Choose a scene" in a replay opens the Gospel scene library. It always opened at its top, on the lake account, so from the storm or Nain the reader had to scroll down past other accounts to find the account they were reading. Nothing marked the scene they had just left. Opened from a replay, the library now opens at the scene being read, centred and focused. That scene's button is held down like a pressed button, as the classic quest list keeps its place, and is announced as the current step. Opened from the journal, outside a replay, nothing is marked. Seen in the browser from the storm's "Other small boats" at 1280×800 and from the roof's "Words before the waiting room" on a 390×844 phone. A new connection test requires the library's markup to mark only the scene being replayed, and none outside a replay. The connection browser test now opens the library from each account's second scene and requires exactly that scene marked, in view and focused.
+
+## With reduced motion, the storm's sound settles with its picture · 2026-12-16
+
+With reduced motion the storm account sets each scene at once: at "Peace! Be still!" Jesus already stands and the sea is already calm. The newly timed sound still held the wind and the storm's score for 1.2 s and let the wind fade over three more, behind a picture that had already settled. With reduced motion the soundscape and the score now change at once, over their ordinary glide and crossfade. Otherwise they keep the scene's timing. A music-choice test drives the game's audio through the storm's waking and its command, with and without reduced motion. It requires the timed change in one case and an immediate change in the other. The reduced-motion case fails on the previous wiring.
+
+## In the storm, the calm's score begins with the calm · 2026-12-16
+
+With the wind now holding until Jesus has risen and rebuked it, the score still crossfaded to "A great calm" the moment "Peace! Be still!" opened, 1.2 s before the storm began to fall. A Gospel scene's score change now waits as its soundscape does. At the command, the storm's score holds its level until he has risen, then the 1.8 s crossfade to the calm's score begins, and the calm's first note waits for it. Every other change, including a score chosen in the Music tab, begins at once as before. A new scheduler test, on the audio clock, requires the playing score to hold until the timed change is due and the new score to stay silent until then. It also requires the new score's first note at that moment and an untimed change to begin at once. It fails on the previous player, which faded the playing score at once.
+
+## At the lake, "Don't be afraid" keeps James clear of a sideways phone's panel · 2026-12-16
+
+On a phone held sideways (844×390) the reading panel lies across the right of the screen, from x 326. In "Don't be afraid" (Luke 5:10), which names James and John, James stood at that panel's edge. The shot now centres a little further between the boats and draws back slightly, as "Before Jesus" does, so both boats and all four fishermen sit beside the panel. Compared in the browser at 1280×800 and 844×390. The lake framing test, and the storm's test of its other small boats, now also run at 844×390 with the panel where the browser lays it out (measured at x 326). The lake test fails there on the previous framing. Nain and the roof account were viewed at the same size: their principals are in frame, with only the following crowd running off the edge.
+
+## In the storm, the wind is heard to rise and cease with the picture · 2026-12-16
+
+The storm account's soundscape changed on a fixed two-second glide the moment a scene opened. At "Peace! Be still!" the wind could be heard dying away while the storm on screen still raged and Jesus was still rising from the cushion. The calm was heard before his word. A Gospel scene can now time its soundscape to its picture. The squall's wind builds over the same three seconds as the squall. At the command the wind holds while he rises, then ceases over the three seconds the sea takes to settle. A change still waiting gives way if the reader moves on first. Everywhere else the soundscape changes as before. Both the staging and the sound read their timing from one shared storm-timing table, so they cannot drift apart. A storm replay through the calm ran in the browser with no console errors; the sound itself was not listened to. A new audio test requires those timings of the storm account's cues. Through a recording stand-in for the audio graph, it requires the wind's change at the command to start when he has risen and all but settle with the sea, and an ordinary change to start at once. It fails on the previous cues.
+
+## In the storm, the wind ceases at his word · 2026-12-16
+
+Mark 4:39 orders the moment: he awoke, rebuked the wind and said to the sea "Peace! Be still!", and the wind ceased. In the account the storm began to fall the moment "Peace! Be still!" opened, while Jesus was still getting up from the cushion, so the calm came before the word. It also fell in a straight line and stopped abruptly. The full storm now holds while he rises, over 1.2 s. It ceases as he stands and extends his arm, easing in and out over three seconds. The other crews' oars swing out over a slightly wider part of the calm, so they keep their earlier pace. Seen in the browser at 0.7 s, 2.2 s and 5.2 s into the scene: full storm, falling, calm. A new lake-staging test requires the storm to stay full through the rise, then fall without rising again or jumping, and be calm by 4.3 s. It fails on the previous timing at 0.4 s. The oar-swing test now runs to 4.5 s to cover the later calm.
+
+## At the lake, the laden net heaves at the surface beside the hulls · 2026-12-16
+
+The full net's model is built to lie mostly under the water, with only its heaped top above its origin. It was set so high that the whole drum of fish hung in the air beside Simon's boat, its top over the gunwale, as if two men could lift a net that "was breaking" (Luke 5:6). It also lay partly inside Simon's hull, and when the partners came alongside, through their floor: fish showed among their thwarts. The laden net now rises to ride at the surface, its bulk under the water and only its heaped top above it. It sits a little further from Simon's side and a little smaller, and the partners' boat stops 0.7 m further out in "The other boat draws near", so the net lies between the two hulls and inside neither. Compared in the browser before and after in "More than the net can hold" and "The other boat draws near". The net test now requires the laden net's bulk to lie under the water and its top 0.4–0.8 m above it. A new presence test takes the net's actual vertices into each boat's own frame in both scenes and requires none within the hull between keel and gunwale. Both fail on the previous staging; it had 301 net vertices inside Simon's own boat.
+
+## At the lake, the partners stay in view as Simon falls at Jesus' knees · 2026-12-16
+
+In "Before Jesus" (Luke 5:8–9), Simon falls at Jesus' knees, and "all who were with him" are astonished at the catch. The partners' boat lies alongside. The shot was held close on Simon's boat, so on the desktop the partners' stern and James stood under the reading panel, and on a phone James's head crossed the frame's right edge. The shot now centres between the two boats and draws back a little, so both boats and all four fishermen are framed beside the panel. Compared in the browser before and after at 1280×800 and on a 390×844 phone. A new presence test projects Jesus and Simon in every lake scene, and James and John wherever their boat is alongside. It checks feet and head through the region's own camera at 1440×900 and 390×844, and requires each to lie in the frame beside the reading panel. It fails on the previous framing for James, on both sizes.
+
+## The storm account shows the other small boats where it names them · 2026-12-16
+
+"Other small boats" is Mark 4:36's company on the water, and its description says two smaller boats appear behind the main one. The shot stayed close on the main boat, as in the other scenes. On the desktop the second small boat lay under the reading panel, with only its bow showing above it, and the distant shore was cut off at the frame's top edge. "A great calm" says the distant boats are visible again, and had the same problem. Those two scenes now draw back to take in the main boat, both small boats with their rowers, and the far rocks. The others keep to the main boat. Compared in the browser before and after at 1280×800 and on a 390×844 phone. A lake-staging test projects both small boats and their rowers through the region's own camera at 1440×900 and 390×844 and requires each to lie in the frame beside the reading panel in both scenes. It fails on the previous framing, where the second boat lies under the desktop panel.
+
+## Evening water catches the low sun · 2026-12-16
+
+The storm account opens "When evening had come", and its descriptions say an evening sky warms the water and the evening light spreads across it. Its sky, sun and fog were already evening ones, but the lake below stayed the same blue as at midday, its painted ripple strokes a paler blue. Those short strokes now catch a low sun's glow: none by day, a warm sheen of strokes across an evening or dawn lake. They are still strokes, never a sun path or a reflection. How much they catch follows the sun's height, so the evening storm crossing and the sheltered cove's evening both warm. The title's dawn lake warms too, held to the same stroke strength. The sheen fades as the squall's overcast blends in and is gone in the storm. Compared in the browser before and after at the crossing's first scene, the cove and the title. A water-light test requires no glow for the morning lake or the open water, a warm glow for the cove and the storm account's evening, and none under the full squall. It fails on the previous water.
+
+## The roof account's scene descriptions no longer mention a roof that isn't drawn · 2026-12-16
+
+"Describe this scene" is the written account of what each tableau shows, for anyone who cannot see it. Only "A way through the roof" draws the roof, while the other scenes look down into the room over its walls. Even so, "A house full of listeners" described "a flat roof" resting "on timber beams". "Words before the waiting room" said the roof opening "is visible overhead", and "We never saw anything like this" listed the roof opening among what remains. Those three now say the view looks down into the room over its walls, looks down through the opened roof, and keeps the open doorway and the gathered listeners. The bearers' description, "Outside the house… The crowded entrance is ahead of them", now matches its staging, since the four stand in the lane. Read in the browser through the account. A new campaign test requires no scene but the roof scene to describe timber beams, a resting roof or a roof opening. It fails on the previous text.
+
+## At the lake, the crowd on the shore faces him · 2026-12-16
+
+From "A little way from the shore" on (Luke 5:3), the crowd that had pressed about Jesus on the sand was turned with a fixed rotation of π/2, by the actors' convention facing −x, inland. That put their backs to the lake while he taught from the boat, and their backs to him again as the four came ashore at the close. Each of the eight now turns to wherever Jesus is: to the boat while he teaches from it, to the water while he is out on the lake, and to him on the sand at the close. Checked in the browser at the teaching and at the close. A new presence test walks every scene after the gathering. It requires each of the eight to face within about 25° of Jesus. It fails on the previous code.
+
+## On the roof account, the four come up the lane with the mat, outside the wall · 2026-12-16
+
+In "Four people and a mat" (Mark 2:3–4), the four bearers and the man on his mat were grouped about (−2, −7). That straddled the house's front wall at z = −6 beside the door: the rear bearers stood outside, the mat passed over the stones, and the front pair stood inside the room they could not reach. The group now stands in the lane at (−2, −8.8), clear of the wall, with the doorway crowd between them and the door. Moving on from the house, they come up the lane with the mat over 3.2 seconds, 2.5 m, from a standstill to a standstill. They face the way they go, their stride keeping pace, and stop turned in to the mat at its corners. The shot's target moved out with them so the mat stays in frame. Restored and reduced-motion scenes show them already there. Checked in the browser as they come, at rest on desktop, and on the phone. A new presence test drives the scene's clock through four seconds. It requires every bearer, the man and the mat to stay outside the wall at z < −6.5 and move under 0.12 m in a twentieth of a second, and each bearer to end turned in to the mat. It fails on the previous code.
+
+## In the storm, the hull fills with the squall and drains with the calm · 2026-12-16
+
+The water inside the disciples' boat sat at a fixed depth, 0.39 m, switched on the moment the roughness passed 0.05 and off below it. Now that the squall builds over three seconds and the calm comes the same way, that showed as a full hull appearing early in the build and vanishing late in the calm. The water now rises with the squall from just over the floorboards to 0.39 m, as Mark 4:37 has the waves beating in until the boat was filled, and drains with the calm. Checked in the browser early in the build and at its height. The squall test now also requires the hull dry, or the water under 0.15 m, at the start. It requires under 0.3 m halfway through and 0.39 m at full strength. It fails on the previous code.
+
+## At the lake, the catch fills Simon's boat, then the partners' · 2026-12-16
+
+Moving on to "Partners come" (Luke 5:7), all six baskets of fish appeared in both hulls in the scene's first frame, the partners' boat still far off across the water. Now the three baskets in Simon's boat heap up through the hull's floor from the net alongside over the first 2.4 seconds. The partners' three fill only once their boat has come up to his, over the two seconds after. Later scenes, and restored or reduced-motion scenes, find both boats already full. Checked in the browser as Simon's boat fills, as the partners arrive, and with both full. A new presence test drives the scene's clock through six seconds. It requires every basket below the hull's floor at the start, no step over 0.05 m in a twentieth of a second, Simon's baskets full and the partners' still below as their boat arrives, all full at the end, and the next scene opening full. It fails on the previous code.
+
+## At the lake, the net is let down and drawn up laden · 2026-12-16
+
+Moving on to "The net let down" (Luke 5:4–5), the cast net's whole ring of floats lay spread on the water in the scene's first frame. Moving on to the catch (5:6), the net already hung full beside the hull. Now, over the first 2.4 seconds, the cast net pays out from the gunwale and spreads to its full width. At the catch, the laden net rises from under the water to ride beside the boat, the working cords from Simon's hands following it. Both settle into their gentle bob only once in place. Scenes that keep the same net, and restored or reduced-motion scenes, show it settled. Checked in the browser three times through each. A new presence test drives each scene's clock through four seconds. It requires the cast net to start under a fifth of its width and the laden net under the water, to change by less than 0.08 in a twentieth of a second, and to end spread or riding. It fails on the previous code.
+
+## On the roof account, the shot cuts between the room and the roof · 2026-12-16
+
+Moving on from the bearers at the crowded door to "Through the roof", the camera eased up over 2.4 seconds. The opened roof, and the four bearers lowering the mat from it, appeared in the first frame, while the view still showed the doorway. Moving on to "Your sins are forgiven", the roof vanished the same way and the bearers dropped from the roof to the floor. Both are changes of place rather than of view, so the shot now cuts on them, and the other scene changes still ease. Checked in the browser at the doorway, just after each cut, and once settled. A new presence test walks the account's scenes. It requires the shot to be settled immediately after moving onto or off the roof, and moving after every other change. It fails on the previous code.
+
+## On the roof account, the man stoops to take up his mat · 2026-12-16
+
+Mark 2:12 reads that "he arose, and immediately took up the mat". In "Take up your mat", the man rose from it, then stood idle for 0.7 seconds. At 2.1 s the flat mat on the floor vanished and a rolled one appeared at his chest as he set off for the door. Once standing at 1.4 s, he now stoops with the existing PickUp clip over 1.2 seconds. The flat mat lies at his feet until the lowest point of the stoop. From there the rolled mat is in his hands and rises with them to the carrying height, and he walks out at 2.6 s. Reduced motion shows him already holding the rolled mat. Checked in the browser as he stoops, with the mat rising in his hands, and walking out. The existing roof-rise presence test now requires the PickUp clip with the flat mat down before the lowest point. Between the lowest point and 2.6 s it requires the rolled mat enabled and held below the carry socket, and after that it requires the mat at the socket. It fails on the previous code.
+
+## In the storm, the squall builds over three seconds · 2026-12-16
+
+Moving on from "Other boats on the water" to "The storm rises" (Mark 4:37), the whole squall arrived in one frame: dark water and sky, driving rain, the flooded hull and the crews' oars shipped. The calm at "Peace! Be still!" already eased out over three seconds, and the squall now builds the same way, eased in and out. As the wind rises, the crews in the other boats swing their oars back in before they hold on, which is the swing from the previous fix run in reverse. A journey restored in the storm, and reduced motion, open in the full squall. Checked in the browser at five moments as it builds. A new lake-staging test steps the scene's clock through three seconds. It requires the roughness to start near zero, never fall, rise by less than 0.05 in a twentieth of a second and reach 1, and a region restored at the storm to open at full strength. It fails on the previous code.
+
+## In the storm, the other boats stay in sight at the waking · 2026-12-16
+
+Mark 4:36 says "other boats were also with him", and the storm account shows two of them riding out the squall nearby. Moving on to "Asleep on the cushion", both vanished at once, while the camera was still on the wider storm shot, and came back at "Peace! Be still!". They now stay on the water throughout. Once the view has drawn in on the stern, they sit at the edges of the desktop frame and out of the phone's frame. Checked in the browser at the scene change and in the waking shot on desktop and phone. A new lake-staging test requires both boats enabled in every one of the account's scenes. It fails on the previous code.
+
+## In the storm, the other crews swing their oars out as the calm comes · 2026-12-16
+
+At "Peace! Be still!" the wind drops over three seconds, and the rowers in the two nearby boats go back to pulling for the far shore. Halfway through, their oars jumped from lying shipped along the thwarts straight into the rowlocks, the blades moving 2.6 m in one frame. Each oar now swings out over its gunwale into the rower's hands over the next 0.9 seconds, eased in and out, before the stroke picks up. Checked in the browser at four moments through the swing and once rowing. A new lake-staging test steps the command's clock through three seconds and allows no blade more than 0.3 m of movement in a twentieth of a second. It fails on the previous code.
+
+## In the storm, Jesus rises from the cushion as he rebukes the wind · 2026-12-16
+
+At "Peace! Be still!" (Mark 4:39), Jesus went from lying on the stern cushion straight to standing upright 0.65 m forward, between one frame and the next, as the scene began. He now rises over 1.2 seconds with the existing 'Rise' clip, eased in and out, moving from the cushion to his place at the stern. Then he raises his hand in rebuke, and the gesture loop starts from its beginning rather than partway through. Reduced motion and a restored save show him already standing. Checked in the browser as the command begins, halfway up, and standing. A new lake-staging test steps the scene's clock through two seconds. It requires him at the cushion as the command begins, no step over 0.08 m and no change in head height over 0.25 m in a twentieth of a second, and him standing at z 0.7 with his head more than 0.8 m above the cushion at the end. It fails on the previous code.
+
+## At the lake's opening, the four walk aboard the boats drawn up by the shore · 2026-12-16
+
+Luke 5:2 has "two boats standing by the lake", their fishermen out of them washing nets. The account's first scene put both boats five metres out, riding the water empty. They are now drawn up along the waterline, as at the close (x −10.4, end to end), and lie still. Moving on to "A little way from the shore" (5:3), several things used to change at once while the camera had barely moved. Jesus and the three fishermen were in their seats, the crowd shuffled into two new rows, and the nets being washed on the sand vanished. Now the boats wait at the waterline for three seconds while the four walk up the sand and step over the gunwales to their places, facing the way they go. They board in turn so no two paths cross: the teacher before Simon, and James before John, each fisherman at his net until his turn. Then Simon puts out and the hulls begin to ride the swell. The crowd stays where it pressed about him, turned to the water he teaches from, and the washed nets stay drying on the sand through the teaching. Reduced motion and a restored save show everyone already aboard. Checked in the browser from the gathering through the boarding and out onto the water. A new presence test drives the change through nine seconds. It requires the boats at the waterline until all four are aboard, no more than 0.12 m of movement in a twentieth of a second for any of the four or the eight in the crowd, and none of them within 0.55 m of another while they walk. It fails on the previous code.
+
+## At the lake's close, the four step ashore from their own boats · 2026-12-16
+
+In "Boats brought to land", Jesus, Simon, James and John vanished from their seats and stood on the sand all at once, 80% of the way through the boats' four-second run in, while both hulls were still a metre and more out on the water. The boats now row all the way in. Once they lie at the waterline, each of the four steps out of his own place in the hull and walks up the sand over two seconds, facing the way he goes. Jesus and Simon stop beside the first boat and James and John beside the second, then turn to the village. Before, all four stood in two rows by the first boat. Reduced motion and a restored save show them already ashore. Checked in the browser while the boats come in, as the four step across the hulls, and at rest. A new presence test drives the scene's clock through six seconds. It requires all four aboard until the boats arrive, no more than 0.12 m of movement in a twentieth of a second, and each one ending on dry sand within 1.6 m of his own boat. It fails on the previous code.
+
+## The roof account's doorway crowd steps aside as the man rises · 2026-12-16
+
+In "He arose", the five listeners crowded about the house's doorway made way for the healed man by appearing almost a metre aside the moment the shot began to change. They now walk aside over the scene's first 1.5 seconds, facing where they go with their stride matched to the distance, and turn to watch him go once they are clear. He sets out for the door at 2.1 seconds, so the way is open before he reaches it. Reduced motion and "We never saw anything like this" show them already parted. The roof doorway presence test now requires someone still at the door as "He arose" opens, and the way clear by 2.1 seconds.
+
+## At the gate, the cast walks from one tableau to the next · 2026-12-16
+
+Each of the Nain account's scenes is its own tableau, and the camera eases from one shot to the next. The cast jumped to their new places as that ease began. Moving from "Toward the city" to "A mother and her only son", Jesus jumped 4.6 m up the road and his followers 2.9 m, while the camera had barely moved. Halfway through "He gave him to his mother", the bier, its four bearers, the mother and the son all jumped at once. Now, whenever a tableau changes, the figures and the bier move from where they stood to their new places over three seconds. People walk with the Walk cycle kept to the ground they cover and face the way they go. The bearers carry the bier at their height, so in the restored scene they take it aside and set it down as they arrive, and the son steps down from it and walks to his mother. Two routes needed care. Jesus now comes to the bier's near corner round by the south, clear of the front bearer. He also stays at that corner while the young man sits up, and once the son is given back he stands a step south of the son's path to his mother (z −1 rather than −0.25). Reduced motion, a first composition and a restored save stay immediate, and pausing motion holds the walk. Separately, the first scene's text description said the procession could be seen inside the gateway, though it stands just outside. It now says it is coming out of the gateway. Checked in the browser across the approach-to-procession and command-to-restored changes. A new nain-staging test samples every change in story order, twenty times a second through six seconds. It requires that nobody has moved at the instant the shot begins to change, that no one moves more than 0.12 m in a twentieth of a second, and that everyone stays more than 0.55 m apart (the son excepted while he is on the bier). It fails on the previous code.
+
+## The quiet courtyard's name stands clear of Neri · 2026-12-16
+
+The quiet courtyard place stood on Neri's own spot, a metre before the bench where he sits once the road company is complete. Its name, raised 1.9 m over the place, floated across his face at every zoom, under his own name and his line. The place now stands in the courtyard's open middle, 1.1 m east of and 1.4 m before his spot, between the bench and the east wall and 1.5 m clear of it. Its name now sits beside and below him at the closest, default and farthest zoom checked in the browser. The nain-town courtyard-wall test now measures the wall from Neri's spot, the courtyard it encloses, not from the named place. A new test requires the place to be walkable, short of the wall, and more than 2.4 m from the bench's centre.
+
+## Into the deep closes with the boats brought to land · 2026-12-16
+
+The account's last scene quotes Luke 5:11, "When they had brought their boats to land", yet it left both hulls five and six and a half metres out from the sand, bobbing with ripple rings, as they had during the calling. They now come in to the waterline at x = −10.4. Each lies along the shore with its land-side gunwale over the sloping bank, short of the dry sand, and its keel above the sand under it. The two are laid end to end, 5.3 m apart. As each hull glides in during the scene's opening, its bob and roll fade out, so it rests in the shallows instead of riding the swell. Checked in the browser mid-glide and at rest: the disciples stand on the shore beside their boats and the catch, and the camera's framing is unchanged. A new lake-landing unit test reads the hull's beam and length from the model and requires both boats' land-side gunwales between the dry sand and the shallows, end to end. It fails on the previous placement.
+
+## Every neighbor on a bench sits as a bench sitter does · 2026-12-16
+
+Four groups of seated villagers still played the floor 'Sit' clip on a bench: the two in the roof account's crowded house, the two travelers resting at the roadside farm's shelter, the gathering house's company and the neighbor across the courtyard table. That clip throws the robe's skirt straight out from the lap, so from the overhead view they looked like barrels on legs. The bench-support test already records that it cuts through the bench. Every other villager on a bench plays 'BenchSit' at 0.14 m: its skirt folds over the lap and a hem hangs from the knees. All four groups now do the same, raised 0.14 m above the ground (the roof's sitters were at 0.08, the farm's at 0.02). Checked in the browser at the roof account's first and seventh scenes, the farm's finished resting place, the courtyard table and the gathering house: each now sits on the seat with feet on the ground. The roof presence test, the seated-company test and a new galilee-staging check now require the bench pose and its 0.14 m height for these sitters, and each fails on the previous code.
+
+## The road's and the lake's clues read in the journal's body print · 2026-12-15
+
+"Review the clues" opens the journal at the road's or the lake's clues. Their paragraphs set no size of their own, so they took the page's inherited 16px, which Way Pixel (12-pixel em) blurs: the two road clue cards, the road's guidance line, Joel's recollection, the two lake landmark cards, the lake feedback and the "Optional navigation hints" summary. Every other card in the journal reads at 12px. These now read at 12px too, and at 18px when Reading size is Large. The lake landmarks' "Navigate to…" buttons now stand 8px clear of the text above them, as a road clue's status does. A scan of every story page across three saves found no other off-size pixel text. The desktop type-size test now also opens both clue views and requires all their pixel text at 12, 18, 24, 30 or 36px. The type-sizes, lake and connection specs pass on desktop and mobile Chromium.
+
+## Adina stands in sight inside Nain's gate · 2026-12-15
+
+Adina, the neighbor by Nain's gate, stood at (−5, 3), 2.1 m inside the gate's west tower. The gate is 4.1 m tall and 5.4 m to each side of the road, so from the north-facing view the traveler arrives in, it hid all of her but her head. She now stands at (−5.8, 4.2), out past the tower's side, between her doorway and the well she asks the traveler to stop by. She is 1.5 m or more clear of every footprint in town, as the town test asks. A new Nain town test reads the gate's width, depth and height from its model. It requires that no place inside the town stands within the gate's height behind it and within its width. It fails on her old place and passes on the new one. The whole unit suite passes, as do the conversation-source and road specs on desktop and mobile Chromium.
+
+## The working landing stands clear of the olive in front of it · 2026-12-15
+
+In Capernaum, from the north-facing view the shore is first seen in, the olive at (1, −16) stood 2.9 m in front of Eliab's working landing, which starts at (1.5, −13.1). Its crown, 2.04 m across and 3.18 m tall, covered the landing, so the "Working landing" objective arrow pointed at its leaves. The landing only showed once the camera was turned. The olive now stands at (−1.5, −17.5), south-west of the landing and still shading the shore. The landing's stones, its water channel and the arrow lie on open ground in the same view. A new shore-sightline test reads the olive's crown from its model. It requires that no olive or fig stands within its crown's height in front of a handled object in Capernaum (the working landing, its plank, its cargo, the nets, the supply basket and the landing) or within its crown's spread across. It fails on the old position (the landing entrance and the plank) and passes on the new one. The whole unit suite passes, as do the harbor, context-actions and exploration specs on desktop and mobile Chromium.
+
+## No lake shows through the title's far hills · 2026-12-15
+
+On the title screen, a thin blue line of lake ran through the grey far hills to the left of the card. The title's lake sheet runs to x = 340, past all three horizon rings (150, 207 and 264 m about x = 30). The camera sits about 9 m up, so over a ring's lower saddles the line of sight came down onto water behind that ring instead of the next ring's flank. A new `backfill` horizon option lays flat land, in each ring's own shadowed tone, from just inside each ring back past the next. The title uses it. A new title-view test casts rays from the title camera, at its centre and both ends of its sway, to points of lake from 182 to 338 m east within the view's width, and requires the hills to hide every one. It found 355 such points before the change, including a second band between the second and third rings behind the card, and none after. On a desktop and a phone the far hills now meet the sky with no line of lake. The title-view, sky-cull and world-in-light tests pass.
+
+## The guidance that opens a window reads in the panel's small print · 2026-12-15
+
+The map and journal directories' opening notes were brought down to the 12px body size long ago: the larger reading size is for conversation. Four plain notes of guidance still used the 18px reading lead, over panels otherwise set at 12px:
+
+- Controls & how to play ("Follow the story card…"), above rows of 12px keys
+- the Gospel scene library ("Revisit completed Gospel accounts…")
+- Begin again? ("Starting again replaces your autosave…")
+- the waiting note shown while a Gospel account is narrated
+
+They now carry a `guide-lead` class, read at 12px with the directory notes, and at 18px when Reading size is Large. The first type-sizes test now opens Controls & how to play too and requires the note to match the journal's body size. The type-sizes, connection, connection-render and menu-notices specs pass on desktop and mobile Chromium.
+
+## The neighbors who sit in the crowded house sit on a bench · 2026-12-15
+
+In Through the roof, two of the house's neighbors (`neighbor-0`, `neighbor-1`, by the left wall) play the Sit clip through the whole account. Nothing was under them: their skirts stood straight out from their laps as flat slabs over bare floor, with no feet beneath, in every scene from the waiting room to "He arose". The scene's assets had listed `bench` since the chapter was added, but none was ever placed. A bench now stands along the wall at (−3.5, −1.25), turned to run along it. The two sit on it with their hips lifted 0.08, as the cove's resting company sits on its bench, looking straight into the room. Their feet now show beneath their hems. A new presence test, "seats the neighbors who sit on a bench, not on the bare floor", requires every seated person in the room to be over the bench's seat at that height. It fails on the previous scene. The roof's other presence, scenery-examine, crowd-dress and lowered-mat tests pass.
+
+## The time of day reads in the overlay yellow on a tablet · 2026-12-15
+
+On a desktop the time of day over the world ("Late morning in the lanes") is drawn in the overlay's #ffff00 over a black shadow, like the names around it. That rule sat inside the desktop-only block, so a tablet (768×1024 touch) drew it in the older pale cream (rgb 255, 240, 191) with a gold sun, beside yellow names and cyan objects. The yellow and the shadow on the text and its sun now apply on every screen that shows the line. Phones hide it, as before. In a 768×1024 touch window the line is now rgb(255, 255, 0) over the world. The toolbar-fit and route-anchor specs pass on desktop and mobile Chromium (17 passed, 7 skipped).
+
+## A boat at its berth lies clear of the landing stage · 2026-12-15
+
+Out on the lake, the boat comes out at each of the three landings with its stern to the landing stage. The traveler's hull is drawn 1.25 times the model's length, so it runs 2.54 m behind its centre. With each stage's middle 3 m from its berth, the stern sat about 0.6 m inside the boards and piles at Capernaum, the reed landing and the cove. The stages now stand at x = ±20.65, 0.65 m nearer their shores. The berths themselves are unchanged, so a save with a moored boat still loads. Each stern now rests at the end of the boards, and on the local map each stage meets the sand. A new unit test, `moored-clearance`, measures the hull and stage from their models and the hull's drawn length from `TravelerBoat`. It requires each berth to leave a gap between 0 and 0.25 m, and it fails at all three berths with the old positions. The footing test's jetty points follow the stage. The full vitest suite passes, and the moored-boat and field specs pass on desktop and mobile Chromium.
+
+## "More below" waits for something below · 2026-12-15
+
+In a 1024×640 window, Leah's welcome at the roadside farm overran its box by 3 px, all of it the box's own 14 px bottom padding. Every line and the answer below them were in view, yet the footer said "More below ↓", and a reader who scrolled found only blank paper. The window's cue and a scene's cue now ask `moreBelow` in `reading-fold.ts`. It counts the reading as unfinished only when one of its children reaches past the fold, or when words sit loose in the box itself. A fold fitted between two lines still hides whole children, so the cue shows there as before. The new scene-fold test "a speech whose every line is in view says nothing waits below" first confirms that the box overruns and that every child is in view, then requires the cue to be hidden. It fails at the cue on the previous code and passes now. The scene-fold spec passes on desktop and mobile Chromium (11 passed, 5 desktop-only skips).
+
+## The chat line's help fits its row · 2026-12-15
+
+The controls guide's Enter row, written with the spoken colours and motions, was the only row to wrap to a second line, leaving "the world" alone beneath it. It also spelled "colour" where the rest of the interface writes "color", and its parenthesis read awkwardly. It now reads "Say something aloud; start with red: or wave: to color or move it" and fits one line in the 1280×800 desktop guide like its neighbours. Escape keeps its own row. The toolbar-fit, reading-escape, menu-notices, type-sizes and chat-say specs pass on desktop and mobile Chromium (36 tests).
+
+## Water in the spring channel looks like water · 2026-12-15
+
+Travelling from the finished roadside farm to the Galilean road through the map showed the restored channel as a flat, near-white cyan. It read as a selection highlight laid over the stones, not water, and it clashed with the muted blue basin it fills. In `src/scene/actors/galilee.ts` the channel's material added a strong glow (#234f56) to a bright colour (#4a9fa5). Under the afternoon sun the two came to about (0.43, 0.93, 0.99). The colour is now #3f7f8c with only a faint glow (#0d1d21). Lit by sun and sky, that falls close to the lake's own shallows (#5c9ca8), matches the basin, and still stands clear of the pale channel stones. The same material serves the spring's pools and the farm's basins. The unit suite passes (2690 tests), and the Galilee and spring-inspection specs pass on desktop and mobile Chromium (16 tests).
+
+## A hauler's skirt hangs over the sandals · 2026-12-15
+
+The Haul clip leans the body back by up to 14° to pull on a rope. Rendered side-on in Blender, the whole robe tipped with it like a plank. The front hem rose off the sandals and the back hem dropped behind. Use (a 7° stoop) and Kneel (6°) did the same to a lesser degree. All three now join Bow, Greet, PickUp, PutDown and Repair in `tools/blender/rigging.py`, where the skirt turns back by four fifths of the torso's pitch and hangs from the waist. All fifteen people were rebuilt; their portraits are unchanged, and the villager fixture's size and hash were updated. The lean test in `tests/unit/clip-motion.test.ts` now also requires the hem to stay within 4 cm as the hauler leans back. Against the previous traveler it found the hem 12 cm out. The full vitest suite passes (2690 tests).
+
+## A reader at the foot stays there as the window grows shorter · 2026-12-15
+
+CI failed the new "a reader at the foot of a speech stays there as it is fitted again" test. The reader was 27 px short of the foot for the whole minute. The refit runs from a ResizeObserver after layout, so a window made shorter had already shrunk the speech beneath a reader who stood at the foot. When `keepingPlace` looked, they were no longer at it, so it kept their scroll and left the last lines hidden under "More below". Locally the same thing left a 9 px gap at 777 px. The test passed only because a later refit, as a notice faded, happened to clamp the reader back down. `src/ui/reading-fold.ts` now follows each refitted element's scroll. It notes whether the reader came to the foot, at what scroll and over what length of speech. A box resized under the reader moves nothing, so only a real scroll changes the note. A refit treats a reader as at the foot when the note says so and nothing has moved. A new speech of another length is never carried to its foot. The test now waits two frames after scrolling, as a reader's scroll comes before a window changes, and adds 760 px. It requires the foot within 2 s rather than whenever some later change refits the speech. Against the old code it now fails with 9 px left; with the change all ten scene-fold tests pass twice on desktop and mobile Chromium.
+
+## A bow bends forward, and the skirt hangs from the waist · 2026-12-15
+
+Rendered side-on in Blender, the traveler's Bow emote arched backward with the face to the sky. The whole robe tipped with the torso like a plank, swinging its hem out and baring two stick legs. In `tools/blender/rigging.py` the body and head bones point up and the arm and leg bones down, so a positive x turn tips the body forward but swings a limb back. The clips were written as though both turned alike. The bow and Greet's small bow leaned away. PickUp, PutDown and Repair leaned back as the hands reached forward to the ground. The Yes nod raised the chin, and Listen's and Use's leans and the kneel's bow went backward. Those signs are now forward, as each clip's comment says. The Think emote now drops the chin to the hand instead of raising it off it, and Cheer looks up instead of at the ground. The walk, carry and mat-carry clips leaned 2° back as well; they now lean 2° into the stride. Neri's walk-to-idle head step in `tests/unit/npc-locomotion-clearance.test.ts` moved by 5 µm and is pinned again. Haul still leans back, as a pull does. Through a bow, a greeting or a stoop, the skirt now turns back by four fifths of the torso's bend. It hangs from the waist instead. A note above `pose` gives the convention. All fifteen people were rebuilt; their portraits are unchanged. The villager fixture's size and hash were updated; its foot vertices are untouched. A new test in `tests/unit/clip-motion.test.ts` takes the traveler's front from the reach of PickUp. It checks that the head goes forward through the bow (0.48 m), Greet, the three work clips, Use, Kneel and Listen, that Think's head drops and Cheer's lifts, that a walker's head stays ahead of upright, and that the hem stays within 8 cm through the deepest bow. Against the old traveler it finds the bow's head 0.47 m behind. The full vitest suite passes (2690 tests).
+
+## A reader at the foot of a speech stays there · 2026-12-15
+
+CI failed "a conversation says when more of it waits below the fold" on 13f2289. Miriam's welcome had been read to its foot, yet "More below ↓" still showed. `fitReadingFold` and `fitRowFold` in `src/ui/reading-fold.ts` free a reading's height to measure it, and the browser clamps the scroll to the taller box. Shortened again to fall between lines, the reading's foot moved 4 to 9 px further down, so the reader was left above it. That happened after every refit: the entrance settling, a notice going, the window changing size. In the dev build, Miriam's welcome read to the foot at 1280×800 and then fitted again for a window 1, 3, 6 or 10 px taller ended 4, 5, 7 and 9 px short, with the cue still showing. A refit now keeps the reader's place, and one at the foot stays at the foot. The cue tests in `tests/e2e/scene-fold.spec.ts` now read to the foot until nothing moves, since on a slow machine the notice can still go after the first scroll and rightly bring the cue back. A new test there reads to the foot, refits the window at four heights and checks the reader stays at the foot with the cue hidden. Against the old code it finds the reader 5 px short.
+
+## A colour and a motion may lead a line said aloud · 2026-12-15
+
+Players of the classic chat lead a line with a colour and a motion out of habit: `red:wave:`, `glow1:`, `scroll:`. Here the prefix was said aloud as part of the words, "Red:wave:peace be with you". `spokenEffect` in `src/ui/speech.ts` now reads one colour and then one motion. The colours are red, green, cyan, purple and white; flash1 to flash3, which step between two tones; and glow1 to glow3, which ease through several. The motions are wave and wave2, shake, scroll and slide. The rest of the line is tidied as before. The chatbox keeps the words alone. Overhead, `say` in `src/ui/interface.ts` sets the colour and motion on the line, and spells out a wave or a shake letter by letter (`src/ui/osrs.css`). A word that is no colour ("note: bread at noon"), a prefix out of order, or a prefix with nothing after it is said as typed. With Reduce motion, or the system's reduced-motion preference, every line stands still and a flash or glow holds its first tone. The help's key list mentions the prefixes beside Enter. In the browser each colour and motion was checked overhead at 1280×800: red wave, glow1 with shake, flash2 with wave2, cyan scroll and slide. New unit tests in `tests/unit/spoken-line.test.ts` cover the reading. A new test in `tests/e2e/chat-say.spec.ts` checks the overhead line's colour, letters and motion, the plain words in the chatbox, a word that is no colour, and the still line under Reduce motion; against the old code the line overhead keeps its prefix. The chat-say, camera-disclosure and menu-notices specs pass.
+
+## Cropped hair covers the back of the head · 2026-12-15
+
+The play camera mostly sees the traveler from behind. There, the short hair was a cap on the crown, and below it the back of the skull was bare, so the head read as a blank face. The same held for every man with short or curly hair: Simon, James, John, the bearer, the healed man and the young man. Rendered from behind in Blender, 52 to 88% of the back of each head was the colour of the face. `tools/blender/characters.py` now gives the short and curly styles the same kind of nape as the receding fringe, set just under the cap so no skin shows between them. From the side it reads as a fuller crop, and the portraits barely change. The test that covered the receding fringe in `tests/unit/veiled-heads.test.ts` now covers every bareheaded man, Jesus's long hair included. It takes each model's face colour from the cheeks and looks at the back of the head from straight behind and from 30° round, at level, 20° and 40° above. It fails above 8% skin; the rebuilt models show at most 4.4%, the neck's edge, while the old traveler showed 85%.
+
+## A receding fringe runs round the back of the head · 2026-12-15
+
+Amos and the village elder wear grey hair that recedes from the brow. From behind, the crown sat above bare skin that ran from the ears down to the neck. In a Blender turnaround the back of Amos's head showed a band of brown under the grey. The same gap shows on every neighbour built on these two models: Neri, Eliab, Joel and the elders at the courtyard table. `tools/blender/characters.py` now adds a fringe that runs round the back from ear to ear, as a receding hairline keeps it. It is named `hair_nape`, so it rides the head bone and takes each neighbour's hair colour. The villager's articulated skin grew from 3112 to 3172 vertices. The count stays pinned as a fingerprint of the source mesh. It is now one constant in `tools/blender/villager_stance.py` (`VILLAGER_VERTICES`), one in `src/scene/actors/foot-geometry.ts` (`ARTICULATED_SKIN_VERTICES`, which the test helper imports), and the GLB's size and hash in `tests/fixtures/villager-foot-membership.json`. The 648 foot and lower-leg vertices that fixture lists keep their indices, positions and joints exactly. The bench-support and NPC-clearance suites pass on the rebuilt model. A new test in `tests/unit/veiled-heads.test.ts` looks at the back of each head from level, 20° and 40° above. Before the change, 22 to 30% of what it saw there was skin; it now finds under 1%, and the test fails above 2%. The villager's portrait only fills out a little behind the ears. In the game, the elder seated with his back to the camera at the Capernaum table now shows grey all round. format:check, lint, `tsc` and the full vitest suite pass (2678 tests).
+
+## A scene measures without a resize loop · 2026-12-15
+
+The previous fix had the interface's ResizeObserver watch the notice, so a conversation would take back the room a notice gave up. In a Gospel scene, measuring can move the notice, and the observer saw that as a change of its own. On the dev server each Nain scene then logged two or three "ResizeObserver loop completed with undelivered notifications" errors: 390×844 on touch, and v10-interrupted-replay at 800×600. 3545651 logged none. `src/ui/interface.ts` now watches the notice's `hidden` attribute with a MutationObserver and measures again on the next frame. With that change the same runs, plus v9-storm-waking, logged no loop errors. The production build used by the e2e suite never showed the loop, so a browser test written for it passed on the old code as well and was dropped. The scene-fold test "pausing a conversation leaves its speech where it was" still passes, so the speech still takes back the notice's room. The scene-fold, dialogue-notice, presence, toolbar-fit and scene-landscape specs pass on both projects (47 passed).
+
+## Pausing a conversation leaves its speech where it was · 2026-12-15
+
+On a phone held wide (844×390), Leah's speech stopped after two lines, with a blank band under the "Tap here to continue" answer, until Pause motion was pressed. At that point it jumped to four lines. The speech had been fitted around a notice shown inside the window. When the notice hid, the speech's box kept its fitted height, so the ResizeObserver that watches it never fired. `src/ui/interface.ts` now observes the notice itself, so the speech takes back the room the moment the notice goes (126 to 188 px). On a 1001×560 tablet the window's header measured 412 px. "Pause motion" fit beside the name, but the 9 px wider "Resume motion" fell to a row of its own and pushed the speech down 56 px. Below the 414 px header the motion button is meant to stand beneath the name. `src/ui/presence.css` now has the name fill its row there, so the button stands beneath whatever its label. A new test in `tests/e2e/scene-fold.spec.ts` pauses the conversation and checks that the speech and the button keep their place: at 1001×560, and at 844×390 on the phone project. Against the old code it fails at both sizes. The scene-fold, presence, dialogue, conversation, toolbar-fit and classic-interface specs pass on both projects.
+
+## The map's destinations stop between two entries · 2026-12-15
+
+At 800×600 the map's list of destinations is a fluid 240 px tall with a 52 px pitch, so its fold ran through the middle of "Sea of Galilee", slicing its description. `fitRowFold` in `src/ui/reading-fold.ts` shortens a scrolled list so its fold falls between two rows, using the reading fold's own `foldCut`. It runs from `measureWork`, which now also runs after each window opens. Measuring it showed that a window still scaling in (`panel-in`, from 0.98) was measured at its scale, against a fold in layout pixels. Both folds now measure in layout pixels from the element's top, so a conversation or scene opened mid-entrance stops between lines too. A new test in `tests/e2e/scene-fold.spec.ts` checks the list at 800×600 and 1280×800, and at 390×844 and 844×390 on the phone project. Against the old code it found 3 or 4 rows cut. The scene, scene-fold, map, dialogue, conversation, presence, toolbar-fit and classic-interface specs pass on both projects (83 passed).
+
+## A window says when more of it waits below the fold · 2026-12-15
+
+Back at the landing, Miriam's welcome at 1280×800 holds 589 px of reading in a 287 px window. Its fold fell inside the light box of a remembered choice, which hid the scroll shadow, so nothing said that more speech and the "See the return visits" answer waited below. Answers pinned at the foot of a long speech cover the shadow in the same way. At 800×600 the journal stopped at a quest's buttons, and the map at its destination list, with nothing to say either went on. Every window now shows "More below ↓" at the left of its footer, across from "Return to your journey", in the scene cue's yellow on dark. It stays out of the reading, so the fold never counts it as a line. It hides once the reading is scrolled to its foot. Two new tests in `tests/e2e/scene-fold.spec.ts` cover Miriam's welcome and the journal. They check the cue, its place clear of the speech and the way back, and that it hides at the foot. Against the old code they find no cue. The cue was also checked at 390×844, 844×390, 568×320 and 768×1024, where it stays clear of the footer button. The scene-fold, journal, map, conversation, dialogue, presence, toolbar-fit and classic-interface specs pass on both projects (75 passed).
+
+## A long place line keeps clear of the compass · 2026-12-15
+
+Inside the gathering house at 800×600, the place line above the minimap ("Inside the gathering house") ran its door icon onto the compass's rim. The line's box ended 2 px below the compass's top, and 3 px on a tablet, where the compass is larger. `src/ui/theme.css` now sets the line at 74 px from the top instead of 77, which leaves 8 px under the top bar. A new test in `tests/e2e/toolbar-fit.spec.ts` holds the gap at 800×600, 760×560 and 1000×700. It measured −2 px against the old stylesheet. The toolbar-fit, labels and classic-interface specs pass on both projects.
+
+## A small window held wide keeps the reading panel at the side · 2026-12-15
+
+In a window 701 to 900 px wide, the reading panel of a Gospel scene lay along the foot. At 800×600 this showed one line of narration, left the Scripture below the fold behind a "Scripture below" cue, and made the boat in the storm a speck in the strip above. Wider windows and phones held wide already set the panel at the side. A new rule in `src/ui/osrs.css` stands the panel at the side in these windows when they are wider than tall and at least 541 px high. The panel is 430 px wide (50% to 56% of the window), so at 800 px the title and the three ways on each keep one line. A scene's notice centres over the world beside the panel. The camera already fits its subject into the largest clear area beside any panel (`compositionArea`), so the boat and the procession at the gate now fill the world's side. A new test in `tests/e2e/toolbar-fit.spec.ts` holds the panel at the side at 800×600 and 900×640, the Scripture's first line in view and the notice beside the panel. It fails on all three counts against the old stylesheet. The toolbar-fit, scene-fold, scene-landscape, episode, graphics-resize and reading-focus specs pass on both projects. The one exception was a mobile graphics-resize case that measured a 38 px control once under the batch's load; it passes alone, twice.
+
+## A notice in a small window stands over the walk bar · 2026-12-15
+
+In an 800 by 600 window, the "imported journey" notice stood over the top bar and cut the game's subtitle to "A JOURNEY THROUGH GALI". The notice's clearance took the highest top of every lower HUD element that reached below the window's middle. The minimap's cluster at the side reaches just past the middle at that height, so a notice centred well clear of it was lifted above it, into the top bar. `setNoticeClearance` in `src/ui/interface.ts` now counts only elements that stand under the notice's own width. On phones and tablets the notice spans the minimap, which still counts. A new test in `tests/e2e/toolbar-fit.spec.ts` holds a notice at 800×600, 900×640 and 760×560 below the top bar, above the walk bar and in the lower half of the window. It fails against the old code at 800×600. A sweep at 390×844, 844×390, 768×1024, 640×480 and 1024×768 gave the same placement as before. The toolbar-fit, arrival-clearance, dialogue-notice, labels and compass-menu specs pass on both projects.
+
+## A scarf falls from beneath the crown · 2026-12-15
+
+From behind, the scarves Ruth and Leah tie over their crowns showed the same flaw the veils had. The tail's top ring was wider than the crown cap, so it stood round the head as a stiff band, with a gap inside like a pail's rim. Tamar wears a recoloured copy of Ruth's model and had it too. In `tools/blender/characters.py` the tail now starts inside the crown, at 0.15 by 0.16, and falls from beneath it past the cheeks to the nape. A first version that gathered the tail behind the ears lost the cloth beside the jaw in the chatheads, which then read as a cap, so the wrap past the cheeks was kept. Ruth and Leah were rebuilt with `characters.run` and compacted, then checked in Blender from behind, the side and the front, and at the farm in the game. Ruth's, Leah's and Tamar's chatheads were re-rendered and keep their framing at the jaw. A new case in `tests/unit/veiled-heads.test.ts` holds that every vertex of each scarf's hue above the brow lies within the crown cap's ellipsoid. It fails on the committed models, where the band stood out at 0.21 m, and passes on the rebuilt ones.
+
+## A veiled woman's head is the veil alone from behind · 2026-12-15
+
+Seen from behind in the game, Miriam's veil showed a dark knot, and two points stood above her crown. The knot was the bun of hair under her mantle, pushing out through the back. The points were the veil's top ring, as wide as the round crown cap, showing between the cap's flat facets. Once those were fixed, the hair at her temples showed through the veil's flat sides as two brown flecks. Hannah and the widow share the recipe, and so do Dalia and Adina, who wear recoloured copies of their models. In `tools/blender/characters.py`, a head covered by a mantle now gets no bun, and its temple hair sits forward to frame the face only. The veil's top ring now tucks inside the crown. Rebuilding without these changes reproduced the committed GLBs and portraits byte for byte before the change was made. Miriam, Hannah and the widow were then rebuilt with `characters.run`, compacted as the kit is, and checked in Blender from behind, the side and the front. Dalia and Adina's chatheads were re-rendered too, and the faces and their framing hair look the same.
+
+A new test, `tests/unit/veiled-heads.test.ts`, rasterizes each head's triangles, read from the shipped GLB through a new `modelTriangles` helper. It looks from five angles behind and at three heights. It holds that the back half of the head, above the shoulders, shows nothing but the veil's hue. It fails on all three committed models and passes on the rebuilt ones. `conversation-opening-framing.test.ts` pins Miriam's vertex count, which falls from 3236 to 3176 with the bun gone. The dialogue focus and reading specs pass on both projects.
+
+## A mote drifting past the lens stays a speck · 2026-12-15
+
+The rain's near-lens cap only covered rain and spray. Dust motes, pollen and insects float about the focus, and a close conversation shot can put the camera among them. A mote half a metre from the lens drew as a pale square over 50 px across. The cap now covers every ambient particle system, using the same 6% `DROP_SPAN`. None of those systems has a size gradient, which would set each size afresh before the frame is drawn. A new test in `tests/unit/atmosphere.test.ts` stands the camera 0.6 m inside the gathering house's motes. It holds that no mote draws larger than the cap and that no ambient system has a size gradient. Against the rain-only version the largest mote drew 52 px, past the 43 px cap. The quality-settings and foreground-rendering specs pass on both projects.
+
+## A name reached by the keyboard frames its marker square · 2026-12-15
+
+Tabbing to a neighbour's name in the world (Leah at the roadside farm, v8-living-galilee-complete, 1280×800) showed their marker inside a smooth, anti-aliased gold circle. The base style rounded the marker's outline to 50%. Every other keyboard ring in the classic frame, on the stone tabs, compass and minimap, is a square pixel frame. The classic layer now sets the focused marker's radius to 0, so the name's marker is framed square in the same gold. The name above it keeps its black keyboard box. A new test in `tests/e2e/focus-ring.spec.ts` tabs to Leah and holds that the ring shows and its radius is 0. It fails with 50% on the previous stylesheet and passes on both projects.
+
+## Storm rain stays a streak near the camera · 2026-12-15
+
+Rain falls in a box 32 m across around the focus, and the storm's close shots put the camera inside it. Drops passing within a few metres of the lens swelled into long, pale, banded shards across the view, a hundred pixels long beside the boat at "Asleep on the cushion" (v9-storm-waking, 1280×800). Each frame, before the particles are drawn, every rain and spray drop closer than the cap allows is now narrowed until it draws no longer than 6% of the view's shorter side (`DROP_SPAN`). The same rule keeps a near gull small. A drop is born afresh at full size, so the shrinking only ever applies to drops falling past the lens. Killing those drops instead thinned the storm badly, since most of its rain falls within ten metres of that close camera. Shrinking them keeps the storm's density, and the same frame shows only thin streaks. In `tests/unit/atmosphere.test.ts`, `dropScale` meets the cap exactly for a near drop and leaves distant drops alone. A storm scene with the camera 2.5 m inside the downpour now draws no drop longer than the cap. Without the check, its longest drop drew 2671 px.
+
+## A story point rises with its own scroll icon · 2026-12-15
+
+When a story was completed, the two gain drops beside the orbs, "+1 Memory" and "+1 Story point", both rose with the journal icon. They looked like two drops of the same kind, though a classic drop shows the icon of what was gained. A story point now rises with the new pixel scroll, the reward art on the congratulations scroll, and a memory keeps the journal. `tests/e2e/story-scroll.spec.ts` records each drop's icon as it arrives and holds the journal then the scroll. With the story point set back to the journal, the assertion fails. Both projects pass.
+
+## The congratulations scroll shows its reward as a pixel item · 2026-12-15
+
+The scroll that unrolls when a story is completed drew its reward as the thin line icon used for buttons. Every other reward and tab in the frame is a pixel-art item sprite, so the line drawing looked borrowed from another interface. A new 16-cell `scroll` glyph in `src/ui/pixel-icons.ts` draws a parchment scroll with rolled ends, three lines of writing and a red ribbon seal. Like the tab icons, it gets the shared black outline and shadow pixel. The scroll shows it at 48 px, three screen pixels to each glyph pixel. Completing Ezra's story at 1440×900 and on a phone, the scroll shows the sprite crisp beside "You are awarded". `tests/e2e/story-scroll.spec.ts` now holds that the scroll's art is a pixel icon and not a line icon. The pixel-icon grid test covers the new glyph's palette.
+
+## Smoke rises as separate puffs, not a soft column · 2026-12-15
+
+The cove's evening campfire sent up a soft, blurred column even after the hearth-smoke sprite was sampled nearest. Each puff began fading as soon as it left the fire, rose slowly and swelled to almost twice its size, so five or six faint puffs overlapped into one smooth gradient. Now each puff holds its tone for the first 62% of its life and then thins out. Puffs rise at 0.6–0.8 instead of 0.35–0.55, live 2.4–3.4 s instead of 3–5 s, and grow only to 1.2× their size, so each clears the one before it. At 1280×800 in the berthed cove (v9-cove-berthed), the campfire shows a stack of separate round puffs. Hannah's rooftop smoke in Capernaum (v3-complete-village) reads the same against the grass. `tests/unit/atmosphere.test.ts` now holds that a puff keeps its tone until at least 60% of its life, and that puffs rise apart faster than they swell. Both assertions fail on the previous smoke.
+
+## The tab icon is pixel art on dark stone · 2026-12-15
+
+The tab icon was the logo's thin anti-aliased strokes on the old green-black ground. At a tab's 16 pixels it blurred into a muddy smudge, unlike the game's pixel tabs and icons, and its green belonged to an older palette rather than the frame's brown stone. `public/favicon.svg` now draws the mark's road rising to a dawn over still water in whole pixels on a 16-pixel grid, with `shape-rendering="crispEdges"`. It sits on the frame's dark stone (#2b2318) inside a black edge, with the dawn in the game's gold. Rendered by Chromium at 64, 32 and 16 px it stays crisp at each size. The logo comment in `src/ui/logo.ts` now describes the icon as the mark drawn in pixels. `tests/unit/favicon.test.ts` holds the grid, the crisp edges and that the icon is nothing but whole-pixel rectangles.
+
+## A wall clears from a conversation shot, as leaves do · 2026-12-15
+
+In a conversation, scenery between the camera and either speaker dissolves. Leaves were already cleared entirely, because a sparse screen of dots over the speakers' faces reads as grime on the lens. A wall or house only went down to its 18% trace. Talking with Ezra in Capernaum (v3-complete-village), the house in front of the camera laid a fine grid of dots across Ezra's face and body for the whole conversation. Live dialogue now clears a wall as it does leaves. Outside a conversation a house that hides the traveler still keeps its 18% trace, so the player can tell it stands there. Geometry, shadows and collision stay in place throughout. The Ezra conversation at 1280×800 shows both speakers clean, with the house's shadow left on the road. `tests/unit/conversation-occlusion.test.ts` now holds a wall that hides the speaker at 0 during the conversation and at 1 after it. The canopy and doorway-awning tests still hold the 18% trace in free roam. The presence, conversation-source, dialogue-reading, story-scroll, window-redraw, pixel-grid and arrival-clearance specs pass on both projects.
+
+## A gull near the camera stays a small silhouette · 2026-12-15
+
+Wild gulls fly at 4.6–6.6 m. Opening work at the cove's lake boat brings the camera down to about 7 m over the landing, and a gull flew right past it, about 230 px across at 1280×800, nearly a third of the view. The ambient flock already shrinks a bird near the camera. Wildlife in flight now does the same. Before each render it scales a flying creature down by its depth, so it spans no more than 6% of the view's shorter side. Its span is measured from its model (1.26 m for the gull). It is posed for the frame being drawn, so it holds while the world waits on a work panel. A gull at the usual distance spans about 4% (33 px) and keeps its size; the Capernaum shore shows it unchanged. The boat's work framing showed no outsized bird across four frames. `tests/unit/wildlife-scene.test.ts` puts a camera 2 m from a gull with spread wings and holds its drawn span to the cap. At 60 m the gull keeps scale 1, and disposing the activity removes its observer. The wildlife, exploration and static-render specs pass on both projects.
+
+## Hearth smoke rises in a few solid puffs · 2026-12-15
+
+The atmosphere's particle sprite is drawn as a faceted disc with two hard bands. It was sampled with smooth filtering, so a magnified puff smeared into a soft blur. Smoke from the cove's campfire and the Capernaum ovens was also about twenty faint puffs (alpha 0.12–0.18) piled into a haze, unlike the flat-shaded world around it. The sprite is now sampled nearest. A hearth sends up 1.6 puffs a second (1.3 at low quality) instead of 4, each at alpha 0.32–0.42 and a little larger, so a handful of puffs read on their own. One constant now sets the rate both when the smoke is made and when the quality changes. The cove at 1280×800 shows a chunky, stepped column. The ovens' smoke reads faint over the Capernaum roofs, and the storm's rain and spray keep their crisp streaks. `tests/unit/atmosphere.test.ts` holds the nearest sampling, at most eight puffs at once and alpha of at least 0.3. Its existing Reduce motion and quality tests pass with the new rate. The static-render, quality-settings, foreground-rendering and opening specs pass on both projects.
+
+## The sun is a flat disc with a crisp rim · 2026-12-15
+
+The dome's clouds are cut into flat bands, but its sun was a soft glow that faded from sky to sun over half its radius. On the title (disc 1.6) the fade ran from 1° to 2.4° from its centre, and the disc read as a blurred blob behind the logo. The sun is now a flat disc the same size as before (the middle of the old fade). Its rim shades over ±0.00002 of the cosine, under 0.1°, about a pixel at the game's fields of view. The broad warm glow around it in the sky is unchanged. The constants are exported from `src/scene/environment/sky.ts` and written into the shader. `tests/unit/sky-sun.test.ts` holds the disc's size to the old one for discs of 1, 1.1 and 1.6, and holds the rim under 0.1°. It also checks that a sky with no disc draws no sun. The title at 1280×800 and 768×1024 shows a crisp disc. The static-render image contracts (bakehouse, Nain) and the opening and title specs pass.
+
+## A conversation's close button keeps the corner on a tablet held wide · 2026-12-15
+
+On a tablet held wide (1024×768, and 1180×820 and 1366×1024 too), a neighbor's window put Pause motion beyond its close button. The close button stood second from the corner every other window keeps it in. The header is a wrapping row: the portrait, the name, the close button, then the motion button. When everything fits on one row, the motion button now comes before the close button. That's at 414px of the header's content, measured with the wider "Resume motion" (108px). A narrower header still wraps the motion button beneath, with the close button already in the corner (768×1024, 390×844). Desktop and short landscapes lay the header out on their own grids and are unchanged. A new test in `tests/e2e/presence.spec.ts` opens Leah's conversation at 1024×768. It expects the close button rightmost on the first row, with Pause motion and again with Resume motion. Held upright, it expects the motion button beneath. Without the change, the close button stood left of Pause motion.
+
+## A name never stands under a remark for a frame · 2026-12-15
+
+Hosted CI failed the new remark test once (run for abceb38). Each name gave way to where remarks stood on the frame before. The frame a remark was first said, the names had been laid out without it, and on a slow device that one frame holds long enough to read. With software rendering and Chromium's CPU throttle at 20×, the old code failed 2 of 2 runs with the same crossings CI saw ("Bread, warm from the oven!" and "Barley loaves this morning." over "Familiar shore"). Now, when a remark said this frame crosses another name, the names are laid out again and the remarks re-placed before anything is drawn. The second layout runs only on such a frame. The same throttled runs pass 2 of 2. A unit test in `tests/unit/traveler-label-clearance.test.ts` covers the check: a name under another's remark, never the speaker, and nothing for hidden names or no remarks. To reproduce locally, set `PLAYWRIGHT_SWIFTSHADER=1` and throttle the CPU through a CDP session. The hosted runners are slow enough to catch it without either.
+
+## A notice stands above a story's dialogue box · 2026-12-15
+
+Away from the classic frame, a notice kept its place over the world while a story's dialogue box rose beneath it. On a phone, the import notice covered the story's title and the line under it ("By the water", 54px). On a tablet held upright it covered the last line of speech and the top of the answer. On a tablet the hints card's foot also showed as a 19px stub beneath the box. The notice already stood clear of the lower HUD. On those layouts it now counts an open story's dialogue box the same way. As each line resizes the box, the notice is placed again. Across 390×844, 768×1024, 1024×768, 844×390 and 568×320 it now ends 12px above the box. The desktop frame keeps its notices at the top. The nearby prompt and hints step away for a story's dialogue on every layout, as they already did in the desktop frame. A new test in `tests/e2e/presence.spec.ts` holds a notice up during the dialogue at 390×844 and 768×1024. It expects at least 8px between the notice and the box, then the same after the speech grows longer, and expects the hints hidden until the dialogue closes. Without the change the gap was −54px.
+
+## Names step clear of words said overhead · 2026-12-15
+
+In the v10-way-home-complete save, the traveler stands beside the Familiar shore. A long line said there ran straight through that place's cyan name. Miriam's "Bread, warm from the oven!" crossed the same name from her stall. Names already preferred to stay clear of the traveler and of the speech, but they gave up both together whenever no spot kept both clear. Neighbors' remarks were placed above their own names only after every name had settled, so other names never saw them. As in the classic games, words said overhead now stand over everything: no name crosses the traveler's line or a neighbor's remark. A name that can't step clear waits hidden for the few seconds the words last. The speaker's own name keeps its place beneath them. A name with keyboard focus still only prefers them clear, so focus is never lost. Sampled over 12 seconds in six saves, no remark or line crossed a name. Unit tests in `tests/unit/traveler-label-clearance.test.ts` cover a name that waits hidden, one that steps clear, a focused one that stays, and a speaker's name that keeps its place. Two new tests in `tests/e2e/chat-say.spec.ts` cover the long line in that save, and 15 seconds of neighbors' remarks with no name crossed. Without the change "Familiar shore" crossed the line, then Miriam's remark.
+
+## The heads-up frame selects no words · 2026-12-15
+
+A double-click or drag on the quest card painted the browser's blue selection over the game's own face. Once the chatbox took the pointer, the chat's lines, its "Click to walk" hint, the save line and a phone's title bar did the same. A classic client never selects its interface's words. The heads-up layer (the frame, the quest card, the tab panels) now selects none. The chat's typed line stays selectable, and so does every window and scene, so Scripture can still be copied. A new test in `tests/e2e/classic-interface.spec.ts` double-clicks the quest card's title and line, a chat line and the hints strip, and expects no selection. It then expects the typed line and a journal paragraph to select. Without the change the quest card's title selected "place".
+
+## The interface's stone and parchment keep the pointer from the world · 2026-12-15
+
+The interface lets the pointer through by default, and only its controls take it back. That left solid bars and panels open to the world. In the desktop frame the chatbox let 91% of its area through, the tab stone 25%, the camera's frame 27% and the chat-filter strip 68%. On phones and tablets, the top bar let 58–85% through, the hints card 26–64% and the camera panel's seams 15%. A mouse wheel over a full chat zoomed the camera, and the log never scrolled. Its stone scrollbar couldn't be dragged. A click on the 2px seam between two tabs walked the traveler to the ground behind them, and so did a tap on a phone's top bar or hints card. Hovering the chat showed "Walk here" for that ground. The top bar, tabs, chatbox, camera controls and hints now take the pointer on every layout. In the desktop frame a right-click on them opens no browser menu over the game, though the chat's typed line and any chosen text keep the browser's own. Only the minimap's corners outside its circle, the time line and notices still let the pointer through. A new test in `tests/e2e/classic-interface.spec.ts` sweeps those surfaces for any point that reaches the ground, on desktop and on a phone. On desktop it also fills the chat and scrolls it with the wheel, with no wheel reaching the canvas, and checks that a right-click on the chatbox is held. It fails without the change.
+
+## The title's copy keeps to the pixel sizes when held wide · 2026-12-15
+
+On a phone held wide, the title tightens its copy so the card fits a short screen. It used 14px, between Way Pixel's crisp sizes. It now takes 16px, at 1.25 line height. At 844×390, 740×360, 667×375 and 568×320 the card fits without scrolling (284px of 284 at 568×320), and the copy breaks into two or three even lines. The phone type-size test now turns the title on its side as well. It fails on the old size.
+
+## An open menu stands over a notice · 2026-12-15
+
+The Choose Option menu sits at the page's root at z-index 45, below the notices' 50. On a phone, a world target held just above the import notice opened a menu that ran down under it. "Choose Option" and "Walk here" were hidden, and only "Cancel" showed below. On desktop, a menu opened under the top-centre notice was cut the same way. The menu now stands at 60, the satchel item menu's level, over notices and under the story's cinematic layers. A new test in `tests/e2e/compass-menu.spec.ts` raises a fresh notice ("Your hands are full." from a wave with the jug in hand). It opens a menu across that notice, by right-click on desktop and by a held finger on a phone, and finds every line of the menu drawn on top. The notice lets the pointer through, so the test has it catch the point for that check. The test fails on both projects without the change. The examine, label-input, wildlife, menu-notices and compass-menu specs pass.
+
+## A menu is as wide as its widest line · 2026-12-15
+
+The Choose Option menu kept a 170px minimum from before its classic skin. A menu of short entries, such as "Walk here" and "Cancel" on open ground or the compass's four directions, stood with a band of empty stone to the right of every line, 44px of it on open ground. Under a mouse the menu now takes the width of its widest line, title or entry, with the classic 4px of stone on either side. A finger keeps the 170px target. Menus place themselves from their measured width, so they still stay inside the screen at its corners. A new test in `tests/e2e/compass-menu.spec.ts` opens the open-ground and compass menus and allows at most 12px beyond the widest line. It fails without the change (44px). The examine, label-input, scoop and pouch examine, wildlife, moored-boat, camera-keyboard and pixel-grid specs pass.
+
+## A story's narration reads as every line of the dialogue does · 2026-12-15
+
+The story's narration ("The shore, and the road ahead", "By the water") opens in the same box in which every person's words stand centred, but its title and lines were set from the left. Large reading raised a person's speech to 24px in the desktop frame and left narration at 18px. On a phone, a person's answers were 18px and the narration's 16px. In the desktop frame, narration now centres its title over the whole box, kept 48px clear of the close button, and centres its lines. Scripture keeps its own setting. Large reading takes narration to 24px. On phones, every answer in the box takes the speech's 18px. Checked at 1280×800 and 1001×560 at both reading sizes, and on phones at 390×844, 320×568, 568×320 and 844×390. Nothing spills, and the two answers fit. A new test in `tests/e2e/presence.spec.ts` checks the centring, the title's middle and the large size on desktop, and the answers matching the speech on a phone. It fails on both projects without the change.
+
+## An open quest card stops above the chatbox · 2026-12-15
+
+In the smallest desktop frame (1001×560) the open quest card was capped at the window height less 165px. That cap ignores the classic frame's chatbox, so the card ran 27px behind it, and scrolled to its end, its "Choose a story" and "Hide steps" row lay under the chat. In the frame, the card is now capped at the space above the tab row and chatbox, less a 6px gap, and still respects a notice's reserved room. At 1001×560 and 1280×600 it ends 6px above the chat and scrolls to its foot. At 1280×800 it needs no scroll. The quest-focus test opens the card at 1001×560 and checks that the card and its scrolled-to toggle end above the chatbox. It fails without the cap.
+
+## An open quest card ends on its two links · 2026-12-15
+
+Closed, the quest card ends with "Choose a story" and the steps toggle on one row. Open on desktop, the Scripture reference (or the episode card's village shortcut) came between them, so "Choose a story" sat above the reference and "Hide steps" below it. On a phone the open card's story choice was pinned to the card's bottom edge. A short phone held wide (568×320) scrolls the open card, and that pinned link was drawn over the steps ("Witness Mark 4:35–41"). The story choice now comes after the reference in both card views. On a phone, the open card keeps it in the flow, with no right margin, so the narrowest card still holds both links on one row. Every size checked from 320×568 to 1280×800 puts the two links' words on the same line. The quest-focus test checks that open on desktop and on a phone, and at 568×320 scrolled to the top and bottom, with nothing the card shows under the story choice. It fails without the change on both projects.
+
+## A neighbour's speech is refitted as a notice fades · 2026-12-15
+
+CI caught the speech fold cutting a line at 568×320. A notice such as "Your imported journey is ready" sits in the open window above its footer, taking room from the speech. When it fades, the speech grows back, but the window stays the same size, so the overlay's resize observer never fired and the fold went unfitted. The observer now watches the speech itself. When the speech changes it is refitted, and the observer stops watching the old speech. The conversation test in `tests/e2e/scene-fold.spec.ts` now waits for the notice to fade and checks again. It failed in that step without the fix, and passes three runs over with it.
+
+## The phone's action tray keeps to the pixel sizes · 2026-12-15
+
+On a phone, the nearby-action tray's buttons ("Return the wooden brace") were 13px, between Way Pixel's crisp sizes. They now take 12px, as their place line beneath does. The phone type-size test in `tests/e2e/type-sizes.spec.ts` now opens the tray in the repair room. It fails on the old size.
+
+## The controls list and a story's answers keep to the phone's pixel sizes · 2026-12-15
+
+On a phone, Way Pixel is crisp only at multiples of 6px (on 2× screens) or 4px (on 3× screens). Two phone lines fell between: the help window's controls list was 13px, and a story dialogue's answers were 15px. The list now takes 12px, as the rest of the window's small print does. The answers take 16px, close beneath the 18px speech, and still fit in the short compact reading. The phone type-size test in `tests/e2e/type-sizes.spec.ts` now opens the controls and a story dialogue too. It fails on the old sizes.
+
+## A neighbour's long speech stops between two lines · 2026-12-15
+
+A neighbour's speech scrolls behind its answers, which are pinned to the foot of the reading. In a short window the last visible line ran under the answers, sliced through its letters. At 1001×560 Leah's "she says." was cut in half. The scene panel already shortens its reading so the fold falls between lines (`fitReadingFold`). The function now takes an optional pinned cover, the answers here, whose top edge is the fold, and it skips the cover's own text. Conversations use it whenever their layout is measured. At 1001×560, 844×390 and 568×320 every visible line is whole, and the rest scrolls on the panel's parchment scrollbar. (Headless test browsers hide scrollbars, so screenshots don't show it.) `tests/e2e/scene-fold.spec.ts` checks the cut lines on both projects. It fails without the fix.
+
+## A lone prompt to continue stands centred · 2026-12-15
+
+On touch layouts, a neighbour's answers form a left-aligned list, which suits several choices. A lone "Tap here to continue" took the same left alignment, while the desktop frame centers it, as this style always does. A lone answer now stands centered on every layout. Several answers keep their list. At 390×844 the words sit 81px from each side, and at 844×390, 88px. `tests/e2e/presence.spec.ts` checks the centering on both projects.
+
+## A conversation's close button keeps the top-right corner · 2026-12-15
+
+In the desktop frame and on a short landscape phone, a conversation's header put its close button left of "Pause motion". In this style every window's close button holds the top-right corner. The two now swap places: at 1280×800 the close button ends at the window's right edge (756), and at 844×390 and 568×320 it ends the header row. On a portrait phone, close already stood top-right with "Pause motion" on the row below, and that layout is unchanged. The DOM order is unchanged too, close first, which matches the portrait phone's top-to-bottom reading. `tests/e2e/presence.spec.ts` checks that close is the header's rightmost button on both projects.
+
+## A tablet's hints name no keys · 2026-12-15
+
+On a touch tablet, the hint bar beside the chat read "Tap to walk · W A S D Move", teaching keys the screen doesn't have. The controls list already hid its keyboard rows on a coarse pointer, and the hint bar's keys now follow the same rule. A tablet with a trackpad reports a fine pointer and keeps them. At 1024×768 and 768×1024 on touch the bar reads "Tap to walk · Messages · ?". A 960px desktop window still shows W A S D. `tests/e2e/toolbar-fit.spec.ts` checks both.
+
+## The quest card's two links share a line on touch screens · 2026-12-15
+
+On touch screens wider than a phone (a phone held wide, a tablet), the quest card's "Show steps" toggle is a 44px touch target, but "Choose a story" beside it stayed 36px. With the toggle now floated to the card's edge, the two buttons' tops lined up and their words sat 4px apart. The story choice now takes the same 44px touch height. At 844×390, 1024×768 and 768×1024 the two labels share a text line, open or closed, and on a desktop both stay 36px. `tests/e2e/quest-focus.spec.ts` now compares the words' tops rather than the buttons', and also checks a phone held wide.
+
+## The title card is solid · 2026-12-15
+
+The title screen's card was 88% black, so the boats sailing behind it showed through its headline as dark ghosts. A login box in this style is solid. The card now uses an opaque `#05080a`, the black it had over the evening water, on every layout. `tests/e2e/opening.spec.ts` checks the color at every size on both projects.
+
+## An open quest card keeps the reader's place through a notice change · 2026-12-15
+
+On a slow phone, switching the tracked story from an open, scrolled quest card could lose the reader's place. The old notice left before the new one arrived, so the card grew for a moment. The browser clamped its scroll to the taller card's end, then clamped it again for the card's new, shorter words, and the place never came back when the new notice shrank the card. At 320×568 under 6× CPU throttling the place fell from 318 to 229, with 279 reachable. CI's phone run failed the same way once the card's text grew to 12px. The card now holds the reader's place through these changes until the reader scrolls it themselves (wheel, touch, pointer, or a scrolling key). `tests/e2e/quest-focus.spec.ts` runs the story switch at 6× throttling on the phone project. It fails without the fix.
+
+## The quest card's foot keeps its two links apart · 2026-12-15
+
+On a desktop, "Choose a story" and "Show steps" sat 10px apart at the left of the quest card's foot and read as one phrase. The steps toggle now floats to the card's right text edge, under the story count, whether the card is open or closed. On phones up to 640px, the open card pinned "Choose a story" to the bottom-right, where the toggle now sits, so the two overlapped. It also sat 6px above the toggle. It now pins to the bottom-left at the text edge, on the toggle's line, matching the closed phone card. Checked at 1280×800 in both text sizes, and at 1024×768, 768×1024, 844×390, 640×900, 390×844 and 320×568. `tests/e2e/quest-focus.spec.ts` checks the toggle's edge, its line and that the links don't overlap, open and closed, on both projects.
+
+## The title's footnote at a size its face draws on phones · 2026-12-15
+
+The title screen's footnote ("Four Gospel chapters: Luke 5:1–11, …") was set at 10px on phones, crisp on neither 2× nor 3× screens. It now takes 12px. At 320×568 the title card already scrolled, and the footnote adds 28px to it. `tests/e2e/type-sizes.spec.ts` now checks the title screen first on the phone project.
+
+## Phone pixel text at sizes its face draws · 2026-12-15
+
+Way Pixel has a 12-pixel em. A 2× phone draws it crisply at multiples of 6px, and a 3× phone at multiples of 4. Several phone rules set the face at neither, so it blurred on both. The story card's eyebrow and count, the control hints and a window's eyebrow were at 10px. The journal and map tabs and the journey map's descriptions were at 14px. Window paragraphs were at 15px. A scene's pause and continue buttons were at 11 and 13px. All now take 12px, which is crisp on both. The story card's objective was at 14px too. `tests/e2e/episode.spec.ts` keeps it at least 14px on a phone for reading, so it takes 16px, crisp on 3× phones; the card stays under its 215px height. Headings at 16px and titles and atlas numbers at 20px stay as they were: they are crisp on 3× phones, and 18px would only trade that for 2×. At 12px "Pause motion" no longer fits the scene button's old 86px limit, so the button keeps its label on one line. Its side padding drops by a pixel, so that "The bearers stood still" still fits on one line at 568×320 (`tests/e2e/scene-landscape.spec.ts`). `tests/e2e/type-sizes.spec.ts` checks the story card, journal, settings and a scene on the phone project.
+
+## Notices drawn on whole pixels and wrapped evenly · 2026-12-15
+
+A journey's first notice, "Welcome to Capernaum. Speak with Simon by the boats to begin.", was centered half a pixel off at 1280px. The notice was not among the surfaces `crisp.ts` keeps on the grid, and now it is. On a phone it left "begin." alone on its second line, and the control hint left "speak." alone. Both now wrap with `text-wrap: balance`. `tests/e2e/pixel-grid.spec.ts` measures the notice where it rests after sliding in, and only while it is shown; a hidden notice had measured as on the grid. Without the change, the desktop project found it 0.5px off. Without balance, the phone project found a 28px last line under a 292px first line.
+
+## The map legend wraps whole entries · 2026-12-15
+
+With a next stop and three map icons, the local map's legend squeezed its entries rather than wrapping them. "You are here", "Story to begin" and "Next stop" each broke onto two lines. Entries now keep to one line, and whole entries move to a second row, which is where the "places remembered" count goes. `tests/e2e/pixel-grid.spec.ts` checks the legend in the v3 save at 1280px. It failed without the change.
+
+## Lines that move one another drawn on whole pixels · 2026-12-15
+
+In the large reading size, the Stories window's buttons share grid columns sized to their widest label, so an indent on one button moved the others. "Track this story" ended half a pixel off. `crisp.ts` now finishes with one more measurement of every block, after all indents are settled. Any block still off the grid is moved whole by its fraction with a translation, which moves no other block. A block may also hold an icon. The earlier step that translated several-line blocks first, before indents moved them, is folded into this one. It could previously replace a translation measured against a later layout. The v3 legend, the large-text Stories window and every side window in the v3, v8 and v10 saves scan clean, apart from the Rest tab's two-line note. A pass over the journal takes about 4ms. `tests/e2e/pixel-grid.spec.ts` checks the story buttons in the v10 save. They were 0.5px off without the change.
+
+## The map's water name drawn on whole pixels · 2026-12-15
+
+The local map's "Sea of Galilee" was a single centered block split by a `<br>`, and its two lines differed in parity, so one of them always smeared. Each line is now its own block within a label of a set 72px width. Setting "Sea of" on the grid no longer widens the label and moves "Galilee". `tests/e2e/pixel-grid.spec.ts` checks both lines. Without the set width, the desktop project failed with "Galilee" 0.19px off the grid.
+
+## Item pictures scaled smoothly below their own size · 2026-12-15
+
+Item pictures are 64 pixels square. On phones and tablets the satchel, the item's inspection and an item's narration drew them pixel for pixel at 48 pixels, which dropped every fourth row and column, so their outline thickened and thinned around the shape. They now scale smoothly by default. Nearest-neighbor is kept only where the desktop frame shows them whole: the satchel slots, the inspection, the carried item, the narration's portrait and a shelf's prop. `tests/e2e/pixel-grid.spec.ts` checks the satchel with bread in it as well as the journal. Without the change, the phone project found the satchel's sprites drawn pixel for pixel at 47.28 pixels.
+
+## Pixel art drawn in even blocks · 2026-12-15
+
+The journal's People tab drew 96-pixel chatheads at 48 with `image-rendering: pixelated`, so every other pixel of their outline was dropped and what remained was dotted and flecked. They now scale smoothly. The low-quality setting rendered the world at a scale of 1.5 and stretched it pixel for pixel. On a 1× screen each rendered pixel became a block one or two screen pixels wide, which shimmered as the camera moved. On the Pixel 7 emulation, at a 2.625 pixel ratio, blocks were two or three wide. `src/scene/render-scale.ts` now picks the whole number of screen pixels nearest the old budget: two on a 1× desktop, three on a 2× desktop and three on that phone. High quality is unchanged. `tests/unit/render-scale.test.ts` covers seven pixel ratios. `tests/e2e/pixel-grid.spec.ts` checks every pixelated image and canvas with the journal open, measured in screen pixels. `tests/e2e/graphics-resize.spec.ts` now derives the expected canvas widths from that rule.
+
+## Chatheads with unbroken outlines · 2026-12-15
+
+Chatheads are 96 by 112 pixels and were drawn with `image-rendering: pixelated` at every size. On a phone they are drawn at 55 by 65, where nearest-neighbor scaling dropped about half of the one-pixel outline and left a dotted edge. In the desktop frame, the conversation window's chathead kept a transparent 2px border, which shrank the head to 92 by 108 and dropped four rows and columns. Chatheads now have no border. Nearest-neighbor scaling is kept for the desktop frame, where every chathead is drawn at its own size; elsewhere they scale smoothly and keep an unbroken edge. `tests/e2e/presence.spec.ts` checks Simon's dialogue and Ruth's conversation window in both projects. Both projects failed without the change.
+
+## The story card and camera controls drawn on whole pixels · 2026-12-15
+
+The phone story card's "COMPLETE" count sat half a pixel off the grid, and so did the camera's "Camera" toggle at 320px. The story card, the camera controls and the control hints are now among the surfaces `crisp.ts` keeps on the grid. At 390px and 1280px the HUD scans clean, apart from overhead chat, which moves with the world.
+
+## Paragraphs and right-set values drawn on whole pixels · 2026-12-15
+
+Many cards are inset `1.1rem` (17.6px), so every line of their paragraphs began 0.4px off the grid. Settings' music card was one, and its two columns (`1fr 1.15fr`) divide unevenly too. Right-set values such as the volume percentages couldn't be moved by an indent. `crisp.ts` now moves a block holding only text and inline elements as a whole, with a `translate`, whenever its lines share one fraction. This covers paragraphs set from the left and lines set from the right. A translation lays nothing out again. The Settings window, the journal and the side tabs scan clean at 1280px, except the Rest tab's centered two-line note, whose lines differ in parity. `tests/e2e/pixel-grid.spec.ts` checks a two-line paragraph inset by 10.4px in an open window. It failed without the shift.
+
+## Tab rows share their width evenly · 2026-12-15
+
+The journal's category tabs, the Stories window's status tabs and the map's two tabs each took their width from their label. "Your journey" was wider than "Stories", and since an indent on one label moved its neighbors, no label could be set on whole pixels. From 768px each tab row now shares its width evenly, as a classic tab strip does, and every label sits on the grid. Narrower screens keep their two-over-three arrangement. `tests/e2e/pixel-grid.spec.ts` checks the journal's tabs at 1280px.
+
+## Pixel-face labels drawn on whole pixels · 2026-12-14
+
+Way Pixel draws crisply only on whole pixels. A label centered in its box started half a pixel in whenever the two widths differed by an odd number, and on a 1× screen its glyphs smeared into the stone. This happened with the docked satchel's "Your satchel", the emotes "Cheer", "Agree", "Think" and "Shrug", the Music tab's "Playing:" line, the Rest tab's title and button, and the E prompt's key. Some window text also sat off the grid where columns divide unevenly, such as Settings' save slots.
+
+`src/ui/crisp.ts` now moves each single line of the pixel face in the windows, side tabs and E prompt onto the grid with a text indent, which moves no box, border or background. The amount depends on how the line is set (a centered line moves half its indent), so each line's indent is solved from a measured first guess, for all lines together in at most three layout passes. Passes run once a frame after a change, a resize, a new reading size or the font's arrival, and wait for a window's opening animation to end. The Gospel scene panel is covered too. Its width (`min(560px, 43vw)`, 550.4px at 1280px) is now rounded down to a whole pixel, which put all its text back on the grid without any indent.
+
+Multi-line text is left as it was. `tests/e2e/pixel-grid.spec.ts` checks the emote labels and the satchel's title. A pass over the journal takes about 2ms.
+
+## Wrapped button labels and headings break evenly · 2026-12-14
+
+Prose already avoided a lone last word, but buttons and headings did not. At 320px the roof account's primary button read "Hear the words spoken to" above "him", and its links read "Finish with a" above "summary" and "Return to the" above "house". Buttons and headings now balance their wrapped lines ("Hear the words" above "spoken to him"). Labels that fit on one line are unchanged. The full Chromium and phone suites pass with the change.
+
+## A Gospel scene's eyebrow keeps its scene count whole · 2026-12-14
+
+At 320px the roof account's eyebrow read "THROUGH THE ROOF · SCENE 3" above "OF 8". The scene eyebrow now uses `wholeParts`, so it breaks after the dot: "THROUGH THE ROOF ·" above "SCENE 3 OF 8". `tests/e2e/whole-parts.spec.ts` checks it at 320px.
+
+## Lines joined by "·" wrap part by part · 2026-12-14
+
+At 320px two lines broke inside their parts. An autosave read "Through the roof · A way" above "through the roof · Dec 14, …". The roadside farm's map entry left "road" alone beneath "Tamar's resting place · Company for the". A new `wholeParts` helper (`src/ui/parts.ts`) keeps each part of such a line whole, with the separator ending the part before. A part longer than the line still wraps within itself. Both lines use it, and desktop keeps them on one line. `tests/e2e/whole-parts.spec.ts` checks both at 320px, and `tests/unit/whole-parts.test.ts` checks the markup.
+
+## The docked satchel's keyboard rings kept whole · 2026-12-14
+
+On the desktop frame the docked satchel's buttons ("Find the next stop", "Find the return point") stood at the edge of its scrolling body, which cut away the left side of their keyboard ring. The body now reaches 5px into the tab's stone margin, with matching padding, so the contents keep their place and each ring is drawn whole. `tests/e2e/focus-ring.spec.ts` focuses each satchel button while a supply is carried. It failed before the change.
+
+## A map destination's keyboard ring kept whole · 2026-12-14
+
+The local map's destination list scrolls inside its window. A row's keyboard ring, drawn 3px outside the row, was cut away by the list's edges, leaving only a thin line under the focused row. The ring is now drawn 3px inside each row. `tests/e2e/focus-ring.spec.ts` focuses the first rows on desktop and phone and keeps each ring within the list. It failed on both before the change.
+
+## The title's quiet-adventure line wraps with its leaf · 2026-12-14
+
+At 320px the title's "A quiet adventure · Explore at your own pace" wrapped as one flex item, and its leaf icon stood apart at the card's left beside the second line. The line now runs as text: the leaf leads the first line, and each phrase keeps whole ("A quiet adventure ·" then "Explore at your own pace"). At 390px and on desktop it still sits on one line. `tests/e2e/title-meta.spec.ts` checks this at 320px.
+
+## A story's name kept whole on the title card · 2026-12-14
+
+On a phone, the title screen's resume card broke its first line inside the story's name: "The Galilean road · A spring / for travelers". The story's name now wraps as a whole, so at 390px and 320px the card reads "The Galilean road ·" and then "A spring for travelers". Memory names are left free to wrap, since some run to 45 characters. `tests/unit/title-chapter.test.ts` checks the name's span.
+
+## The lake's stories in sentence case · 2026-12-14
+
+The lake's story group was headed "Across the Lake", with a capital the other groups ("Life in Capernaum") and story names do not use. It now reads "Across the lake" in the journal, its notes and the lake regions' subtitles.
+
+## Even spacing around a kept reference · 2026-12-14
+
+To keep a Scripture reference on one line, each reference in a window's text is wrapped in its own span. In a flex row, such as the Chapter I transcript's "Luke 5:1–11 · World English Bible" link or its "Scripture · WEB · Luke 5:1–2" source lines, this split the text into separate flex items. The row's 7–10px gap then opened inside the sentence, and the link's underline broke in two. Where the parent is a flex or grid row, the pieces now stay together in one run. `tests/e2e/scripture-references.spec.ts` checks that each transcript reference sits a single space from its neighbors (under 3px, against 10px before).
+
+## Every story named in one case · 2026-12-14
+
+The journal's Stories list named Chapters I and II in title case ("Into the Deep", "Through the Roof"), while Chapters III and IV ("At the gate", "Peace, be still") and every optional story ("A spring for travelers", "An ordinary morning") used sentence case. The two are now "Into the deep" and "Through the roof" wherever they are named: story cards, the journal, notices, title cards, transcripts and requirements. Unit and e2e expectations are updated to match.
+
+## The opening names the town as it is seen · 2026-12-14
+
+The opening's second beat said Capernaum was "a fishing town of dark stone and open doorways" while the camera held on its pale sandstone houses. It now says "pale stone", matching the town on screen. The lanes keep "basalt walls" for their grey field walls, and the millstones keep their basalt, since both are dark in the world too.
+
+## One word for a story · 2026-12-14
+
+The game names its threads as stories ("Choose a story", "Track this story", "Optional story"), but three places still said otherwise:
+
+- An empty satchel's line read "Four spaces for small quest items" and now reads "Four spaces for small things you carry".
+- The story card's screen-reader name was "Current quest" and is now "Current story".
+- The help's opening line said "Follow the chapter card" and now says "Follow the story card", since the card also carries optional stories.
+
+## A map's destinations open on a whole row · 2026-12-14
+
+When the local map opened, its destination list scrolled down until the tracked next stop sat flush with the list's bottom edge. On the Galilean road this left "Return to Capernaum" cut in half at the top. The list now scrolls to the first whole row that still keeps the next stop in view, and a partial row below shows there is more. `tests/e2e/campaign-map.spec.ts` opens the road's map at 1280×800 and checks that no row is cut at the top and the next stop is in view. The Capernaum gateway test makes the same check.
+
+## People's cards in one order · 2026-12-14
+
+On the journal's People page a neighbor's card put what was remembered with them before "Original fictional neighbor.", while a Gospel figure's card put its note first and what had happened after. Every card now reads alike: name, who they are, where they come from, then what is remembered or has happened. `tests/unit/life.test.ts` checks Ruth's card.
+
+## A Gospel figure's note in the journal · 2026-12-14
+
+The journal's People page told Jesus, James and John apart from the neighbors with "Gospel figure · Traveler conversations are dramatized.", yet only Simon talks with the traveler: Jesus is never given invented speech, and James and John are watched and introduced by narration. Their note now reads "Met through narration and Scripture, never invented words." `tests/unit/life.test.ts` checks each person's note.
+
+## Windows clear of the minimap and tabs · 2026-12-14
+
+In the desktop frame a 900px window stood centered over the whole screen, so at 1280px the journal covered the run orb's energy and at 1100px the minimap itself; every window's foot also lay over the top of the tab row. In the world they now keep 226px from the right and 57px from the foot, centered where there is room and narrowed only where there is not. The title and the narrated accounts, which have no minimap, keep their windows centered. `tests/e2e/window-clearance.spec.ts` checks 1100, 1280 and 1600px and the title.
+
+## A scene's reading ends on a whole line · 2026-12-14
+
+On a phone a Gospel scene's reading ran out through the middle of the Scripture's first line, its letters sliced just above the "Scripture below" cue. The reading now shortens by less than a line so its fold falls between two lines; the panel grows a few pixels shorter and the world above it a few taller. It refits when the scene changes, settles after rising in, the screen turns or a description opens. `tests/unit/reading-fold.test.ts` checks the measure; `tests/e2e/scene-fold.spec.ts` checks two accounts upright, held wide and upright again.
+
+## A pat in the chatbox · 2026-12-14
+
+Petting an animal wrote its line in the chatbox and also popped it up as a notice at the top of the desktop frame. It now reads as an examine does: in the chatbox alone where the frame shows one, as a notice elsewhere. A second pat folds into the first line as "(×2)". `tests/e2e/wildlife.spec.ts` checks both pats.
+
+## Resting without the Rest tab · 2026-12-12
+
+The Music and Rest tabs stand only in the desktop frame, yet the help listed them wherever a mouse was used, so a 900px window named two tabs it did not have. Phones and narrow windows also had no way to rest at all: "Rest for now", which saves the journey and returns to the title, lived only in the Rest tab. The help now names those tabs only in the frame and lists "Settings: Music, sound, saved journeys and rest" elsewhere, and Settings outside the frame ends with its own "Rest for now" over "Start a new journey…". `tests/e2e/toolbar-fit.spec.ts` checks which row each layout shows; `tests/e2e/rest-tab.spec.ts` rests a phone from Settings to the title's Continue and checks the desktop frame leaves that to its tab.
+
+## The traveler above a sideways phone's prompts · 2026-12-11
+
+On a short, wide phone (844×390) the nearby-action prompt stands just under the middle of the screen. Near a region's edge the camera stops following, and every gateway lies at an edge, so a traveler set down beside one stood half behind "Visit Roadside farm". In plain exploration on screens at least 480px wide and at most 420px tall, the view is now framed 9% of its height higher, through the camera's screen offset rather than its target, so picking and the floating names move with the world: the farm's arrow stays over its post and the traveler stands clear above the prompt. Work and conversation views, and interiors, frame themselves as before. Checked by comparing the same frame with and without the lift at 844×390, and at 568×320 in the lanes; the label, landscape, resize, minimap, nearby-action, exploration, camera, classic-interface, landing, context, route, rendering, presence, movement and label-input specs pass on desktop and phone.
+
+## A gateway sets you down beside it · 2026-12-11
+
+Walking back into a region already visited put the traveler where they had last stood there rather than beside the gateway they came through. Leaving the roadside farm by its track set them down at the road's far Capernaum end, on that exit's own prompt, with the farm track out of sight. The lake's landings already used the gateway's own arrival point; the land crossings now do too, so leaving the farm sets the traveler just outside its track. Positions are still recorded for each region. `tests/unit/road.test.ts` crosses up from Capernaum, into the farm and back out, and checks the traveler stands at the farm track's arrival. The region specs (road, campaign, continuous journey, connection, routes, Galilee, Ruth's thread, arrival clearance, map, journey, the lake and presence) pass on desktop and phone. The road's arrival banner also read "Later in the journey" each time it was entered, even on the way back; like the other regions it now names the place, "Vines and terraces".
+
+## Item pictures on their pixel grid · 2026-12-11
+
+The item pictures are 64-pixel sprites with a one-pixel outline. The satchel's slots showed them pixel for pixel, but the examine card scaled them to 56px and a shelf's heading to 48px with nearest-neighbour sampling, which dropped every eighth or fourth row and broke the outline; at 56px the picture was also wider than the card's 52px slot. In the classic frame both now show the full 64px. The carried item's slot and the resting place's plan are too small for that, so they show exactly half, 32px, which smooth scaling averages over each 2×2 block and keeps the outline whole; the carried mat had spilled past its 46px slot. `tests/e2e/satchel-menu.spec.ts` checks the examined loaves are 64px wide and inside their frame.
+
+The journey map's place cards named the first exit toward each place as "Next: Continue to the road", which read as that place's own next task; they now say "From here:". In the journal's story list the tracked story's "Tracked" button now reads as held down, like a chosen tab, rather than as one more button beside "Track this story". The help list's Music tab line adds that a red score says where it plays.
+
+## A locked track says where it plays · 2026-12-11
+
+A score not yet heard was a plain red name in the music list, with nothing to say where it might be found. Each one is now a red button like the heard ones: choosing it leaves the music as it was and reads "You have not heard this music yet. It plays along the Galilean road." (or wherever it plays) in the chatbox, or as a notice on a phone, as the classic music list answers a locked tune. Pointing at one names it in the corner, as a heard track does. `tests/e2e/music-tab.spec.ts` chooses a locked track and checks the line and that the playing track is unchanged. The title card's recap for a returning traveler is now set at the face's crisp 12px (18px with large text) instead of 15.2px, and the loading screen sets the name over its subtitle, as the title card's lockup does.
+
+## The opening line follows the labels · 2026-12-11
+
+With exploration guidance set to quieter labels, a name shows only within a few steps, so a new journey began with no names in sight while the status line under the chat said "Click a name to walk over and speak." With quieter labels it now says "Click a person to walk over and speak." ("Tap a person to speak." on a touch screen), and the later line about Simon names him rather than his label. The line changes as soon as the setting does, and focus stays on the setting's own list. The help already says a person or object can be clicked. `tests/unit/opening-guidance.test.ts` covers both wordings. The plainest scenery examines (house, wall, gate, jar, mats, the channel's bend and others) also gained a line of character, as the animals' already had.
+
+## Return visits that read as conversations · 2026-12-11
+
+The way home's three stops opened as conversations, with the speaker's chathead and role, but headed the red name line with the stop's name: "Room on the road" above "Keeper of the roadside farm". They are now headed by who speaks, Leah, Hannah or Miriam, and the stop's name ends the source line beneath the speech. The lines themselves were a packed block of 16px text; they now take the lead style a neighbor's words have elsewhere, centred at 18px on desktop (24px with large text) and 18px with roomy lines on a phone. The traveler's closing words on the shore read in the remembered choice's face, with room before the button beneath. What the traveler holds, shown in a conversation's inset, is 18px as well. `tests/unit/connection.test.ts` checks the heading and source line, and the two specs that waited for the stop's heading now wait for the speaker and the stop's name in the encounter.
+
+## Pixel text on whole pixels · 2026-12-11
+
+A scan of every visible line set in Way Pixel, across the world, journal tabs, satchel, map, settings and the landing's work panel, at normal and large text on desktop, a phone and a landscape phone, listed each size off its 12-pixel grid. On desktop only the landing's plan note was off: 0.9rem made it 14.4px, since the rule that set it to 12px named the conversation context and not the work panel. The phone's route bar sat at 12.48px and a landscape phone's at 11px, sizes no common screen density draws cleanly. These, and the spring channel's 12.8px note, are now 12px, and the plan notes grow to 18px with large text. The phone's other sizes (10, 14, 16 and 20px) land on whole device pixels at the 3x density most phones use, and stay as they are. Nothing overflows after the change at 390 by 844 or 844 by 390. Reading the frame's own stylesheet for the same turned up the Rest tab, which only the desktop frame shows: its place name was 14px and the line beneath 11px, and they are now 18 and 12px.
+
+## The compass whole, hovers that keep their contrast, room above the clues · 2026-12-11
+
+On the desktop frame the compass sat 9px above a minimap placed 4px from the top, so its rim ran 5px off the screen; it now sits at -3px and shows whole, turned or not. A scan of every visible element's box against the viewport at 1440 by 900, 1920 by 1080, 1280 by 720 and 1001 by 600, and on phones and a tablet, found nothing else past an edge beyond rotated map and needle boxes inside their round clips. Hovering every control on the world, journal, satchel, map, settings, side tabs, title, a scene and a conversation found one shortfall: the nearby action's hover ground left its yellow at 4.45:1, and a tapped button on a phone keeps that look, so it is now #725a38 (5:1), still lighter than at rest. Reviewing the road's clues scrolled their heading flush under the journal's header, its focus ring touching it; the road's clue heading and hint now keep the 1rem margin the lake's clues already had, and the road hint's heading and Joel's recollection keep 6px beneath so their focus rings clear the line below.
+
+## Small text at 4.5:1, and Tab past a folded list · 2026-12-11
+
+A sweep of every visible text node against its own ground, over the world, journal, satchel, map, settings, the side tabs, a conversation, a scene, the title and the phone layout, found five shortfalls. The chat's save note and its "Press Enter to chat" prompt now share #4f4128 (4.9:1 on the parchment). The classic red for unheard tracks, stories not yet begun and the run orb's empty end is #ff4a3a (4.6:1 on #2a231b). A conversation's lit answer sits on a #86714c band, so its white line reads at 4.7:1 and its yellow number passes too. Even white falls under 4:1 on the map's mid-blue water, so the Sea of Galilee keeps its light blue and gains a one-pixel navy rim. A newly unlocked music track is now kept in Messages, counted unread and read out, since no other notice names it; its chat line stays red.
+
+Walking every Tab stop showed the run orb's focus as a thin dotted box beside the gold rings of the globe and compass; it now takes the frame's gold ring. In the journal, Tab stalled on the folded "Elsewhere on your journey": Chrome lays out a closed disclosure's content while refusing it focus, so the panel's focus trap kept choosing the first hidden story. The trap now skips anything folded inside a closed disclosure, which also covers the lake's optional navigation hints, the work hints and targets and a scene's Pause and notice; `tests/e2e/disclosure-focus.spec.ts` fails without the change and passes with it, on desktop and phone.
+
+## Drops beside the orb, and the next stop keyed · 2026-12-11
+
+Gain drops rose from 196px in from the right edge, so on a story's completion "+1 Memory" crossed the run orb's energy count, whose left edge sits 214px in at every width. The drops now rise from 222px in and pass beside the orb. The local map drew the tracked story's next stop with a pale ring that its legend never named; while the place holds that stop the legend now keys it as Next stop, and it wraps to a second line on a 390px phone. Checked at 1440 by 900 mid-rise on the completion scroll and on the farm's map; `tests/e2e/story-scroll.spec.ts`, `tests/e2e/tab-flash.spec.ts` and the three map specs pass.
+
+## One figure on the Emotes tab · 2026-12-11
+
+The fourteen emote icons were a mix: a hand for Wave, a lone head for Think, Beckon, Yes and No, an ear for Listen, a green tick for Agree and a speech bubble for Explain, beside the odd small figure. Each is now the same 16-pixel figure in the traveler's teal, with dark hair, a face, a robe shaded on one side, a tan sash and sandals, drawn in its pose; a speech bubble, a tick, a question mark and small motion marks stay beside the figure where the pose alone would not say it. A darker teal joins the icon palette for the robe's shaded side. Checked on the desktop frame and a 390 px phone; `tests/unit/pixel-icons.test.ts` holds the grids to known palette letters, and `tests/e2e/emotes.spec.ts` passes.
+
+## Arrows drawn in the label's colour · 2026-12-11
+
+The satchel's errand button (Find the net, Find Miriam, Find Simon) drew its arrow in the parchment's dark brown on the dark stone, where it could not be seen, and the chapter card's tan button drew its arrow in the HUD's pale gold, a contrast of 2.1. Both arrows now take the label's own colour. A scan of every visible icon against its background on the world, the journal's tabs, settings, a scene and a conversation finds none under 3:1.
+
+## Work named in the sentence · 2026-12-11
+
+Eliab's places read “Approach The working landing” and “Approach Marks on the landing”, and the spring channel's read “Approach entry” and “Approach turn”. They now read “Approach the working landing”, “Approach the marks on the landing” and “Approach the bending channel”. The channel's plan, its list and its buttons all call the turning section Bending, and the list lost the stray space flex put before each colon. Eliab's help and his list of places are now one plain fold at every width, not a pale card beside a bare disclosure. On desktop, the plank's status, the channel's ends and note, the help and the resting place's note and supply names (Mat, Water and Screen, as the work panel has them) are set in crisp 12 px. The font scan of Eliab's dialogue and both inspections is clean. The harbor, galilee, spring-inspection, hud-input and classic-interface specs pass on both projects, and the spring plan's unit test reads the new tile names.
+
+## Travelers in their own clothes · 2026-12-11
+
+Six of the people met beyond Capernaum are drawn on a neighbor's model, and each wore that neighbor's clothes and portrait. Tamar on the road was Ruth again, Neri was Amos, Adina was Hannah, Eliab and Joel were the village elder, and Dalia, across the lake at the cove, was Miriam. Each now wears dyes of their own, recolored from the model's own vertex colors as a crowd member's dress is: Tamar in olive under linen, Neri in ochre under linen, Adina in umber under flax, Dalia in tan under linen, Eliab in olive under umber, and Joel, dark-haired, in flax under slate. Each has a portrait rendered in those clothes by the same Blender pass (`tools/blender/characters.py`, reading `tools/blender/own_dresses.json`, which a unit test keeps in step with the game's dyes). Rerun for Ruth, Amos, Hannah, Miriam and the villager, that pass reproduced their shipped portraits pixel for pixel. The six portraits add 34 KB. The People tab and each conversation show the person's own portrait. Ezra is the villager as built, and nine crowd placements wore that same dress, one of them in his own village; no crowd wears it now. Two more dresses (tan under linen with black hair, and ochre under flax with brown hair) keep a row of four apart. The crowd at Nain's gate and the roof's crowd were checked in game.
+
+## Counts, tabs and places named on the phone · 2026-12-11
+
+Amos's and Neri's walks put their step count mid-sentence (“meet at the next turn · 1 / 5. He waits…”); both now end the line with the count, as the shore memories do. On a phone the journal's five tabs sat three over two, wrapping “Your journey” onto a second line, and the four story statuses left Completed alone on a full row; they now sit two over three and two by two. The journey map on a phone hid its place names but left their halos, which on the lake drew the names again as small dark letters; the halos now go with the names. The Places tab's buttons read “Travel to this place” on every card; each now names its place, as People names its person (“Travel to the gathering house”).
+
+## Small print in the journal and the library · 2026-12-11
+
+“No unfinished invitations begin here” was the one 16 px line in the journey overview, and a scene-library account not yet open said its transcript “can be read in the journal now” without saying where. The line now matches the overview's 12 px. Each unopened account says “Replay opens once this chapter is complete; the transcript can be read now.” and offers “Read At the gate transcript” and the like, which opens that transcript. The connection, connection-render and journal-refresh specs pass on both projects.
+
+## One form for the chapter summaries · 2026-12-11
+
+“Finish with a summary” read four ways. Into the Deep had an introduction, the account in a boxed serif card in the past tense, a 16 px note and a second “Keep reading this scene” button beside the footer's own way back. Through the Roof put its source at the bottom and said the transcript “stays available”, Peace, be still's button had no arrow, and every note under the lead was a blurred 16 px. All four now open with the source line, give the account in the present tense, add a 12 px note saying all the scenes and the transcript can be read in the journal and where the traveler goes next, and end with one “Return to the aftermath →”. The campaign, lake, lake-restore, road and episode specs pass; the episode spec reads the present-tense line.
+
+## Tracking named · 2026-12-11
+
+“Track this story” on the finished Into the Deep switched the chapter card to At the gate under the notice “Your selected story is now tracked.” The main story's row now reads “Track main story”, and the notice names what the card follows: “Main story tracked · At the gate.”, or “A way remembered is now tracked.” for any other story. The life, quest-focus, journal-refresh, episode and menu-notice specs pass on both projects.
+
+## Names written bare over the world · 2026-12-11
+
+The menus and the E prompt already wrote “Inspect Terrace marker”, but the label over the stones said “The terrace marker” and the “Within reach” card under the action said “The net cargo”. Both now use the menus' bare name; a name that is its own action, such as “Return to the lanes”, is written whole, and “More actions at the crossing plank” keeps its sentence. Labels are still renamed when a place's name changes, keyed on the stored name rather than the text shown. The label, label-input, examine, road, harbor, nearby-action and type-size specs pass on both projects.
+
+## The local map's destinations on a phone · 2026-12-11
+
+At 390×844 the destination list's two columns had rows squeezed to the list's capped height, so “Where the mended net hung · Simon has it now” ran straight into “Sea of Galilee”, with each marker centred on its whole entry. Rows now take their entry's full height and each marker sits level with its name. The map's “Sea of Galilee” is written level at 18 px rather than a tilted, synthetic-italic 21 px. The campaign-map, map-focus, minimap, moored-boat and life specs pass on both projects.
+
+## Story cards in the journal · 2026-12-11
+
+A story's next step was a blurred 16 px under its 18 px chapter summary, the working landing's two buttons touched edge to edge, and “No memories recorded for this story yet.” was 16 px among 12 px memories. The step is 18 px on desktop (large text keeps its own size), paired buttons stand 8 px apart, and the empty line takes the memories' small print. Into the Deep's card reads “Read Into the Deep transcript” as the other chapters' cards do, and its transcript's Bible link is 12 px. A font scan of all nine story pages is clean.
+
+## A seat at the shoreline viewpoint · 2026-12-11
+
+Capernaum's “Shoreline viewpoint” named a patch of bare sand, though the reed landing and the cove lookout each have a seat of field stones facing the water. A `stone_seat` now stands beside it along the shore, with its own small obstacle, and Examine reads it as at the lake. The Capernaum navigation, harbor, examine, exploration and draw-budget specs pass on both projects.
+
+## Answers kept in view under a long speech · 2026-12-11
+
+On a phone, Neri's invitation is longer than the conversation's reading, so its one answer sat half below the fold and needed a scroll. A neighbour's answers now keep to the foot of the reading on their own parchment while the speech scrolls behind them, with a strip under them covering the reading's bottom padding so no scrolled line shows there; scrolled to the end, they sit in their usual place above the source line. Read at 390×844 and 844×390; the presence, context-actions, conversation, dialogue and notice specs pass on both projects.
+
+## Saves named in their notices · 2026-12-11
+
+Saving to a slot said only “Your journey has been saved.” and loading one “Your saved journey has been restored.” They now name the slot (“Your journey has been saved to Journey 1.”, “Journey 2 has been restored.”, “Your autosave has been restored.”). The menu-notice and settings-refresh specs read the new lines.
+
+## Scripture marked below a scene's fold · 2026-12-11
+
+On a phone, and above all one held wide, a scene's reading window holds about 112 px, enough for the narration but not the Scripture under it, and the only hint was a faint scroll shadow. A small dark plate under the reading now says “Scripture below ↓” while the quotation has not come into view, and “More below ↓” once it has but there is more, then hides when the reading is scrolled to its end. It is a 14px line in the flow below the reading rather than over its last line, so an 844×390 phone keeps 96px of reading, and stands aside on screens under 340px tall, where every line counts; it is measured again when the reveal finishes, as the window scrolls and when the description opens. Read at 844×390 and 390×844 on the Nain, roof and storm scenes, and hidden on desktop at 1440×900 and 1280×720; the scene specs pass on both projects.
+
+## A focused name keeps its place while its menu is open · 2026-12-11
+
+Opening Choose Option on a focused world name moves focus into the menu, so the name lost the extra step of room a focused name gets and, beside the phone's quest card, hid; Escape then had nothing to return to. CI's mobile label-input check failed this way twice, and holding W for 1.5 s before the menu reproduced it locally. The name that opened the menu is now still counted as focused until the menu closes, and a unit test checks the marker is set and cleared.
+
+## One speech size in both conversations on phones · 2026-12-11
+
+On phones the story's own dialogue was set at 15 px (its name at 19 px), while a neighbour's conversation spoke at 18 px. Both now use 18 px for the name, the speech and the answers, as on desktop; the dialogue and conversation specs pass on both projects.
+
+## Answers read at the speech's size · 2026-12-11
+
+Dialogue answers, the story's own and a neighbour's, were set at 12 px under 18 px speech on desktop and tablets, so the choices read as small print beneath the line they answer; the classic option list is set in its dialogue's font. They are now set at the speech's size: 18 px on desktop and tablets ("Select an Option" and the key numbers too) and 24 px at large text. Phones already used one size for both. Seen with Simon's three answers and Leah's single answer at 1440×900, 1024×768 and 390×844, and at large text on desktop.
+
+## The camera follows the traveller when zoomed in · 2026-12-11
+
+Zoomed in on the lake, the view kept leaning toward the lake's middle, as it does at the usual height to keep the shores in frame, and the boat slipped to the bottom edge under the chat box. On land the view stopped 9 m short of a region's edge whatever the zoom, so at the farm's west edge the traveller stood behind the chat box. Both now scale with the zoom: unchanged at the usual height, following the traveller (or boat) itself at the closest zoom. Reviewed in game on the lake and at the farm's edge, both zoomed in and at the usual height. `tests/unit/camera-follow.test.ts` covers both.
+
+## The nearby prompt names a place as it is now · 2026-12-11
+
+The nearby prompt and the "Approaching …" travel line took a place's name from the fixed list, so after the passage opened, the bare bakehouse shelf was offered as "Inspect Handcart handle" while its label read "The handle shelf". Both now use the place's current name and refresh after each change. Seen in the bakehouse in game.
+
+## Leah's and Ruth's scarves · 2026-12-10
+
+Leah's and Ruth's head scarves sat a little behind their hair caps, so the bound hair, the puffs at the temples and the bun pushed out through them; from the play camera and in the conversation portraits the scarf read as a hood framing a head of hair. The scarf now wraps the whole crown with the hair cap inside it, the bun and temples are left off under it, and a thin fringe of hair shows beneath its edge above the brow. Reviewed in Blender from the front, side and above, and in the rebuilt portraits; both GLBs are about 4.4 KB smaller.
+
+## The handle stays with the cart · 2026-12-10
+
+Opening the passage took the handle out of the traveller's hands and put it back on the bakehouse shelf, unseen, while the notice called it "back in its bracket"; the passage and the shelf also went on asking for the handle after the cart was moved. The handle now lies in the moved cart's bed, inside its own footprint so the measured way round it and the saved-crossing recoveries are unchanged, and the bakehouse shelf stands bare and says where the handle went. Both handle actions count as done once the passage is open. `tests/unit/examine.test.ts` checks that neither place asks for the handle again.
+
+## The handcart across the passage · 2026-12-10
+
+The handcart in the lanes was still the base kit's box on two solid discs, and it stood along the passage with a closed field gate through its middle. The crops kit now builds `handcart` with a plank bed and sides, spoked wheels, iron-bound sockets for the borrowed handle and legs to rest on; the scene turns it across the passage and drops the gate, which the story never mentions, and the closed barrier is 1.7 m deep so the traveller stops clear of its wheels. Reviewed in Blender and in game, closed and set aside by the wall; `tests/unit/opened-cart-navigation.test.ts` keeps both escort routes and the opened crossings.
+
 ## The handcart handle · 2026-12-04
 
 The handcart's handle on the bakehouse floor was three sticks in a U, a hand's breadth above the floor. The crops kit now builds `cart_handle` with ash shafts, a grip worn pale in its middle, a stretcher lashed across them and iron-bound ends with peg holes, and the bakehouse lays it on the floor. Reviewed through Blender MCP and on the bakehouse floor in game, where it had read as a bare frame left by the wall. The inventory sprites were rendered again from the shipped models: the handle's, the scoop's, the brace's and the wind screen's had still shown the first models.

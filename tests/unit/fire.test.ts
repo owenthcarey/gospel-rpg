@@ -206,8 +206,8 @@ describe('the fire in the scene', () => {
     expect(explorationAssets('gathering-house')).toContain('lampstand');
     expect(explorationAssets('bakehouse')).not.toContain('lampstand');
     expect(sceneryExamine('lampstand')?.name).toBe('Lamp');
-    // A room's camera starts 0.45 rad round from the door. A marker hung as high as the roof
-    // beams covers whatever stands up to four meters behind it on screen and takes its
+    // A room's camera starts 0.45 rad round from the door. A marker hung high
+    // covers whatever stands up to four meters behind it on screen and takes its
     // clicks, so no place is in front of the lamp and within a meter of its line.
     const view = { x: Math.sin(0.45), z: Math.cos(0.45) };
     for (const place of neighborhoodPlaces['gathering-house']) {
@@ -215,10 +215,6 @@ describe('the fire in the scene', () => {
       const aside = Math.abs((lamp!.x - place.x) * view.z - (lamp!.z - place.z) * view.x);
       expect(behind > 0 && behind < 4 && aside < 1, place.id).toBe(false);
     }
-    // The far corner, where the lamp first stood, fails this: it is behind the roof beams.
-    const beams = neighborhoodPlaces['gathering-house'].find((p) => p.id === 'beam-note')!;
-    expect((5 - beams.x) * view.x + (5 - beams.z) * view.z).toBeLessThan(4);
-    expect(Math.abs((5 - beams.x) * view.z - (5 - beams.z) * view.x)).toBeLessThan(1);
     fire.dispose();
   });
 

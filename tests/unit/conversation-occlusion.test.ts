@@ -79,6 +79,9 @@ function fixture(reduced: boolean) {
     state = newGame();
   state.position = { x: nav.position.x, z: nav.position.z };
   const world = Object.assign(Object.create(World.prototype), {
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
     scene,
     library,
     camera,
@@ -90,6 +93,7 @@ function fixture(reduced: boolean) {
     actors: new Map([['miriam', speaker]]),
     boats: [],
     occluders: [],
+    fadedMeshes: new Set(),
     scenerySightline: new ScenerySightline(),
     conversationView: view,
     reducedMotion: reduced,
@@ -273,9 +277,9 @@ function rangeUnchanged(f: ReturnType<typeof fixture>, before: ReturnType<typeof
 
 for (const reduced of [false, true]) {
   it.each([
-    ['speaker only', 4.4, 0, false, true, 0.12],
-    ['listener only', 0, 4.4, true, false, 0.12],
-    ['both people', 0, 0.1, true, true, 0.12],
+    ['speaker only', 4.4, 0, false, true, 0],
+    ['listener only', 0, 4.4, true, false, 0],
+    ['both people', 0, 0.1, true, true, 0],
     ['neither person', 4.4, 4.3, false, false, 1],
   ] as const)(
     `uses the packed olive's finite sightlines for %s; reduced motion ${reduced}`,
@@ -297,7 +301,7 @@ for (const reduced of [false, true]) {
           const fade = stylePlugin(mesh.material!).fade;
           if (amount === 1 || reduced) expect(fade).toBe(amount);
           else {
-            expect(fade).toBeGreaterThan(0.12);
+            expect(fade).toBeGreaterThan(0);
             expect(fade).toBeLessThan(1);
           }
         }
@@ -325,7 +329,7 @@ for (const reduced of [false, true]) {
       ]);
       expect(f.view.animated).toBe(false);
       const unchanged = invariants(f);
-      f.fade(0.12);
+      f.fade(0);
       unchanged();
       f.world.setConversation('miriam', { ...panel, top: 430 }, true);
       expect(f.view.occlusionAnchors!.map((point) => point.asArray())).toEqual(coordinates);
@@ -335,7 +339,7 @@ for (const reduced of [false, true]) {
       f.fade(
         blocked(f.meshes, f.camera.position, f.listener.root) ||
           blocked(f.meshes, f.camera.position, f.speaker.root)
-          ? 0.12
+          ? 0
           : 1,
       );
       f.world.setConversation();
@@ -350,7 +354,7 @@ for (const reduced of [false, true]) {
       f.fade(
         blocked(f.meshes, f.camera.position, f.listener.root) ||
           blocked(f.meshes, f.camera.position, f.speaker.root)
-          ? 0.12
+          ? 0
           : 1,
       );
       f.world.setConversation('missing', panel);
@@ -366,25 +370,25 @@ for (const reduced of [false, true]) {
     const f = fixture(reduced);
     try {
       f.world.setConversation('miriam', panel);
-      f.fade(0.12);
+      f.fade(0);
       f.speaker.root.setEnabled(false);
       expect(f.view.occlusionAnchors).toBeUndefined();
       f.fade(1);
       f.speaker.root.setEnabled(true);
-      f.fade(0.12);
+      f.fade(0);
       f.nav.setEnabled(false);
       expect(f.view.occlusionAnchors).toBeUndefined();
       f.fade(1);
       f.nav.setEnabled(true);
-      f.fade(0.12);
+      f.fade(0);
       f.tree.setEnabled(false);
       f.fade(1);
       f.tree.setEnabled(true);
-      f.fade(0.12);
+      f.fade(0);
       for (const mesh of f.meshes) mesh.isVisible = false;
       f.fade(1);
       for (const mesh of f.meshes) mesh.isVisible = true;
-      f.fade(0.12);
+      f.fade(0);
       f.camera.alpha += Math.PI;
       f.camera.getViewMatrix();
       expect(blocked(f.meshes, f.camera.position, f.listener.root)).toBe(false);
@@ -392,7 +396,7 @@ for (const reduced of [false, true]) {
       f.fade(1);
       f.camera.setPosition(new Vector3(0, 1.3, -10));
       f.camera.getViewMatrix();
-      f.fade(0.12);
+      f.fade(0);
       const firstSceneryZ = Math.min(
         ...f.meshes.map((mesh) => {
           mesh.computeWorldMatrix(true);
@@ -413,7 +417,7 @@ for (const reduced of [false, true]) {
       f.fade(1);
       f.nav.position.z = f.speaker.root.position.z = 10;
       f.world.position.z = 10;
-      f.fade(0.12);
+      f.fade(0);
       f.speaker.root.position.x = -8;
       // World must reject the moved actor before any public anchor getter refreshes its cache.
       f.world.setConversation('miriam', panel);
@@ -424,7 +428,7 @@ for (const reduced of [false, true]) {
     }
   });
 
-  it(`keeps solid scenery at the existing dialogue fade; reduced motion ${reduced}`, () => {
+  it(`clears a wall from a conversation shot, and gives it back its trace after; reduced motion ${reduced}`, () => {
     const f = fixture(reduced);
     const root = new TransformNode('dialogue-wall-' + serial++, scene),
       wall = CreateBox(
@@ -442,7 +446,8 @@ for (const reduced of [false, true]) {
       expect(blocked([wall], f.camera.position, f.speaker.root)).toBe(true);
       f.world.setConversation('miriam', panel);
       f.update();
-      expect(stylePlugin(wall.material).fade).toBeCloseTo(0.18, 5);
+      // A wall's dots across the speaker's face read as grime on the lens, as leaves' do.
+      expect(stylePlugin(wall.material).fade).toBeCloseTo(0, 5);
       f.world.setConversation();
       f.update();
       expect(stylePlugin(wall.material).fade).toBeCloseTo(1, 5);
@@ -591,7 +596,7 @@ it('rejects nonfinite or disposed participants without querying their stale geom
   const f = fixture(true);
   try {
     f.world.setConversation('miriam', panel);
-    f.fade(0.12);
+    f.fade(0);
     const camera = [f.camera.alpha, f.camera.beta, f.camera.radius, ...f.camera.target.asArray()],
       clock = f.canvas.dataset.conversationTime;
     f.speaker.root.position.x = Infinity;
@@ -603,7 +608,7 @@ it('rejects nonfinite or disposed participants without querying their stale geom
     expect(f.canvas.dataset.conversationTime).toBe(clock);
     f.fade(1);
     f.speaker.root.position.x = 0;
-    f.fade(0.12);
+    f.fade(0);
     f.speaker.dispose();
     const stalePosition = vi.spyOn(f.speaker.root, 'getAbsolutePosition'),
       restoreSpeaker = vi.spyOn(f.speaker, 'restorePose'),
@@ -629,13 +634,13 @@ it('returns to the physical player for work and boat focus, and bounds dialogue 
   const f = fixture(true);
   try {
     f.world.setConversation('miriam', panel);
-    f.fade(0.12);
+    f.fade(0);
     f.world.workView = { active: true };
     const read = vi.spyOn(f.view, 'occlusionAnchors', 'get');
     f.fade(1);
     expect(read).not.toHaveBeenCalled();
     f.world.workView.active = false;
-    f.fade(0.12);
+    f.fade(0);
     f.world.state = {
       ...preparedHarbor(f.world.state),
       // Keep this controlled sightline studio at its current physical traveler location.
@@ -659,7 +664,7 @@ it('returns to the physical player for work and boat focus, and bounds dialogue 
     f.fade(1);
     f.world.setWorkFocus();
     f.world.setConversation('miriam', panel);
-    f.fade(0.12);
+    f.fade(0);
     f.world.travelerBoat = {};
     read.mockClear();
     f.fade(1);
@@ -720,16 +725,16 @@ for (const reduced of [false, true]) {
       expect(f.view.animated).toBe(false);
       f.world.updateOcclusion(0);
       const entering = stylePlugin(f.meshes[0]!.material!).fade;
-      if (reduced) expect(entering).toBe(0.12);
+      if (reduced) expect(entering).toBe(0);
       else expect(entering).toBe(ordinary);
       f.world.updateOcclusion(1 / 60);
       const next = stylePlugin(f.meshes[0]!.material!).fade;
-      if (reduced) expect(next).toBe(0.12);
+      if (reduced) expect(next).toBe(0);
       else {
-        expect(next).toBeGreaterThan(0.12);
+        expect(next).toBeGreaterThan(0);
         expect(next).toBeLessThan(entering);
       }
-      f.fade(0.12);
+      f.fade(0);
       unchanged();
       f.world.setConversation();
       expect(f.view.active).toBe(false);
@@ -774,7 +779,7 @@ it.each([
     expect(blocked(f.meshes, f.camera.position, f.speaker.root)).toBe(true);
     f.fade(0.3);
     f.world.setConversation('miriam', panel);
-    f.fade(0.12);
+    f.fade(0);
     if (kind === 'disabled speaker') f.speaker.root.setEnabled(false);
     else if (kind === 'disabled listener') f.nav.setEnabled(false);
     else if (kind === 'missing selection') f.world.setConversation('missing', panel);

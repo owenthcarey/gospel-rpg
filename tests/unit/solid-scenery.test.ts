@@ -6,6 +6,7 @@ import {
   layoutObstacles,
 } from '../../src/content/campaign/layouts';
 import { capernaumScenery } from '../../src/content/harbor/scenery';
+import { COMPANY_PATHS } from '../../src/content/road/routes';
 import {
   BEACHED_BOAT,
   NET_RACK,
@@ -47,6 +48,8 @@ const WALKED = [
   'town_gate',
   'roof_opening',
   'roof_panel',
+  // Bedded in the tops of a room's walls, three metres up.
+  'roof_edge',
   'door_awning',
 ];
 
@@ -89,18 +92,24 @@ describe('Scenery is solid', () => {
               cells.push(`${x},${z}`);
       return cells.sort();
     };
-    // The steps up the side of the large house are three cells long, and the olive mill
+    // The steps stand along the side of the large house, two cells by five, some of them ground
+    // the house itself closes, and the olive mill
     // with its beam and basket stands on three cells by three. The loom stands on two cells
     // against the house front.
     const mill = [4, 5, 6].flatMap((x) => [-13, -12, -11].map((z) => `${x},${z}`));
     const loom = ['2,10', '3,10'];
+    const steps = [8, 9].flatMap((x) => [11, 12, 13, 14, 15].map((z) => `${x},${z}`));
     expect(closed('capernaum-lanes')).toEqual(
-      ['10,10', '10,11', '10,12', '13,11', '-13,-10', '13,-10', ...mill, ...loom].sort(),
+      ['13,11', '-13,-10', '13,-10', ...steps, ...mill, ...loom].sort(),
     );
     // Two sacks fill the wall beside the oven, so no nook is left shut in behind one.
     // The hand mill fills the corner by the door, four cells that lead nowhere.
+    // The two low shelves close the wall behind what lies on them.
     expect(closed('bakehouse')).toEqual(
-      ['-5,3', '-5,4', '-5,5', '-5,-4', '-5,-5', '-4,-4', '-4,-5'].sort(),
+      [
+        ...['-5,3', '-5,4', '-5,5', '-5,-4', '-5,-5', '-4,-4', '-4,-5'],
+        ...['-5,-2', '-5,-3', '-6,-2', '-6,-3', '5,-3', '5,-4', '6,-3', '6,-4'],
+      ].sort(),
     );
     // The lamp on its stand was closed already; the stool and the jar are new.
     expect(closed('gathering-house')).toEqual(['2,5', '2,6', '3,5', '3,6', '0,5', '-5,5'].sort());
@@ -184,6 +193,27 @@ describe('Scenery is solid', () => {
         }
       expect(open, region).toBeGreaterThan(40);
     }
+  });
+
+  /**
+   * The scene sets these out itself (`actors/galilee.ts`), so no layout lists them: the traveler
+   * walked through the farm's supply rack and the spring's standing stone, and stood in the
+   * rack's end to talk with Leah.
+   */
+  it('lets the traveler stand inside no rack, basin or spring of the living road', () => {
+    for (const [region, pieces] of [
+      ['galilean-road', { source: [2, -7], north: [8, -5], south: [8, -9], rack: [4, -11] }],
+      ['roadside-farm', { rack: [-3, 0], end: [-4, 0], otherEnd: [-2, 0] }],
+    ] as const) {
+      const grid = gridFor(journeys.get(region)!);
+      for (const [name, [x, z]] of Object.entries(pieces))
+        expect(grid.walkable({ x, z }), `${region} ${name}`).toBe(false);
+    }
+  });
+
+  it('has Neri wait on open ground at every meeting of both his routes', () => {
+    for (const meeting of Object.values(COMPANY_PATHS).flat())
+      expect(gridFor(journeys.get(meeting.region)!).walkable(meeting), meeting.name).toBe(true);
   });
 
   it('still brings the traveler to every place that is open in every saved journey', () => {

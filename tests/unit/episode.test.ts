@@ -1,7 +1,7 @@
 import { allNeighborhoodPlaces } from '../../src/content/campaign/places';
 import { describe, expect, it } from 'vitest';
 import { transition } from '../../src/game/quest';
-import { newGame, type GameEvent } from '../../src/game/types';
+import { newGame, type GameEvent, type GameState } from '../../src/game/types';
 import { AFTERMATH, SCENE_IDS, REFLECTIONS } from '../../src/game/episode/types';
 import { episodeJournalIds, preparationsReady } from '../../src/game/episode/progress';
 import { mainObjective, mainTarget } from '../../src/game/episode/objectives';
@@ -23,7 +23,72 @@ import {
   returnedShore,
 } from '../helpers/journey';
 
-describe('Into the Deep progression', () => {
+/**
+ * Words written for one moment were shown for the whole chapter: Simon and the viewpoint asked for
+ * all three tasks when two were done or the basket was in hand, the page by the water sent the
+ * traveler to Simon for what had begun, and Miriam told someone who had just brought him her bread
+ * where to look for him.
+ */
+describe('What people say of the shore keeps up with it', () => {
+  const says = (id: string, s: GameState) => dialogueFor(id, s).text;
+  const begun = () => transition(completedPrelude(), { type: 'start-episode' });
+  const asks = { basket: /basket/, mooring: /rope/, gathering: /gathering/ } as const;
+  it.each([
+    ['take-basket', 'place-basket', 'secure-mooring', 'join-gathering'],
+    ['secure-mooring', 'join-gathering', 'take-basket', 'place-basket'],
+    ['join-gathering', 'take-basket', 'secure-mooring', 'place-basket'],
+  ] as const)('asking only for what is left: %s, %s, %s, %s', (...order) => {
+    let s = begun();
+    for (const id of order) {
+      s = episodeAction(s, id);
+      if (preparationsReady(s.episode)) break;
+      for (const who of ['simon', 'viewpoint'])
+        for (const [task, words] of Object.entries(asks)) {
+          const done = s.episode.preparations.includes(task as keyof typeof asks);
+          expect(words.test(says(who, s)), `${who} on the ${task} after ${id}`).toBe(!done);
+        }
+      expect(says('viewpoint', s)).not.toMatch(/Simon/);
+      expect(says('jesus', s)).toMatch(
+        s.episode.preparations.length === 2 ? /still one small thing/ : /still a few small things/,
+      );
+      expect(says('jesus', s)).not.toMatch(/Speak with Simon/);
+      if (s.episode.carrying) expect(says('simon', s)).not.toMatch(/stall/i);
+    }
+    expect(preparationsReady(s.episode)).toBe(true);
+    expect(says('simon', s)).toMatch(/Everything is in its place/);
+    expect(says('jesus', s)).toMatch(/shoreline viewpoint/);
+    expect(dialogueFor('mooring', s).speaker).toBe('The mooring rope');
+    expect(says('gathering', s)).not.toMatch(/When the shore is ready/);
+  });
+  it('and Miriam knows her bread is with Simon, and his basket at her stall', () => {
+    expect(says('miriam', newGame())).toMatch(/looking for Simon/);
+    expect(says('miriam', completedPrelude())).toMatch(/the bread is with Simon/);
+    const s = begun();
+    expect(says('miriam', s)).toMatch(/empty basket beside the stall/);
+    expect(says('miriam', episodeAction(s, 'take-basket'))).not.toMatch(/basket|looking for Simon/);
+  });
+  it('and Ezra sends no one to a place already remembered', () => {
+    const at = (...discoveries: GameState['discoveries']) => ({ ...newGame(), discoveries });
+    expect(says('ezra-invitation', at())).toMatch(/^Start at the well/);
+    expect(says('ezra-invitation', at('well'))).toMatch(
+      /begun already, I think\. Rest beneath the olive trees and look out over the lake\./,
+    );
+    const all = at('well', 'olive', 'shore');
+    expect(says('ezra-invitation', all)).not.toMatch(/Start|Visit|Keep a memory/);
+    // He asks for them there and then.
+    const [share] = dialogueFor('ezra-invitation', all).choices;
+    expect(share).toMatchObject({ next: 'ezra' });
+    expect(says('ezra', transition(all, share!.event!))).toMatch(/what will you carry with you/);
+  });
+  it('and the viewpoint asks only for the visits not yet made', () => {
+    let s = returnedShore();
+    expect(says('viewpoint', s)).toMatch(/filled basket at the landing, visit Miriam and speak/);
+    s = episodeAction(s, 'receive-catch');
+    expect(says('viewpoint', s)).toMatch(/village\. Visit Miriam and speak with Ezra\. Then/);
+  });
+});
+
+describe('Into the deep progression', () => {
   it('unlocks only after the prelude and never changes it', () => {
     expect(transition(newGame(), { type: 'start-episode' })).toEqual(newGame());
     const initial = completedPrelude();
@@ -127,7 +192,9 @@ describe('Into the Deep progression', () => {
     expect(complete.journal).toContain('episode-complete');
     expect(transition(complete, { type: 'reflect', id })).toBe(complete);
     expect(makeSave(complete).state).toEqual(complete);
-    expect(mainObjective(complete)).toContain('complete');
+    expect(mainObjective(complete)).toBe(
+      'The boats are drawn up, and the village goes on with its morning.',
+    );
     expect(dialogueFor('miriam', complete).text).not.toEqual(dialogueFor('miriam', returned).text);
   });
   it('records optional observations once and independently from preparation', () => {
@@ -262,3 +329,12 @@ it.each(REFLECTIONS)(
     ).toBe(true);
   },
 );
+
+// A traveler who chose the trust reflection read it under the same heading as the first
+// errand's close, two memories titled “An invitation to trust”.
+it('gives every journal entry a title of its own', () => {
+  const byTitle = new Map<string, string[]>();
+  for (const [id, entry] of Object.entries(journalEntries))
+    byTitle.set(entry.title, [...(byTitle.get(entry.title) ?? []), id]);
+  expect([...byTitle].filter(([, ids]) => ids.length > 1)).toEqual([]);
+});

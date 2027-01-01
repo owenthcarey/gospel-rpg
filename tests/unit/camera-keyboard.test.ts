@@ -7,7 +7,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { World } from '../../src/scene/world';
 import { WorkPresentation } from '../../src/scene/work';
 import { workTarget } from '../../src/content/exploration/work';
-import { groundHeight } from '../../src/content/campaign/layouts';
+import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
 import { at } from '../helpers/campaign';
 import { preparedSpring } from '../helpers/galilee';
 import { bindExplorationInput } from '../../src/scene/input';
@@ -89,9 +89,13 @@ function studio() {
     paused: false,
     reducedMotion: false,
     pendingRotation: 0,
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
+    cameraAspectScale: 1,
     time: 0,
     lastRender: now,
-    lastFrame: Infinity,
+    following: { due: () => false },
   });
   const world = fixture as World;
   const binding = bindExplorationInput({
@@ -255,6 +259,7 @@ describe('command camera timing', () => {
         expected.push(control.framed());
       }
       control.world.setWorkFocus();
+      control.world.zoom(0);
       expect(control.framed()).toEqual(ordinary);
 
       const actual = workHandoffStudio(),
@@ -265,6 +270,8 @@ describe('command camera timing', () => {
         actual.returning();
         if (delay) actual.render(delay);
         expect(actual.fixture.cameraReturn).toBeDefined();
+        // Home has gone on following the traveler meanwhile, as the ordinary view would.
+        const home = { ...ordinary, target: actual.fixture.cameraReturn.to.target.asArray() };
         actual.world.setWorkFocus(actual.target);
         for (const [i, dt] of [0, 100, 600, 100].entries()) {
           actual.render(dt);
@@ -272,7 +279,8 @@ describe('command camera timing', () => {
           expect(actual.fixture.cameraReturn).toBeUndefined();
         }
         actual.world.setWorkFocus();
-        expect(actual.framed()).toEqual(ordinary);
+        actual.world.zoom(0);
+        expect(actual.framed()).toEqual(home);
         expect(actual.fixture.state).toEqual(saved);
         expect(actual.fixture.position).toEqual(nav);
         expect(actual.fixture.player.position.equals(player)).toBe(true);
@@ -282,6 +290,55 @@ describe('command camera timing', () => {
       }
     },
   );
+
+  /**
+   * The work's own view was let go in a single frame, where a talk's is glided out of. It begins
+   * from the very picture the work was seen in, which its panel had pushed to one side.
+   */
+  it.each([
+    ['a window', false],
+    // Where the ordinary view is raised above the prompts, and the work's own is not.
+    ['a phone held sideways', true],
+  ])('draws back from work in one movement, from the picture it was seen in: %s', (_, low) => {
+    const { world, camera, fixture, work, target, render, framed } = workHandoffStudio(),
+      scene = camera.getScene();
+    fixture.shortLandscape = { matches: low };
+    if (low) fixture.layout = campaignLayout(fixture.state.region);
+    const picture = () => {
+      camera.getViewMatrix(true);
+      scene.updateTransformMatrix(true);
+      return [new Vector3(0, 0, 0), new Vector3(3, 1, 2), new Vector3(-2, 0, 4)].map((point) =>
+        Vector3.TransformCoordinates(point, scene.getTransformMatrix()),
+      );
+    };
+    const moved = (a: Vector3[], b: Vector3[]) =>
+      Math.max(...a.map((point, i) => Math.hypot(point.x - b[i]!.x, point.y - b[i]!.y)));
+    try {
+      const home = framed();
+      world.setWorkFocus(target);
+      render(0);
+      // Cut to whole: the aim did not follow the rest across.
+      expect(camera.target.asArray()).toEqual(work.focusPoint!.asArray());
+      render(300);
+      const seen = picture();
+      expect(camera.targetScreenOffset.x).not.toBe(0);
+      world.setWorkFocus();
+      expect(moved(picture(), seen)).toBeLessThan(0.0005);
+      let last = seen;
+      for (let k = 0; k < 34; k++) {
+        render(20);
+        const now = picture();
+        expect(moved(now, last), `${k}`).toBeLessThan(0.1);
+        last = now;
+      }
+      render(20);
+      if (low) expect(camera.targetScreenOffset.y).toBeGreaterThan(0);
+      // The aim has already begun to follow the traveler again.
+      expect({ ...framed(), target: home.target }).toEqual(home);
+    } finally {
+      work.dispose();
+    }
+  });
 
   it('preserves an ordinary return on an empty Work publication and retains reduced Work ownership', () => {
     const actual = workHandoffStudio();
@@ -303,6 +360,7 @@ describe('command camera timing', () => {
       actual.render(100);
       expect(actual.framed()).toEqual(reduced);
       actual.world.setWorkFocus();
+      actual.world.zoom(0);
       expect(actual.framed()).toEqual(ordinary);
     } finally {
       actual.work.dispose();
@@ -330,6 +388,88 @@ describe('command camera timing', () => {
     for (let i = 0; i < 5; i++) normal.render();
     expect(normal.camera.alpha).toBeCloseTo(alpha, 12);
     expect(normal.fixture.pendingRotation).toBeCloseTo(pending, 12);
+  });
+
+  it('glides nearer for the zoom button, counts each press, and ends exactly there', () => {
+    const { camera, world, render } = studio();
+    const radius = camera.radius;
+    world.zoom(-1, true);
+    expect(camera.radius).toBe(radius);
+    render(16);
+    // The first frame is a small part of the way, not the three meters at once.
+    expect(radius - camera.radius).toBeGreaterThan(0);
+    expect(radius - camera.radius).toBeLessThan(0.6);
+    world.zoom(-1, true);
+    for (let i = 0; i < 90; i++) render(16);
+    expect(camera.radius).toBeCloseTo(radius - 6, 10);
+    // Past the nearest view there is nothing left to give, so the way out starts at once.
+    for (let i = 0; i < 40; i++) world.zoom(-1, true);
+    for (let i = 0; i < 90; i++) render(16);
+    const nearest = camera.radius;
+    world.zoom(1, true);
+    for (let i = 0; i < 90; i++) render(16);
+    expect(camera.radius).toBeCloseTo(nearest + 3, 10);
+  });
+
+  it('glides back to the place’s own view, and is seen through when a window opens', () => {
+    const own = studio();
+    own.world.resetCamera();
+    const { alpha, beta, radius } = own.pose();
+    for (const interrupted of [false, true]) {
+      const { camera, world, render } = studio();
+      camera.alpha = alpha + 1;
+      camera.beta = beta - 0.2;
+      camera.radius = radius - 6;
+      world.resetCamera(true);
+      render(16);
+      expect(Math.abs(camera.alpha - alpha)).toBeGreaterThan(0.8);
+      expect(Math.abs(camera.radius - radius)).toBeGreaterThan(4.5);
+      if (interrupted) world.setPaused(true);
+      else for (let i = 0; i < 90; i++) render(16);
+      expect(camera.alpha).toBeCloseTo(alpha, 10);
+      expect(camera.beta).toBeCloseTo(beta, 10);
+      expect(camera.radius).toBeCloseTo(radius, 10);
+      // A turn asked for afterwards is no part of the reset: a window stops it where it is.
+      world.setPaused(false);
+      world.rotate(1);
+      render(16);
+      const turned = camera.alpha;
+      world.setPaused(true);
+      expect(camera.alpha).toBe(turned);
+    }
+  });
+
+  it('jumps to a zoom or a reset where motion is reduced', () => {
+    const { camera, fixture, world } = studio();
+    fixture.reducedMotion = true;
+    const radius = camera.radius;
+    world.zoom(-1, true);
+    expect(camera.radius).toBe(radius - 3);
+    world.resetCamera(true);
+    expect(camera.alpha).toBe(-Math.PI / 2 - 0.45);
+  });
+
+  /**
+   * A first journey opens on a wide view that comes down to the traveler. The first step taken
+   * meanwhile threw it the rest of the way, up to thirty meters, in a single frame.
+   */
+  it.each([200, 1600, 3000])('hurries down to a traveler who sets off after %s ms', (after) => {
+    const { camera, fixture, world, render, pose, context } = studio(),
+      home = pose(),
+      { limits } = context();
+    // Walking itself is not what is looked at here, only that they have set off.
+    fixture.grid = { walkable: () => false, nearest: () => undefined };
+    world.playArrival();
+    for (let shown = 0; shown < after; shown += 20) render(20);
+    fixture.keys.add('w');
+    let last = camera.radius;
+    for (let shown = 0; shown < 760; shown += 20) {
+      render(20);
+      expect(Math.abs(camera.radius - last), `${shown} ms`).toBeLessThan(1.7);
+      last = camera.radius;
+    }
+    expect(pose()).toEqual(home);
+    expect(context().limits).toEqual(limits);
   });
 
   it('finishes a conversation camera return after its visible 700ms duration', () => {
@@ -443,6 +583,7 @@ describe('Work camera motion ownership', () => {
             expect(actual.fixture.player.position.equals(player)).toBe(true);
           }
           actual.world.setWorkFocus();
+          actual.world.zoom(0);
           expect(actual.framed()).toEqual(ordinary);
         } finally {
           actualWork?.dispose();
@@ -473,6 +614,7 @@ describe('Work camera motion ownership', () => {
       expect(actual.fixture.pendingRotation).toBe(remaining);
       actual.world.setWorkFocus();
       expect(actual.fixture.pendingRotation).toBe(0);
+      actual.world.zoom(0);
       expect(actual.framed()).toEqual(ordinary);
 
       actual.fixture.reducedMotion = true;
@@ -552,6 +694,7 @@ describe('explicit Work camera framing', () => {
               }
               expect(actual.fixture.pendingRotation).toBe(0);
               actual.world.setWorkFocus();
+              actual.world.zoom(0);
               expect(actual.framed()).toEqual(ordinary);
             } finally {
               actualWork?.dispose();
@@ -639,6 +782,7 @@ describe('Work close camera motion ownership', () => {
           control.render(0);
           if (phase === 'coasting') control.render();
           control.world.setWorkFocus();
+          control.world.zoom(0);
           const expected: ReturnType<typeof control.framed>[] = [];
           for (const dt of [0, 100, 300, 600]) {
             control.render(dt);
@@ -672,6 +816,7 @@ describe('Work close camera motion ownership', () => {
           }
           const time = actual.fixture.time;
           actual.world.setWorkFocus();
+          actual.world.zoom(0);
           expect(actual.framed()).toEqual(ordinary);
           expect(actual.fixture.time).toBe(time);
           for (const [i, dt] of [0, 100, 300, 600].entries()) {
@@ -696,8 +841,10 @@ describe('Work close camera motion ownership', () => {
       try {
         control.fixture.reducedMotion = reduced;
         control.world.rotate(0.9);
-        control.render(100);
-        const expected = control.framed();
+        // The step and the way home are taken together, so they are compared once both are done.
+        for (let k = 0; k < 20; k++) control.render(100);
+        const expected = control.pose(),
+          { limits } = control.context();
 
         const actual = workHandoffStudio();
         actualWork = actual.work;
@@ -707,9 +854,16 @@ describe('Work close camera motion ownership', () => {
         actual.world.rotate(0.9);
         actual.world.setWorkFocus(actual.target);
         actual.world.setWorkFocus();
+        const before = actual.camera.radius;
         actual.world.rotate(0.9);
-        actual.render(100);
-        expect(actual.framed()).toEqual(expected);
+        actual.render(20);
+        if (!reduced) expect(Math.abs(actual.camera.radius - before)).toBeLessThan(1);
+        for (let k = 0; k < 20; k++) actual.render(100);
+        const { alpha, beta, radius } = actual.pose();
+        expect(alpha).toBeCloseTo(expected.alpha, 3);
+        expect(beta).toBeCloseTo(expected.beta, 10);
+        expect(radius).toBeCloseTo(expected.radius, 10);
+        expect(actual.context().limits).toEqual(limits);
       } finally {
         actualWork?.dispose();
         control.work.dispose();
@@ -798,34 +952,92 @@ describe('keyboard camera ownership', () => {
     expect(context()).toEqual(originalContext);
   });
 
-  it('takes over a returning camera like the existing public camera controls', () => {
-    const actual = studio();
-    const originalContext = actual.context();
-    actual.returning();
-    actual.key('keydown');
-    actual.render();
-    const actualFirst = actual.pose();
-    expect(actual.fixture.cameraReturn).toBeUndefined();
-    expect(actual.context()).toEqual(originalContext);
-    actual.render();
-    const actualSecond = actual.pose();
-    actual.key('keyup');
-    actual.render();
-    expect(actual.pose()).toEqual(actualSecond);
-    expect(actual.context()).toEqual(originalContext);
+  /**
+   * Turned, tilted or drawn by hand on its way home, the view was thrown the rest of the way at
+   * once: twenty meters, for a wheel rolled just after a talk.
+   */
+  it.each([
+    ['a held key', 'key', { alpha: 0.24, beta: 0, radius: 0 }],
+    ['the wheel or a drag', 'hand', { alpha: 0.1, beta: 0.06, radius: 24 * 0.2 }],
+    ['the buttons', 'buttons', { alpha: 0.3, beta: 0, radius: 3 }],
+  ] as const)('adds %s to a way home, and leaps nowhere', (_, how, given) => {
+    const { camera, fixture, world, key, render, pose, context } = studio(),
+      home = pose(),
+      { limits } = context();
+    const away = { ...home, alpha: home.alpha + 0.4, beta: 1.12, radius: 9 };
+    (world as unknown as { glideHome(from: typeof away & { target: Vector3 }): void }).glideHome({
+      ...away,
+      target: new Vector3(3, 1, -2),
+    });
+    let last = pose();
+    const smooth = (most: number) => {
+      const now = pose();
+      expect(Math.abs(now.radius - last.radius)).toBeLessThan(most);
+      expect(Math.abs(now.alpha - last.alpha)).toBeLessThan(0.12);
+      expect(Math.abs(now.beta - last.beta)).toBeLessThan(0.08);
+      last = now;
+    };
+    for (let k = 0; k < 10; k++) {
+      render(20);
+      smooth(1);
+    }
+    if (how === 'key') key('keydown');
+    if (how === 'buttons') {
+      world.rotate(1);
+      world.zoom(1, true);
+    }
+    for (let k = 0; k < 3; k++) {
+      if (how === 'hand') {
+        camera.alpha += given.alpha / 3;
+        camera.beta += given.beta / 3;
+        // The wheel's own step is a share of the distance, however near it is given.
+        camera.radius *= 1.2 ** (1 / 3);
+        last = pose();
+      }
+      render(100);
+      smooth(5);
+    }
+    if (how === 'key') key('keyup');
+    expect(fixture.cameraReturn).toBeDefined();
+    for (let k = 0; k < 15; k++) render(100);
+    expect(fixture.cameraReturn).toBeUndefined();
+    expect(camera.alpha).toBeCloseTo(home.alpha + given.alpha, 3);
+    expect(camera.beta).toBeCloseTo(home.beta + given.beta, 10);
+    expect(camera.radius).toBeCloseTo(home.radius + given.radius, 2);
+    expect(context().limits).toEqual(limits);
+  });
 
-    // The shipped rotate button already invokes the actual transition finisher.
-    // Compare identical Q events/render frames, without duplicating the easing formula.
-    const control = studio();
-    control.returning();
-    control.world.rotate(0);
-    control.key('keydown');
-    control.render();
-    const controlFirst = control.pose();
-    control.render();
-    expect(actualFirst).toEqual(controlFirst);
-    expect(actualSecond).toEqual(control.pose());
-    expect(control.context()).toEqual(originalContext);
+  it('draws a view nearer from the first moment of its way home', () => {
+    const { camera, world, render, pose } = studio(),
+      home = pose();
+    (world as unknown as { glideHome(from: typeof home & { target: Vector3 }): void }).glideHome({
+      ...home,
+      radius: 9,
+      target: new Vector3(3, 1, -2),
+    });
+    // As the camera does with what the wheel asks of it: within whatever limits stand then.
+    camera.radius = Math.max(9 * 0.8, camera.lowerRadiusLimit!);
+    for (let k = 0; k < 10; k++) render(100);
+    expect(camera.radius).toBeCloseTo(home.radius * 0.8, 10);
+  });
+
+  it('keeps a view drawn too far on its way home within the ordinary limits', () => {
+    const { camera, world, render, pose, context } = studio(),
+      home = pose(),
+      { limits } = context();
+    (world as unknown as { glideHome(from: typeof home & { target: Vector3 }): void }).glideHome({
+      ...home,
+      radius: 9,
+      target: new Vector3(3, 1, -2),
+    });
+    for (let k = 0; k < 40; k++) {
+      const before = camera.radius;
+      render(20);
+      expect(camera.radius - before).toBeLessThan(6);
+      if (k > 4 && k < 20) camera.radius = Math.min(camera.radius + 4, 54);
+    }
+    expect(camera.radius).toBeCloseTo(54, 10);
+    expect(context().limits).toEqual(limits);
   });
 
   it('cancels an unfinished button rotation before the first Q frame', () => {
@@ -848,15 +1060,19 @@ describe('keyboard camera ownership', () => {
     expect(control.context()).toEqual(originalContext);
   });
 
-  it('waits for an elapsed simulation frame before Q claims a return', () => {
+  it('turns a returning view under held Q only as time passes', () => {
     const { fixture, key, render, returning } = studio();
     returning();
-    const bookmark = fixture.cameraReturn;
+    const bookmark = fixture.cameraReturn,
+      home = bookmark.to.alpha;
     key('keydown');
     render(0);
     expect(fixture.cameraReturn).toBe(bookmark);
+    expect(bookmark.to.alpha).toBe(home);
     render();
-    expect(fixture.cameraReturn).toBeUndefined();
+    render(0);
+    expect(fixture.cameraReturn).toBe(bookmark);
+    expect(bookmark.to.alpha).toBeCloseTo(home + 0.08, 10);
   });
 
   it('lets a return and button rotation continue without held Q', () => {

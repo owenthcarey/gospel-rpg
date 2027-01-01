@@ -36,7 +36,7 @@ export async function observeNavigation(
         standing: point(document.querySelector('#minimap-player')),
         endpoint: point(flag),
         trackingValue: document
-          .querySelector('.quest-card .village-shortcut')
+          .querySelector('.quest-card [data-action="track-story"]')
           ?.getAttribute('data-value'),
       };
     };

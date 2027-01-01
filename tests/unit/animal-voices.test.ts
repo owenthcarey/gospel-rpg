@@ -81,6 +81,12 @@ describe('Every word over an animal has a voice', () => {
         .flatMap(([, notes]) => notes.filter((n) => n.instrument !== 'drum').map((n) => n.pitch)),
     );
     expect(animalVoices['Purr.']![0]!.pitch).toBeLessThan(lowest);
+    // A donkey under a hand blows softly through its nose, lower and quieter than its bray.
+    const [snort] = animalVoices['Hrrmf.']!;
+    const bray = animalVoices['Hee-haw!']!;
+    expect(snort!.pitch).toBeLessThan(Math.min(...bray.map((n) => n.pitch)));
+    expect(snort!.velocity).toBeLessThan(Math.min(...bray.map((n) => n.velocity)));
+    expect(CREATURE_CALLS.donkey!.answer).toBe('Hrrmf.');
   });
 });
 
@@ -204,6 +210,7 @@ describe('A word is given voice once, as it goes up', () => {
       const ui = Object.assign(Object.create(Interface.prototype), {
         overhead: { append() {} },
         callNodes: new Map(),
+        remarkBoxes: new Map(),
         voiced: new Map(),
         active: true,
         panel: null,
@@ -235,6 +242,14 @@ describe('A word is given voice once, as it goes up', () => {
       expect(sounded).toHaveLength(1);
       ui.animalCalls = [{ ...call, key: '1 turn 5' }];
       ui.voiceAnimals();
+      expect(sounded).toHaveLength(2);
+      // From behind the chatbox it is still heard, but not written across the box's edge.
+      const written = ui.callNodes.get(call.id);
+      expect(written.hidden).toBe(false);
+      ui.voiceAnimals([], () => [{ left: 0, right: 520, top: 200, bottom: 400 }]);
+      expect(written.hidden).toBe(true);
+      ui.voiceAnimals();
+      expect(written.hidden).toBe(false);
       expect(sounded).toHaveLength(2);
     } finally {
       Object.assign(globalThis, { document: real });

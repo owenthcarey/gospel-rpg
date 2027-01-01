@@ -1,20 +1,26 @@
 import type { GameState, Point, Settings } from '../../game/types';
-import type { RoadRegion } from '../../game/road/types';
+import { NERI_DESTINATION, type RoadRegion } from '../../game/road/types';
 import { companyMeeting } from '../../content/road/routes';
 import { groundHeight } from '../../content/campaign/layouts';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
+import { TURNS_TO_GO } from '../../game/rounds';
 import type { AssetLibrary } from '../assets';
 import { Actor } from './actor';
+import { TakesPlace } from './takes-place';
 import type { ActorGround } from './locomotion-clearance';
 
 /** Actual position is snapshotted by the runtime; only the reducer crosses a gateway. */
 export class RoadActivity {
   private actor: Actor;
+  /** The bench behind the place he is walked to. */
+  private bench: TakesPlace;
   private state?: GameState;
   private path: Point[] = [];
   private requested = -1;
   private waitingForPlayer = false;
+  /** Seconds he has yet to stand, turning to his way, before he takes it. */
+  private setsOff = 0;
   private still = false;
   constructor(
     library: AssetLibrary,
@@ -27,6 +33,12 @@ export class RoadActivity {
       library.instantiate('amos', 'neri', 'neri'),
       true,
       ground ? { locomotionClearance: { ground } } : {},
+    );
+    this.bench = new TakesPlace(
+      this.actor,
+      { x: NERI_DESTINATION.x, z: NERI_DESTINATION.z + 1, rotation: 0 },
+      'BenchSit',
+      (at) => groundHeight(region, at),
     );
     this.actor.root.setEnabled(false);
   }
@@ -51,18 +63,16 @@ export class RoadActivity {
     this.state = structuredClone(s);
     const here = c.region === this.region;
     this.actor.root.setEnabled(here);
-    if (here) {
+    if (here && c.stage === 'complete') {
+      if (old?.stage === 'arrived' && previous && !this.still) this.bench.goes();
+      else if (old?.stage !== 'complete' || !previous) this.bench.settled();
+    } else if (here) {
       this.actor.root.position.set(
         c.position.x,
         groundHeight(this.region, c.position),
         c.position.z,
       );
-      if (c.stage === 'complete') {
-        // The Sit clip places the pelvis at the bench's seat height.
-        this.actor.root.position.z = c.position.z + 1;
-        this.actor.root.rotation.y = 0;
-      }
-      this.actor.sample(c.stage === 'complete' ? 'Sit' : 'Idle', 0, true);
+      this.actor.sample('Idle', 0, true);
     }
   }
   position(): Point | undefined {
@@ -83,6 +93,10 @@ export class RoadActivity {
     const c = this.state?.road.company,
       position = this.position();
     if (!c || !position) return;
+    if (c.stage === 'complete') {
+      this.bench.tick(dt, this.still);
+      return;
+    }
     const target = companyMeeting(c);
     let moving = false;
     const gap = distance(player, position);
@@ -100,19 +114,31 @@ export class RoadActivity {
     ) {
       if (!this.path.length) this.path = findPath(this.grid(), position, target);
       const step = stepPath(position, this.path, dt, 1.65);
-      this.path = step.path;
+      // Turned to the traveler while he stood, he turns back to the way before he takes it.
+      if (this.setsOff > 0 && step.facing) {
+        this.setsOff -= dt;
+        if (!this.still) this.actor.turnTo(step.facing, dt, 9);
+        this.actor.setStrideSpeed(0);
+        this.actor.sample('Idle', dt, this.still);
+        return;
+      }
       moving = step.moving;
+      this.path = step.path;
       this.actor.root.position.set(
         step.position.x,
         groundHeight(this.region, step.position),
         step.position.z,
       );
-      if (step.facing) this.actor.turnTo(step.facing, this.still ? 10 : dt, 9);
+      if (step.facing) this.actor.steer(step.facing, this.still ? 10 : dt, 9);
+    } else {
+      if (dt > 0) this.setsOff = TURNS_TO_GO;
+      // Waiting, he looks round for whoever he is walking with.
+      if (target?.region === this.region && !this.still) this.actor.turnTo(player, dt, 5);
     }
     this.actor.setStrideSpeed(
       moving && dt > 0 ? distance(position, this.actor.root.position) / dt : 0,
     );
-    this.actor.sample(c.stage === 'complete' ? 'Sit' : moving ? 'Walk' : 'Idle', dt, this.still);
+    this.actor.sample(moving ? 'Walk' : 'Idle', dt, this.still);
     if (target && distance(player, target) > 2.6) this.requested = -1;
     if (
       target &&

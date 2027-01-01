@@ -120,10 +120,11 @@ for (const view of views) {
         readings.push(await readCurrentQuestion(page, info, 'after390-resize', isMobile));
       }
       if (view.large && isMobile) {
-        resizedControls.push(await nativeResize(page, info, 'large320-later-choice', 320, 320));
+        // At 320 the speech, its speaker and a whole answer still fit together; at 300 they do not.
+        resizedControls.push(await nativeResize(page, info, 'large300-later-choice', 300, 320));
         await selectNativeControl(page, 'choice', '0');
         largeWrapped = await capture(page, info, 'large-native-wrapped-answer');
-        readings.push(await readCurrentQuestion(page, info, 'large320-reading', true, true));
+        readings.push(await readCurrentQuestion(page, info, 'large300-reading', true, true));
       }
       // Exercise the actual Pause/Resume presentation action without selecting
       // an authored answer. Captures retain real camera/layout pixels for review.

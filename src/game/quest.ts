@@ -10,8 +10,15 @@ import { transitionEpisode } from './episode/progress';
 import { mainObjective, mainTarget } from './episode/objectives';
 import type { DiscoveryId, GameEvent, GameState } from './types';
 import { transitionRoad } from './road/progress';
+import { trailSought } from './road/objectives';
+import { listed } from './sentence';
 
 export const discoveryOrder: readonly DiscoveryId[] = ['well', 'olive', 'shore'];
+const VILLAGE_MEMORIES: Record<DiscoveryId, string> = {
+  well: 'the well',
+  olive: 'the grove',
+  shore: 'the shore',
+};
 
 /** The sole authority for story progression. Invalid/repeated actions are harmless. */
 export function transition(state: GameState, event: GameEvent): GameState {
@@ -106,15 +113,30 @@ export function objectiveTarget(state: GameState): string {
   );
 }
 
+/**
+ * The place the frame and the maps mark as the story's next stop. A place looked for by its clues
+ * is not marked where it is looked for; from farther off, the way back to that road still is.
+ */
+export function markedTarget(state: GameState): string | undefined {
+  const near =
+    state.region === 'galilean-road' ||
+    (state.road.trail.stage === 'interpreted' && state.region === 'roadside-farm');
+  return state.tracking === 'trail' && near && trailSought(state)
+    ? undefined
+    : objectiveTarget(state);
+}
+
 export function hasMemories(state: GameState): boolean {
   return discoveryOrder.every((id) => state.discoveries.includes(id));
 }
 
 export function villageObjective(state: GameState): string {
-  if (state.villageStory === 'complete') return 'A morning remembered. Stay as long as you like.';
-  if (state.villageStory === 'not-started') return 'Speak with Ezra near the olive trees';
-  if (hasMemories(state)) return 'Share your morning with Ezra';
-  return `Remember the well, the grove, and the shore\u00a0·\u00a0${state.discoveries.length}\u00a0/\u00a03`;
+  if (state.villageStory === 'complete')
+    return 'A morning remembered. Ezra keeps a seat for you in the olive shade.';
+  if (state.villageStory === 'not-started') return 'Speak with Ezra near the olive trees.';
+  if (hasMemories(state)) return 'Share your morning with Ezra.';
+  const left = discoveryOrder.filter((id) => !state.discoveries.includes(id));
+  return `Remember ${listed(left.map((id) => VILLAGE_MEMORIES[id]))}\u00a0·\u00a0${state.discoveries.length}\u00a0/\u00a03`;
 }
 
 export function villageTarget(state: GameState): string {

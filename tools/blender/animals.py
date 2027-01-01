@@ -22,6 +22,7 @@ from pathlib import Path
 import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(os.environ.get('GOSPEL_RPG_ROOT') or Path(__file__).resolve().parents[2])
 OUT = Path(os.environ.get('GOSPEL_MODEL_OUTPUT', ROOT / 'public/assets/models'))
@@ -143,6 +144,24 @@ def roughen(obj, rng, amount):
     return obj
 
 
+def eye(skull, toward, across, material='eye', proud=.004, thick=.012):
+    """An eye lying flat on the skull where a line in from `toward` meets it, whatever way that
+    part of the face slants. Set by eye instead, most of them stood in the air beside it."""
+    bpy.context.view_layer.update()
+    tree = BVHTree.FromPolygons([skull.matrix_world @ v.co for v in skull.data.vertices],
+                                [tuple(p.vertices) for p in skull.data.polygons])
+    start, aim = (Vector(v) for v in toward)
+    spot, normal, *_ = tree.ray_cast(start, (aim - start).normalized())
+    mark = box('head_eye', spot + normal * (proud - thick / 2), (across, across, thick), material)
+    mark.rotation_mode = 'QUATERNION'
+    mark.rotation_quaternion = normal.to_track_quat('Z', 'Y')
+    return mark
+
+
+def side_eye(skull, sign, y, z, across, **look):
+    return eye(skull, ((sign, y, z), (0, y, z)), across, **look)
+
+
 def leg(tag, x, y, top, knee, radius, coat, hoof='hoof', knee_y=0.0, foot=.05):
     """One stiff leg: an upper and a lower taper and a dark hoof, all on one bone."""
     beam(tag + '_upper', (x, y, top), (x, y + knee_y, knee), radius, coat, 5, .72)
@@ -211,22 +230,22 @@ def goat():
                  'goat_coat'), rng, .006)
     loft('neck_column', [(-.21, .56, .08, .10), (-.31, .69, .066, .082), (-.365, .80, .056, .066)],
          'goat_coat', 6)
-    loft('head_skull', [(-.30, .845, .04, .045), (-.355, .86, .074, .078), (-.45, .825, .064, .064),
-                        (-.545, .775, .042, .042)], 'goat_coat', 6)
+    skull = loft('head_skull', [(-.30, .845, .04, .045), (-.355, .86, .074, .078), (-.45, .825, .064, .064),
+                                (-.545, .775, .042, .042)], 'goat_coat', 6)
     loft('head_muzzle', [(-.535, .78, .041, .04), (-.585, .757, .033, .03)], 'goat_light', 6)
-    cone('head_beard', (0, -.50, .715), .022, .004, .11, 'goat_coat', 4)
+    cone('head_beard', (0, -.50, .715), .004, .024, .11, 'goat_coat', 4)
     for sign in (-1, 1):
         beam('head_horn', (sign * .034, -.365, .915), (sign * .058, -.30, 1.02), .02, 'horn', 5, .7)
         beam('head_horn_tip', (sign * .058, -.30, 1.015), (sign * .082, -.215, 1.035), .014, 'horn', 5, .35)
-        box('head_eye', (sign * .069, -.40, .862), (.012, .024, .024), 'eye')
-        ear = box('ear_l' if sign < 0 else 'ear_r', (sign * .125, -.345, .80), (.11, .055, .016), 'goat_light')
-        tilt(ear, Y, sign * .95)
+        side_eye(skull, sign, -.40, .862, .024)
+        ear = box('ear_l' if sign < 0 else 'ear_r', (sign * .092, -.345, .846), (.11, .055, .016), 'goat_light')
+        tilt(ear, Y, sign * .6)
         for tag, y in (('leg_f', -.20), ('leg_b', .22)):
             leg(tag + ('l' if sign < 0 else 'r'), sign * .085, y, .47, .24, .052, 'goat_coat')
     beam('tail_tuft', (0, .32, .56), (0, .375, .67), .028, 'goat_coat', 4, .4)
     return settle(quadruped_bones(-.24, .24, .52, (0, -.21, .56), (0, -.34, .81), (0, -.585, .757),
                                   ((0, .32, .56), (0, .375, .67)),
-                                  (Vector((.07, -.345, .83)), Vector((.17, -.345, .76))), .085), .06, .44)
+                                  (Vector((.05, -.345, .875)), Vector((.137, -.345, .815))), .085), .06, .44)
 
 
 def sheep():
@@ -238,13 +257,13 @@ def sheep():
     roughen(ico('body_fleece_chest', (0, -.25, .50), (.12, .09, .13), 'wool_shade', 1), rng, .01)
     loft('neck_column', [(-.22, .58, .09, .10), (-.31, .68, .072, .08), (-.355, .765, .06, .065)],
          'wool_shade', 6)
-    loft('head_skull', [(-.30, .80, .045, .05), (-.35, .82, .072, .074), (-.44, .785, .062, .06),
-                        (-.53, .735, .043, .04), (-.565, .72, .034, .03)], 'sheep_face', 6)
+    skull = loft('head_skull', [(-.30, .80, .045, .05), (-.35, .82, .072, .074), (-.44, .785, .062, .06),
+                                (-.53, .735, .043, .04), (-.565, .72, .034, .03)], 'sheep_face', 6)
     roughen(ico('head_poll', (0, -.33, .855), (.066, .055, .04), 'wool', 1), rng, .006)
     for sign in (-1, 1):
-        box('head_eye', (sign * .067, -.395, .822), (.012, .022, .022), 'eye')
-        ear = box('ear_l' if sign < 0 else 'ear_r', (sign * .118, -.335, .775), (.10, .05, .016), 'sheep_face')
-        tilt(ear, Y, sign * .8)
+        side_eye(skull, sign, -.395, .822, .022)
+        ear = box('ear_l' if sign < 0 else 'ear_r', (sign * .085, -.335, .806), (.10, .05, .016), 'sheep_face')
+        tilt(ear, Y, sign * .7)
         for tag, y in (('leg_f', -.19), ('leg_b', .22)):
             leg(tag + ('l' if sign < 0 else 'r'), sign * .095, y, .46, .23, .05, 'sheep_face')
     # The broad Awassi tail hangs over the hocks.
@@ -252,7 +271,7 @@ def sheep():
                  'wool_shade', 6), rng, .006)
     return settle(quadruped_bones(-.23, .24, .53, (0, -.22, .58), (0, -.33, .78), (0, -.565, .72),
                                   ((0, .31, .56), (0, .37, .36)),
-                                  (Vector((.07, -.335, .80)), Vector((.16, -.335, .74))), .095), .09, .45)
+                                  (Vector((.047, -.335, .838)), Vector((.123, -.335, .774))), .095), .09, .45)
 
 
 def donkey():
@@ -260,40 +279,41 @@ def donkey():
     barrel = [(-.50, .78, .11, .15), (-.42, .80, .19, .24), (-.12, .785, .225, .255),
               (.22, .79, .22, .245), (.44, .81, .175, .21), (.52, .82, .09, .11)]
     roughen(loft('body_barrel', barrel, 'donkey'), rng, .007)
-    loft('body_belly', [(-.36, .62, .13, .07), (-.05, .585, .165, .08), (.30, .62, .13, .07)],
+    loft('body_belly', [(-.40, .69, .09, .06), (-.30, .61, .135, .07), (-.05, .585, .165, .08),
+                        (.26, .61, .14, .07), (.38, .70, .09, .06)],
          'donkey_pale', 6)
     # The dark stripe along the spine and across the shoulders that every donkey carries.
     ridge('body_stripe', barrel[1:5], 'donkey_dark')
     for sign in (-1, 1):
-        tilt(box('body_cross', (sign * .125, -.37, .985), (.21, .05, .014), 'donkey_dark'), Y, sign * .62)
+        tilt(box('body_cross', (sign * .132, -.37, .96), (.17, .05, .018), 'donkey_dark'), Y, sign * .897)
     loft('neck_column', [(-.36, .86, .14, .19), (-.52, 1.02, .105, .145), (-.62, 1.17, .088, .11)],
          'donkey', 6)
     loft('neck_mane', [(-.37, 1.05, .022, .05), (-.50, 1.185, .024, .06), (-.585, 1.30, .02, .045)],
          'donkey_dark', 4, 0, math.pi / 4)
-    loft('head_skull', [(-.55, 1.22, .06, .07), (-.62, 1.245, .11, .125), (-.77, 1.165, .10, .105),
-                        (-.93, 1.055, .072, .072)], 'donkey', 6)
+    skull = loft('head_skull', [(-.55, 1.22, .06, .07), (-.62, 1.245, .11, .125), (-.77, 1.165, .10, .105),
+                                (-.93, 1.055, .072, .072)], 'donkey', 6)
     loft('head_muzzle', [(-.915, 1.066, .072, .07), (-1.0, 1.008, .066, .058), (-1.03, .99, .046, .04)],
          'donkey_pale', 6)
     for sign in (-1, 1):
-        box('head_eye', (sign * .104, -.69, 1.235), (.014, .034, .034), 'eye')
+        side_eye(skull, sign, -.69, 1.235, .034)
         ear = loft('ear_l' if sign < 0 else 'ear_r',
-                   [(-.575, 1.30, .04, .02), (-.555, 1.44, .058, .024), (-.535, 1.62, .014, .008)],
-                   'donkey', 4, sign * .07, 0)
-        tilt(ear, Y, sign * .26, (sign * .07, -.575, 1.30))
+                   [(-.60, 1.255, .034, .02), (-.565, 1.44, .058, .024), (-.535, 1.62, .014, .008)],
+                   'donkey', 4, sign * .042, 0)
+        tilt(ear, Y, sign * .26, (sign * .042, -.60, 1.255))
         for tag, y in (('leg_f', -.36), ('leg_b', .40)):
             leg(tag + ('l' if sign < 0 else 'r'), sign * .13, y, .70, .36, .078, 'donkey', 'donkey_dark', 0, .07)
     beam('tail_dock', (0, .52, .84), (0, .60, .50), .03, 'donkey', 5, .7)
     roughen(cone('tail_tuft', (0, .615, .39), .046, .012, .24, 'donkey_dark', 5), rng, .004)
     return settle(quadruped_bones(-.42, .44, .79, (0, -.36, .86), (0, -.58, 1.20), (0, -1.03, .99),
                                   ((0, .52, .84), (0, .61, .28)),
-                                  (Vector((.07, -.575, 1.30)), Vector((.115, -.535, 1.62))), .13), .07, .71)
+                                  (Vector((.042, -.60, 1.255)), Vector((.136, -.535, 1.61))), .13), .07, .71)
 
 
 def hen():
     rng = random.Random(4409)
     roughen(loft('body_breast', [(-.13, .215, .035, .045), (-.085, .215, .078, .09), (.01, .225, .09, .10),
                                  (.09, .245, .07, .075), (.14, .275, .035, .04)], 'hen', 6, 0, 0), rng, .004)
-    loft('body_front', [(-.135, .20, .03, .035), (-.10, .185, .05, .05)], 'hen_pale', 5)
+    loft('body_front', [(-.142, .208, .026, .034), (-.10, .20, .06, .072), (-.05, .20, .06, .07)], 'hen_pale', 6, 0, 0)
     for sign in (-1, 1):
         wing = roughen(ico('wing_l' if sign < 0 else 'wing_r', (sign * .082, .01, .235), (.022, .095, .06),
                            'hen_wing', 1), rng, .003)
@@ -304,14 +324,14 @@ def hen():
         tilt(feather, Z, -spread * 9, (0, .13, .27))
     loft('neck_column', [(-.085, .26, .042, .046), (-.115, .33, .032, .034), (-.125, .385, .028, .03)],
          'hen_pale', 5)
-    roughen(ico('head_skull', (0, -.135, .405), (.034, .042, .036), 'hen', 1), rng, .002)
+    skull = roughen(ico('head_skull', (0, -.135, .405), (.034, .042, .036), 'hen', 1), rng, .002)
     cone_obj = cone('head_beak', (0, -.188, .398), .016, .002, .05, 'beak', 4)
     tilt(cone_obj, X, math.pi / 2)
     box('head_comb', (0, -.135, .448), (.012, .055, .028), 'comb')
     box('head_comb_front', (0, -.158, .44), (.012, .02, .02), 'comb')
-    box('head_wattle', (0, -.165, .37), (.014, .016, .026), 'comb')
+    box('head_wattle', (0, -.157, .372), (.014, .018, .034), 'comb')
     for sign in (-1, 1):
-        box('head_eye', (sign * .031, -.148, .412), (.008, .012, .012), 'eye')
+        side_eye(skull, sign, -.148, .412, .012, proud=.002, thick=.008)
         side = 'l' if sign < 0 else 'r'
         beam('leg_' + side + '_shank', (sign * .04, .01, .14), (sign * .04, .0, .012), .009, 'beak', 4, .9)
         box('leg_' + side + '_foot', (sign * .04, -.03, .008), (.045, .075, .014), 'beak')
@@ -349,12 +369,12 @@ def duck():
     loft('neck_ring', [(-.165, .105, .05, .05), (-.172, .126, .046, .046)], 'duck_ring', 6, 0, 0)
     loft('neck_column', [(-.172, .123, .044, .044), (-.186, .16, .04, .04), (-.195, .192, .038, .038)],
          'duck_head', 6, 0, 0)
-    roughen(ico('head_skull', (0, -.212, .222), (.05, .062, .047), 'duck_head', 1), rng, .002)
+    skull = roughen(ico('head_skull', (0, -.212, .222), (.05, .062, .047), 'duck_head', 1), rng, .002)
     bill = box('head_bill', (0, -.292, .206), (.038, .075, .016), 'beak')
     tilt(bill, X, .12, (0, -.255, .21))
     box('head_bill_tip', (0, -.33, .198), (.032, .012, .014), 'duck_tail')
     for sign in (-1, 1):
-        box('head_eye', (sign * .046, -.228, .236), (.008, .012, .012), 'eye')
+        side_eye(skull, sign, -.228, .236, .012, proud=.002, thick=.008)
     bones = [
         ('root', (0, 0, 0), (0, 0, .05), None),
         # The body pivots about its middle, so a dabble sends the breast down and the tail up.
@@ -375,18 +395,18 @@ def dog():
     roughen(loft('body_barrel', [(-.27, .47, .06, .08), (-.20, .465, .105, .14), (-.03, .475, .105, .13),
                                  (.13, .495, .082, .098), (.24, .485, .092, .11), (.30, .475, .045, .055)],
                  'dog'), rng, .004)
-    loft('body_chest', [(-.27, .435, .055, .05), (-.17, .395, .08, .055), (-.03, .40, .066, .045)],
+    loft('body_chest', [(-.28, .437, .055, .05), (-.17, .395, .08, .055), (-.03, .40, .066, .045)],
          'dog_pale', 6)
     loft('neck_column', [(-.19, .52, .078, .09), (-.27, .615, .066, .076), (-.31, .685, .058, .064)],
          'dog', 6)
-    loft('head_skull', [(-.25, .705, .045, .05), (-.31, .722, .082, .08), (-.39, .705, .072, .066),
-                        (-.43, .69, .052, .048)], 'dog', 6)
+    skull = loft('head_skull', [(-.25, .705, .045, .05), (-.31, .722, .082, .08), (-.39, .705, .072, .066),
+                                (-.43, .69, .052, .048)], 'dog', 6)
     loft('head_muzzle', [(-.42, .684, .046, .04), (-.50, .668, .036, .031), (-.53, .664, .024, .021)],
          'dog_pale', 6)
     box('head_nose', (0, -.534, .672), (.028, .022, .022), 'hoof')
     for sign in (-1, 1):
         side = 'l' if sign < 0 else 'r'
-        box('head_eye', (sign * .074, -.365, .732), (.012, .024, .024), 'eye')
+        side_eye(skull, sign, -.365, .732, .024)
         ear = cone('ear_' + side, (sign * .052, -.30, .815), .036, .003, .095, 'dog_dark', 4)
         tilt(ear, Y, sign * .22)
         for tag, y, top in (('leg_f', -.19, .43), ('leg_b', .22, .45)):
@@ -409,17 +429,17 @@ def cat():
     barrel = [(-.17, .25, .036, .046), (-.12, .25, .06, .072), (.0, .255, .058, .068),
               (.11, .258, .064, .074), (.17, .255, .052, .06), (.20, .25, .026, .032)]
     roughen(loft('body_barrel', barrel, 'cat'), rng, .002)
-    ridge('body_stripe', barrel[1:5], 'cat_dark', width=.02, depth=.008)
-    loft('body_bib', [(-.17, .236, .032, .034), (-.11, .204, .044, .034), (-.02, .198, .034, .024)],
+    ridge('body_stripe', barrel[1:5], 'cat_dark', 0, .02, .006)
+    loft('body_bib', [(-.177, .238, .032, .034), (-.11, .204, .044, .034), (-.02, .198, .034, .024)],
          'cat_pale', 6)
     loft('neck_column', [(-.12, .268, .046, .05), (-.165, .312, .042, .046), (-.19, .345, .04, .042)],
          'cat', 6)
-    roughen(ico('head_skull', (0, -.222, .366), (.058, .06, .052), 'cat', 1), rng, .002)
-    box('head_muzzle', (0, -.276, .35), (.05, .034, .034), 'cat_pale')
-    box('head_nose', (0, -.295, .358), (.014, .01, .01), 'comb')
+    skull = roughen(ico('head_skull', (0, -.222, .366), (.058, .06, .052), 'cat', 1), rng, .002)
+    box('head_muzzle', (0, -.262, .348), (.046, .05, .032), 'cat_pale')
+    box('head_nose', (0, -.285, .36), (.014, .01, .01), 'comb')
     for sign in (-1, 1):
         side = 'l' if sign < 0 else 'r'
-        box('head_eye', (sign * .03, -.268, .381), (.015, .01, .013), 'cat_eye')
+        eye(skull, ((sign * .06, -.5, .381), (sign * .026, -.25, .381)), .015, 'cat_eye', .002, .008)
         ear = cone('ear_' + side, (sign * .036, -.212, .43), .027, .002, .058, 'cat', 4)
         tilt(ear, Y, sign * .18)
         for tag, y in (('leg_f', -.12), ('leg_b', .14)):

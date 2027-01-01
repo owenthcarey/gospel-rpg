@@ -37,7 +37,8 @@ alike tiles; it is three worn limestone slabs of uneven size. `town_gate`, Nain'
 architecture kit (`architecture.py`), was plastered towers with pale bricks set on them; it is
 coursed limestone on a basalt footing round an arch of wedge stones. `wall_footing`, from the
 Capernaum kit, was eight bevelled blocks in two shades; it is basalt field stones under flat
-stones, as the houses' plinths are. Each keeps its first model's size, so everything
+stones, as the houses' plinths are. `roof_edge`, new here, is what a cut-away roof leaves along a
+room's wall: beam ends, brushwood and packed mud. Each of the rest keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -79,11 +80,14 @@ WALL_PALETTE = {
     'quay_grey': ('quay_limestone_grey', (.42, .42, .37)),
     'quay_basalt': ('quay_basalt', (.32, .33, .30)),
     # A flat roof: mud packed over a bed of brushwood laid across beams, as the friends dug through.
-    'roof_mud': ('roof_mud', (.45, .37, .24)),
-    'roof_mud_pale': ('roof_mud_pale', (.49, .41, .27)),
-    'roof_mud_dark': ('roof_mud_dark', (.40, .32, .20)),
+    # Earth, a good deal darker than the limed plaster of the walls under it, so a roof seen from
+    # above reads as packed mud inside its pale parapet and not as one block with the walls.
+    'roof_mud': ('roof_mud', (.31, .245, .15)),
+    'roof_mud_pale': ('roof_mud_pale', (.36, .29, .185)),
+    'roof_mud_dark': ('roof_mud_dark', (.255, .20, .12)),
     'roof_brush': ('roof_brushwood', (.43, .33, .17)),
     'roof_beam': ('roof_beam', (.30, .20, .11)),
+    'roof_beam_end': ('roof_beam_end', (.46, .34, .20)),
     # The well: the shaft's wet dark stone, the water far down it, the rope and the vessels.
     'well_shaft': ('well_shaft', (.17, .17, .15)),
     'well_water': ('well_water', (.05, .10, .12)),
@@ -139,7 +143,7 @@ WALL_PALETTE = {
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
            'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall',
            'channel_straight', 'channel_bend', 'water_basin', 'house', 'house_large',
-           'stone_threshold', 'town_gate', 'wall_footing')
+           'stone_threshold', 'town_gate', 'wall_footing', 'roof_edge')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -226,8 +230,8 @@ def faces_mesh(name, polys):
 
 
 # The first stair: ten steps, each .3 up and .32 on, 1.4 wide, the first one's front at -.17.
-STEPS = 10
-RISE = .3
+STEPS = 14
+RISE = .32
 RUN = .32
 HALF_WIDTH = .7
 
@@ -235,12 +239,12 @@ HALF_WIDTH = .7
 def exterior_steps():
     """A stone stair up the side of a house: a dark stepped core, every riser faced with one or
     two stones and both sides coursed a step high, breaking joint, under a worn sandstone tread
-    on every step that overhangs its riser a little. Only faces that can be seen are drawn: the
-    stair stands against a wall on the ground."""
+    on every step that overhangs its riser a little, and a plain high end. It is as high as the
+    big house's roof, and stands along the side of it, its middle at its origin."""
     rng = random.Random(6107)
     stone = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
-    front = [i * RUN - .17 for i in range(STEPS)]
-    back = front[-1] + .34
+    front = [(i - STEPS / 2) * RUN for i in range(STEPS)]
+    back = -front[0]
     polys = []
     # The core, whose faces show only in the joints: each side's stepped outline and the risers.
     outline = [(front[0], 0)]
@@ -284,6 +288,16 @@ def exterior_steps():
                 corners = [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)]
                 polys.append((corners if side > 0 else corners[::-1], rng.choice(stone)))
                 y = end
+    # The high end, in courses two steps deep: it is seen from behind the house.
+    for course in range(STEPS // 2):
+        z0, z1 = course * 2 * RISE - (.03 if course == 0 else 0), (course + 1) * 2 * RISE
+        cut = rng.uniform(-.35, -.1) if course % 2 else rng.uniform(.1, .35)
+        for x0, x1 in ((-HALF_WIDTH, cut - JOINT / 2), (cut + JOINT / 2, HALF_WIDTH)):
+            y = back + rng.uniform(.008, .016)
+            polys.append(([(x1, y, z0 + JOINT / 2), (x0, y, z0 + JOINT / 2), (x0, y, z1 - JOINT / 2),
+                           (x1, y, z1 - JOINT / 2)], rng.choice(stone)))
+    polys.append(([(HALF_WIDTH, back, 0), (-HALF_WIDTH, back, 0), (-HALF_WIDTH, back, STEPS * RISE),
+                   (HALF_WIDTH, back, STEPS * RISE)], 'wall_joint'))
     # The treads: a worn top a little proud of each step and the lip over its riser.
     for i in range(STEPS):
         key = 'wall_cap' if i % 3 else 'wall_cap_worn'
@@ -293,6 +307,9 @@ def exterior_steps():
         z = [top + rng.uniform(-.01, .008) for _ in range(4)]
         polys.append(([(-x, y0, z[0]), (x, y0, z[1]), (x, y1, z[2]), (-x, y1, z[3])], key))
         polys.append(([(-x, y0, top - .045), (x, y0, top - .045), (x, y0, z[1]), (-x, y0, z[0])], key))
+        # Its two ends, or from beside the stair it is a sheet with a dark slit beneath it.
+        polys.append(([(x, y0, top - .045), (x, y1, top - .045), (x, y1, z[2]), (x, y0, z[1])], key))
+        polys.append(([(-x, y1, top - .045), (-x, y0, top - .045), (-x, y0, z[0]), (-x, y1, z[3])], key))
     faces_mesh('stone_stair', polys)
 
 
@@ -404,12 +421,13 @@ BEAMS = (-2.6, -1.85, -1.1, 1.1, 1.85, 2.6)
 
 
 def beam_box(x, z, half_width, reach, polys):
-    """A squared beam along Y, its ends showing past the walls."""
+    """A squared beam along Y, its ends showing past the walls, and its top too: past the roof's
+    edge, and where the opening's edge has crumbled back from it."""
     x0, x1, z0, z1 = x - half_width, x + half_width, z - half_width, z + half_width
     y0, y1 = -reach, reach
     c = [Vector(v) for v in [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
                              (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]]
-    for quad in [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0)]:
+    for quad in [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0), (4, 5, 6, 7)]:
         polys.append(([c[i] for i in quad], 'roof_beam'))
 
 
@@ -575,6 +593,8 @@ def well():
         polys += tube_polys((x, 0, 0), (x, 0, WELL_ROLLER + .16), .065, .055, 6, 'roof_beam')
         polys.append(([p + Vector((x, 0, 0)) for p in ring(.055, WELL_ROLLER + .16, 6)], 'roof_beam'))
     polys += tube_polys((-WELL_POST - .06, 0, WELL_ROLLER), (WELL_POST + .06, 0, WELL_ROLLER), .06, .06, 6, 'roof_beam')
+    # Its axle runs on through the post to the crank, which hung beside it on nothing.
+    polys += tube_polys((WELL_POST + .05, 0, WELL_ROLLER), (WELL_POST + .115, 0, WELL_ROLLER), .03, .03, 5, 'roof_beam')
     polys += tube_polys((-.2, 0, WELL_ROLLER), (.14, 0, WELL_ROLLER), .08, .08, 8, 'well_rope')
     crank = WELL_POST + .1
     polys += tube_polys((crank, 0, WELL_ROLLER), (crank, .05, WELL_ROLLER - .26), .025, .025, 4, 'roof_beam')
@@ -582,7 +602,7 @@ def well():
                         'roof_beam')
     # The rope down from the roller to a bucket hung over the shaft.
     bucket_top = 1.36
-    polys += tube_polys((-.03, -.08, WELL_ROLLER), (0, 0, bucket_top + .12), .014, .014, 4, 'well_rope')
+    polys += tube_polys((-.03, -.07, WELL_ROLLER), (0, 0, bucket_top + .12), .014, .014, 4, 'well_rope')
     polys += tube_polys((-.13, 0, bucket_top), (0, 0, bucket_top + .12), .012, .012, 4, 'well_rope')
     polys += tube_polys((.13, 0, bucket_top), (0, 0, bucket_top + .12), .012, .012, 4, 'well_rope')
     polys += tube_polys((0, 0, bucket_top - .26), (0, 0, bucket_top), .1, .14, 7, 'well_bucket')
@@ -640,11 +660,11 @@ def farm_shelter():
     for k in range(10):
         x = -2.45 + k * .545 + rng.uniform(-.06, .06)
         flip = 1 if k % 2 else -1
-        start = Vector((x + rng.uniform(-.1, .1), flip * (SHELTER_Y + .3), SHELTER_ROOF + .07))
-        end = Vector((x + rng.uniform(-.15, .15), -flip * (SHELTER_Y + .25), SHELTER_ROOF + .07))
+        start = Vector((x + rng.uniform(-.1, .1), flip * (SHELTER_Y + .3), SHELTER_ROOF + .05))
+        end = Vector((x + rng.uniform(-.15, .15), -flip * (SHELTER_Y + .25), SHELTER_ROOF + .05))
         key = rng.choice(shades)
         segments = 7
-        rib = [start.lerp(end, s / segments) + up * (.06 * math.sin(math.pi * s / segments) + rng.uniform(0, .015))
+        rib = [start.lerp(end, s / segments) + up * (.035 * math.sin(math.pi * s / segments) + rng.uniform(0, .015))
                for s in range(segments + 1)]
         for s in range(1, segments + 1):
             t = s / segments
@@ -654,8 +674,10 @@ def farm_shelter():
             length = .3 * math.sin(math.pi * (.12 + .8 * t))
             # Cut fronds lie flat, their leaflets swept close along the rib toward the tip.
             for hand in (1, -1):
-                tip = b + side * hand * length * .7 + along * length * 1.1 - up * .02
-                polys.append((up_face([a.lerp(b, .15), b, tip]), key))
+                # Their tips rest on the brushwood: the whole frond used to hover above it.
+                tip = b + side * hand * length * .7 + along * length * 1.1
+                tip.z = SHELTER_ROOF + .042
+                polys.append((up_face([a, b, tip]), key))
     # A low wall of field stones at the back, against the wind.
     half, thick, height = SHELTER_X + .1, .16, 1.15
     y0 = -SHELTER_Y
@@ -667,22 +689,31 @@ def farm_shelter():
         polys.append(([a, b, b + lift, a + lift], 'wall_joint'))
     palette = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
     courses = (0, .4, .78, height - .06)
-    # Only its face to the shade is laid in stones; its back is to the farm's edge, and the core
-    # shows there as a plain dry wall.
-    for side in (1,):
+    # Both faces are laid in stones: a turned camera sees the back as plainly as the shade side.
+    # The back and the ends draw from their own seed, so the rest of the shelter keeps its shape.
+    back = random.Random(6402)
+    for side, draw in ((1, rng), (-1, back)):
         for c in range(len(courses) - 1):
             x = -half
-            first = rng.uniform(.2, .4) if c % 2 else rng.uniform(.45, .7)
+            first = draw.uniform(.2, .4) if c % 2 else draw.uniform(.45, .7)
             while x < half - .01:
-                end = min(x + (first if x == -half else rng.uniform(.5, .9)), half)
+                end = min(x + (first if x == -half else draw.uniform(.5, .9)), half)
                 if half - end < .3:
                     end = half
-                yy = y0 + side * (thick + rng.uniform(.012, .026))
+                yy = y0 + side * (thick + draw.uniform(.012, .026))
                 x0, x1 = x + (.012 if x > -half else 0), end - (.012 if end < half else 0)
-                z0, z1 = courses[c] + .012, courses[c + 1] - .012 + rng.uniform(-.015, .008)
+                z0, z1 = courses[c] + .012, courses[c + 1] - .012 + draw.uniform(-.015, .008)
                 face = [Vector((x0, yy, z0)), Vector((x1, yy, z0)), Vector((x1, yy, z1)), Vector((x0, yy, z1))]
-                polys.append((face if side < 0 else face[::-1], rng.choice(palette)))
+                polys.append((face if side < 0 else face[::-1], draw.choice(palette)))
                 x = end
+    # One stone to a course at each end, through the wall's thickness.
+    for side in (1, -1):
+        for c in range(len(courses) - 1):
+            xx = side * (half + back.uniform(.008, .016))
+            z0, z1 = courses[c] + .012, courses[c + 1] - .012
+            face = [Vector((xx, y0 - thick, z0)), Vector((xx, y0 + thick, z0)),
+                    Vector((xx, y0 + thick, z1)), Vector((xx, y0 - thick, z1))]
+            polys.append((face if side > 0 else face[::-1], back.choice(palette)))
     for k in range(4):
         x0, x1 = -half + k * half / 2 + .01, -half + (k + 1) * half / 2 - .01
         top = height + rng.uniform(-.01, .02)
@@ -740,11 +771,11 @@ def passage_marker():
     half = .02
     front = [Vector((x, -half, z)) for x, z in outline]
     back = [Vector((x, half, z)) for x, z in outline]
-    polys.append((front, 'sign_board'))
-    polys.append((back[::-1], 'sign_board'))
+    polys.append((front[::-1], 'sign_board'))
+    polys.append((back, 'sign_board'))
     for k in range(len(outline)):
         n = (k + 1) % len(outline)
-        polys.append(([front[n], front[k], back[k], back[n]], 'sign_board'))
+        polys.append(([back[n], back[k], front[k], front[n]], 'sign_board'))
     polys += tube_polys(post + Vector((0, 0, .955)), post + Vector((0, 0, 1.015)), .066, .066, 5, 'well_rope')
     # The pale cloth that marks a deliberate way, tied at the post's head and hanging down.
     tie = post + Vector((0, -.05, top - .04))
@@ -986,6 +1017,61 @@ def room_wall():
     top.data.update()
 
 
+def roof_edge():
+    """What a cut-away roof leaves along one wall of a room: three pole beams bedded in the wall's
+    top and sawn off short, brushwood laid across them, and the packed mud over that, broken off
+    raggedly toward the room, which lies at -Y. It stands on the floor as the wall does."""
+    rng = random.Random(8117)
+    base = ROOM_HEIGHT - .02
+    r = .085
+    for x in (-1.02, .0, .98):
+        x += rng.uniform(-.04, .04)
+        end = -.62 - rng.uniform(0, .09)
+        kit_common.beam('edge_beam', (x, ROOM_THICK - .02, base + r), (x + rng.uniform(-.03, .03), end, base + r - .015),
+                        r, 'roof_beam', 7, .92)
+        # The sawn end, pale, facing the room.
+        ring = [Vector((x + math.cos(k * math.tau / 7) * r * .8, end - .006, base + r - .015 + math.sin(k * math.tau / 7) * r * .8))
+                for k in range(7)]
+        faces_mesh('edge_beam_end', [(ring, 'roof_beam_end')])
+    bed = base + r * 2
+    # Brushwood across the beams, the outermost sticks showing past the mud.
+    for i, y in enumerate((-.5, -.43, -.35, -.28)):
+        for x0, x1 in ((-ROOM_HALF, -.05 + rng.uniform(-.2, .2)), (.02, ROOM_HALF)):
+            z = bed + .004 + rng.uniform(0, .008)
+            kit_common.beam('edge_brush', (x0, y + rng.uniform(-.03, .03), z), (x1, y + rng.uniform(-.03, .03), z),
+                            .024, 'roof_brush', 4, .8)
+    # The mud over it: an uneven top, its edge toward the room broken.
+    cols = 9
+    under, top = bed + .015, bed + .125
+    xs = [-ROOM_HALF + 2 * ROOM_HALF * k / cols for k in range(cols + 1)]
+    lip = [-.27 + (rng.uniform(-.1, .1) if 0 < k < cols else 0) for k in range(cols + 1)]
+    mid = [-.05 + (rng.uniform(-.04, .04) if 0 < k < cols else 0) for k in range(cols + 1)]
+    back = ROOM_THICK + .02
+    polys = []
+    shades = ('roof_mud', 'roof_mud', 'roof_mud_pale', 'roof_mud_dark')
+
+    def lift(k):
+        return top + (rng.uniform(-.012, .012) if 0 < k < cols else 0)
+
+    tops = [(lift(k) - .03, lift(k), top) for k in range(cols + 1)]
+    for k in range(cols):
+        a, b = k, k + 1
+        polys.append(([Vector((xs[a], lip[a], tops[a][0])), Vector((xs[b], lip[b], tops[b][0])),
+                       Vector((xs[b], mid[b], tops[b][1])), Vector((xs[a], mid[a], tops[a][1]))], rng.choice(shades)))
+        polys.append(([Vector((xs[a], mid[a], tops[a][1])), Vector((xs[b], mid[b], tops[b][1])),
+                       Vector((xs[b], back, top)), Vector((xs[a], back, top))], rng.choice(shades)))
+        # Broken through, toward the room, and flush with the wall behind.
+        polys.append(([Vector((xs[a], lip[a], under)), Vector((xs[b], lip[b], under)),
+                       Vector((xs[b], lip[b], tops[b][0])), Vector((xs[a], lip[a], tops[a][0]))], 'roof_mud_dark'))
+        polys.append(([Vector((xs[b], back, base)), Vector((xs[a], back, base)),
+                       Vector((xs[a], back, top)), Vector((xs[b], back, top))], 'roof_mud_dark'))
+    for k, x in ((0, -ROOM_HALF), (cols, ROOM_HALF)):
+        side = [Vector((x, back, under)), Vector((x, lip[k], under)), Vector((x, lip[k], tops[k][0])),
+                Vector((x, mid[k], tops[k][1])), Vector((x, back, top))]
+        polys.append((side if k == 0 else side[::-1], 'roof_mud_dark'))
+    faces_mesh('edge_mud', polys)
+
+
 # The spring's channels and basins: dressed limestone, the bed a darker, damp stone, the foot of
 # each inner face stained where water runs, and the ochre band laid on the bed at an open end.
 CHANNEL_STONE = ('chan_stone', 'chan_stone', 'chan_stone_light', 'chan_stone_dark', 'chan_stone_worn')
@@ -1000,10 +1086,11 @@ def outward(corners, centre):
     return corners if normal.dot(middle - Vector(centre)) >= 0 else corners[::-1]
 
 
-def dressed_block(polys, x0, x1, y0, y1, top, key, inner=None, damp=0.0, foot=-.02, chamfer=CHANNEL_CHAMFER):
+def dressed_block(polys, x0, x1, y0, y1, top, key, inner=None, damp=0.0, foot=-.02, chamfer=CHANNEL_CHAMFER,
+                  under=False):
     """A dressed stone: its top drawn in from each edge by a chamfer, its sides down into the
-    ground, no underside. `inner` names the side ('-x', '+x', '-y', '+y') that faces the water,
-    whose foot is stained dark up to `damp`."""
+    ground, and an underside only where it is laid overhead (`under`). `inner` names the side
+    ('-x', '+x', '-y', '+y') that faces the water, whose foot is stained dark up to `damp`."""
     c = min(chamfer, (x1 - x0) / 3, (y1 - y0) / 3)
     centre = ((x0 + x1) / 2, (y0 + y1) / 2, (foot + top) / 2)
     edge = top - c
@@ -1011,6 +1098,8 @@ def dressed_block(polys, x0, x1, y0, y1, top, key, inner=None, damp=0.0, foot=-.
                            (x0 + c, y1 - c, top)], centre), key))
     outer = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     inset = [(x0 + c, y0 + c), (x1 - c, y0 + c), (x1 - c, y1 - c), (x0 + c, y1 - c)]
+    if under:
+        polys.append((outward([(x, y, foot) for x, y in outer], centre), key))
     names = ('-y', '+x', '+y', '-x')
     for i in range(4):
         (ax, ay), (bx, by) = outer[i], outer[(i + 1) % 4]
@@ -1037,10 +1126,10 @@ def coursed_run(polys, rng, x0, x1, y0, y1, top, inner=None, damp=0.0, short=.26
         cuts.pop()
     cuts.append(end)
     # The core, drawn in from both faces, only its long faces and top: the joints are all of it
-    # that shows.
+    # that shows. It stands clear of the block set furthest back, or the two would shimmer.
     lo, hi = (y0, y1) if along_x else (x0, x1)
     core_top = top - .04
-    for v in (lo + .008, hi - .008):
+    for v in (lo + .016, hi - .016):
         corners = ([(start, v, -.02), (end, v, -.02), (end, v, core_top), (start, v, core_top)] if along_x
                    else [(v, start, -.02), (v, end, -.02), (v, end, core_top), (v, start, core_top)])
         centre = ((x0 + x1) / 2, (y0 + y1) / 2, 0)
@@ -1182,11 +1271,17 @@ def plaster(polys, rng, box, face, z0, z1, holes=()):
     zs = [z0 + k * (z1 - z0) / rows for k in range(rows + 1)]
     grid = [[(u + (rng.uniform(-.09, .09) if 0 < i < cols else 0), z + (rng.uniform(-.08, .08) if 0 < j < rows else 0))
              for j, z in enumerate(zs)] for i, u in enumerate(us)]
+    # Patches that meet at a corner share how far it stands out, and at the wall's own edges
+    # none does: each with its own, the seams between them opened as fine bright lines.
+    proud = {}
     for i in range(cols):
         for j in range(rows):
-            corners = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
+            corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
             key = rng.choice(('room_plaster', 'room_plaster', 'room_plaster_pale', 'room_plaster_dark'))
-            pts = [box.at(face, u, z, rng.uniform(0, .004)) for u, z in corners]
+            for corner in corners:
+                out = rng.uniform(0, .004)
+                proud.setdefault(corner, out if 0 < corner[0] < cols and 0 < corner[1] < rows else 0)
+            pts = [box.at(face, *grid[a][b], proud[(a, b)]) for a, b in corners]
             polys.append((outward(pts, (box.cx, box.cy, (z0 + z1) / 2)), key))
 
 
@@ -1293,6 +1388,9 @@ def door(polys, rng, box, d):
     """The door: a dark opening, a door of three planks standing a little open, a heavy lintel and
     a worn threshold stone before it."""
     box.quad(polys, '-y', -.415, .415, 0, 1.55, .008, 'wall_joint')
+    # The plinth stops a little short of it on each side, and nothing else closes the wall there.
+    for a, b in ((-.46, -.415), (.415, .46)):
+        box.quad(polys, '-y', a, b, 0, HOUSE_PLINTH, .008, 'wall_joint')
     planks = (-.11, .045, .2, .355)
     for k, (a, b) in enumerate(zip(planks, planks[1:])):
         box.block(polys, '-y', a + .004, b - .004, .05, 1.42 - k * .012, .045, .035,
@@ -1433,7 +1531,8 @@ def town_gate():
             dressed_block(polys, b.cx - b.hw, b.cx + b.hw, -b.hd, b.hd, top, 'wall_basalt_dark', foot=top - .04,
                           chamfer=.05)
         # The string course, a little proud all round, and the parapet's walk inside it.
-        dressed_block(polys, x - 1.95, x + 1.95, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04)
+        dressed_block(polys, x - 1.95, x + 1.95, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04,
+                      under=True)
         for i in range(5):
             mx = x - 1.5 + i * .75
             for y in (-.88, .88):
@@ -1460,10 +1559,14 @@ def town_gate():
         if i == count // 2:
             key = 'chan_stone_worn'
         for y in (-depth - .02, depth + .02):
-            quad = [Vector((p.x, y, p.z)) for p in (inner[0], inner[1], outer[1], outer[0])]
+            # Proud at the opening, where the soffit comes out to it, and flush with the stone over
+            # it: standing out all round, it left a slit behind both its edges.
+            flush = math.copysign(depth, y)
+            quad = [Vector((p.x, y, p.z)) for p in inner] + [Vector((p.x, flush, p.z)) for p in outer[::-1]]
             polys.append((outward(quad, (sum(p.x for p in quad) / 4, 0, sum(p.z for p in quad) / 4)), key))
-        soffit = [Vector((inner[0].x, -depth, inner[0].z)), Vector((inner[1].x, -depth, inner[1].z)),
-                  Vector((inner[1].x, depth, inner[1].z)), Vector((inner[0].x, depth, inner[0].z))]
+        reach = depth + .02
+        soffit = [Vector((inner[0].x, -reach, inner[0].z)), Vector((inner[1].x, -reach, inner[1].z)),
+                  Vector((inner[1].x, reach, inner[1].z)), Vector((inner[0].x, reach, inner[0].z))]
         polys.append((outward(soffit, (0, 0, 10)), 'chan_stone_dark'))
         # The stone over this wedge, up to the arch's top, faced on both sides of the gate.
         for y in (-depth, depth):
@@ -1474,7 +1577,7 @@ def town_gate():
     # The keystone, standing proud above the arch.
     dressed_block(polys, -.17, .17, -depth - .04, depth + .04, spring + rise + ring + .06, 'chan_stone_light',
                   foot=spring + rise - .04, chamfer=.03)
-    dressed_block(polys, -1.55, 1.55, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04)
+    dressed_block(polys, -1.55, 1.55, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04, under=True)
     polys.append(([(-1.55, -.9, 3.62), (1.55, -.9, 3.62), (1.55, .9, 3.62), (-1.55, .9, 3.62)], 'roof_mud'))
     for y in (-.88, .88):
         for i in range(3):
@@ -1543,13 +1646,17 @@ def build():
         oven()
         kit_common.export_static('oven', str(OUT), report=shaded)
         doorway()
-        kit_common.export_static('doorway', str(OUT), report=shaded)
+        # A room's near wall is cut down to look in over it: the lintel is put away then, as it
+        # would otherwise lie across the way out.
+        kit_common.export_static('doorway', str(OUT), report=shaded, above=(DOOR_HEAD - .05, 'doorway_head'))
         terrace_wall()
         kit_common.export_static('terrace_wall', str(OUT), report=shaded)
         gate()
         kit_common.export_static('gate', str(OUT), report=shaded)
         room_wall()
         kit_common.export_static('room_wall', str(OUT), report=shaded)
+        roof_edge()
+        kit_common.export_static('roof_edge', str(OUT), report=shaded)
         for shape in ('straight', 'bend'):
             channel(shape)
             kit_common.export_static('channel_' + shape, str(OUT), report=shaded)

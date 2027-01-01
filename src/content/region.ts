@@ -5,8 +5,11 @@ import { localNeighborhoodPlaces, allNeighborhoodPlaces } from './campaign/place
 import type { Obstacle } from '../game/pathfinding';
 import type { GameState, Point } from '../game/types';
 import { hasReturned } from '../game/episode/progress';
+import type { NoteId } from '../game/episode/types';
+import { villagePresentation } from '../game/episode/presentation';
 import { BENCH_FOOTPRINT } from './life/places';
 import { crateFootprints } from './crate-footprints';
+import { hullRide, VILLAGE_WATER } from './lake/hulls';
 
 export interface Placement extends Point {
   asset: string;
@@ -19,7 +22,49 @@ export interface Interactable extends Point {
   role: string;
   kind: 'person' | 'object' | 'place';
   asset?: string;
+  /**
+   * What is written over it, where the whole name would lie across its neighbors: the spring's
+   * works stand two metres apart. Its menus and its button say the whole name.
+   */
+  label?: string;
+  /** The classic first option, such as Look-at, where Visit says too little. */
+  verb?: string;
 }
+/** A name that is already an action, such as Return to the lanes, takes no verb before it. */
+export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
+/** A place's name inside a sentence, its leading article lowercased: "Continue to the roadside farm". */
+export const inSentence = (name: string) =>
+  name.replace(/^(The|A|An) /, (article) => article.toLowerCase());
+/** The verb the menus and prompts share: Talk-to a person, Inspect an object, Visit a place. */
+export const interactionVerb = (kind: Interactable['kind'], name = '', verb?: string) =>
+  namesAction(name)
+    ? ''
+    : (verb ?? (kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit'));
+/**
+ * Where the traveler is heading, for "Approaching …". A gateway named as its own action is
+ * read as the place it leads: Continue to Nain is the way to Nain, and Enter Hannah's
+ * bakehouse is the bakehouse.
+ */
+export const approachName = (name: string) => {
+  const onward = /^(?:Return|Continue) to (.+)$/.exec(name);
+  if (onward) return 'the way to ' + inSentence(onward[1]!);
+  const into = /^(?:Enter|Board|Walk with) (.+)$/.exec(name);
+  return inSentence(into ? into[1]! : name);
+};
+/**
+ * The thing a gateway named as its own action is, for Examine: Continue to Nain is the way to
+ * Nain, Enter Hannah's bakehouse is the bakehouse. "Examine Continue to the road" named an
+ * action, where a classic menu names the thing looked at.
+ */
+export const thingName = (name: string) => {
+  const onward = /^(?:Return|Continue) to (.+)$/.exec(name);
+  if (onward) return 'Way to ' + inSentence(onward[1]!);
+  const into = /^(?:Enter|Board|Walk with) (?:(?:the|an?) )?(.+)$/.exec(name);
+  return into ? into[1]![0]!.toUpperCase() + into[1]!.slice(1) : name;
+};
+/** The classic menus name a thing bare, Water point rather than The water point. */
+export const menuName = (name: string) =>
+  name.replace(/^(?:The|An?) (\S)/, (_, first: string) => first.toUpperCase());
 export const REGION_ID = 'capernaum';
 export const shoreline = (z: number): number => 9.3 + Math.sin(z * 0.16) * 1.5;
 /** Metres of sand inland of the shoreline: the beach's breadth. */
@@ -27,13 +72,15 @@ export const SAND_REACH = 3;
 export const isLand = (p: Point): boolean =>
   p.x < shoreline(p.z) - 0.8 && p.z > -20 && p.z < 21 && p.x > -22;
 
+// Each stands beside the roads it is reached by, clear of their worn earth.
 export const buildings: Placement[] = [
-  { asset: 'house', x: -8, z: 5, rotation: 0 },
-  { asset: 'house_large', x: -13, z: -4, rotation: -Math.PI / 2 },
-  { asset: 'house', x: -5, z: -11, rotation: Math.PI },
-  { asset: 'house_large', x: -3, z: 13, rotation: 0.08 },
+  // Its door is on the lane to its north: the market stall stands against its back.
+  { asset: 'house', x: -8, z: 5, rotation: Math.PI },
+  { asset: 'house_large', x: -13, z: -5.05, rotation: -Math.PI / 2 },
+  { asset: 'house', x: -7.3, z: -11, rotation: Math.PI },
+  { asset: 'house_large', x: -5.9, z: 13, rotation: 0.08 },
   { asset: 'house', x: -15, z: 12, rotation: -0.15 },
-  { asset: 'house', x: 3, z: 17, rotation: 0.1 },
+  { asset: 'house', x: 3.2, z: 17, rotation: 0.1 },
   { asset: 'house', x: -16, z: -13, rotation: Math.PI },
 ];
 export const trees: Placement[] = [
@@ -42,14 +89,27 @@ export const trees: Placement[] = [
   { asset: 'olive', x: -17, z: 2, scale: 1.3 },
   { asset: 'olive', x: -19, z: 7 },
   { asset: 'olive', x: -19, z: 17, scale: 1.3 },
-  { asset: 'olive', x: -9, z: 15, scale: 0.9 },
-  { asset: 'olive', x: 1, z: -16 },
+  { asset: 'olive', x: -10.9, z: 16.3, scale: 0.9 },
+  // South-west of the working landing, its crown clear of the landing in the north-facing view.
+  { asset: 'olive', x: -1.5, z: -17.5 },
   { asset: 'olive', x: -11, z: -17, scale: 1.1 },
   { asset: 'cypress', x: -11, z: 10 },
   { asset: 'cypress', x: -5, z: 17, scale: 1.25 },
-  { asset: 'cypress', x: -12, z: -9 },
+  { asset: 'cypress', x: -11.5, z: -10.3 },
   { asset: 'palm', x: 6, z: 12 },
   { asset: 'palm', x: 7, z: -11, scale: 0.95 },
+  // Beyond the north edge of the village, where the way up to the lanes leaves the shore, the
+  // hillside is not left bare: olives and a cypress stand on ground no one needs to cross.
+  { asset: 'olive', x: -10, z: 25, scale: 1.3 },
+  { asset: 'olive', x: -16, z: 23.5, scale: 1.1 },
+  { asset: 'cypress', x: 3.7, z: 23.6, scale: 1.15 },
+  { asset: 'olive', x: 4, z: 28, scale: 1.2 },
+  { asset: 'olive', x: -4, z: 29, scale: 1.4 },
+  // And to the south, past the working landing, the shore runs on under a few more trees.
+  { asset: 'olive', x: -7, z: -26, scale: 1.2 },
+  { asset: 'olive', x: 4, z: -26, scale: 1.1 },
+  { asset: 'cypress', x: -9.5, z: -23 },
+  { asset: 'olive', x: -15, z: -26, scale: 1.3 },
 ];
 export const interactables: Interactable[] = [
   { id: 'simon', name: 'Simon', role: 'Fisherman', kind: 'person', asset: 'simon', x: 5, z: 1 },
@@ -62,7 +122,17 @@ export const interactables: Interactable[] = [
     x: -6,
     z: 0,
   },
-  { id: 'jesus', name: 'Jesus', role: 'By the water', kind: 'person', asset: 'jesus', x: 6, z: 7 },
+  // Jesus is never given invented speech: going to him finds a place among those listening.
+  {
+    id: 'jesus',
+    name: 'Jesus',
+    role: 'By the water',
+    kind: 'person',
+    verb: 'Listen-to',
+    asset: 'jesus',
+    x: 6,
+    z: 7,
+  },
   {
     id: 'ezra',
     name: 'Ezra',
@@ -86,6 +156,7 @@ export const interactables: Interactable[] = [
     name: 'Village well',
     role: 'A place to gather',
     kind: 'place',
+    verb: 'Pause-at',
     asset: 'well',
     x: -1,
     z: 5,
@@ -95,10 +166,19 @@ export const interactables: Interactable[] = [
     name: 'Sea of Galilee',
     role: 'Look out over the water',
     kind: 'place',
+    verb: 'Look-at',
     x: 8,
     z: -3,
   },
-  { id: 'olive', name: 'Olive grove', role: 'Rest in the shade', kind: 'place', x: -17, z: 6 },
+  {
+    id: 'olive',
+    name: 'Olive grove',
+    role: 'Rest in the shade',
+    kind: 'place',
+    verb: 'Rest-in',
+    x: -17,
+    z: 6,
+  },
 ];
 export const episodePlaces: Interactable[] = [
   {
@@ -121,6 +201,7 @@ export const episodePlaces: Interactable[] = [
   {
     id: 'gathering',
     name: 'The gathering',
+    verb: 'Join',
     role: 'Make room for a neighbor',
     kind: 'place',
     x: 3,
@@ -129,24 +210,26 @@ export const episodePlaces: Interactable[] = [
   {
     id: 'viewpoint',
     name: 'Shoreline viewpoint',
-    role: 'Follow the account on the lake',
+    role: 'Witness Luke 5:1–11',
     kind: 'place',
     x: 6,
     z: 5,
   },
   {
     id: 'boat-study',
-    name: 'A boat at rest',
+    name: 'Beached boat',
     role: 'An observation along the way',
     kind: 'place',
+    verb: 'Look-at',
     x: 6,
     z: -5,
   },
   {
     id: 'net-study',
-    name: 'Cord and patient hands',
+    name: 'Net racks',
     role: 'Look closely at the nets',
     kind: 'place',
+    verb: 'Look-at',
     x: 3,
     z: -9,
   },
@@ -155,6 +238,7 @@ export const episodePlaces: Interactable[] = [
     name: 'James',
     role: 'One of Simon’s partners',
     kind: 'person',
+    verb: 'Watch',
     asset: 'james',
     x: 5,
     z: 11,
@@ -164,11 +248,18 @@ export const episodePlaces: Interactable[] = [
     name: 'John',
     role: 'One of Simon’s partners',
     kind: 'person',
+    verb: 'Watch',
     asset: 'john',
     x: 6,
     z: -9,
   },
 ];
+/** The shore's observations, and the title each has in the journal once it is noted. */
+const SHORE_NOTES: Record<string, readonly [NoteId, string]> = {
+  landing: ['landing', 'Where land meets water'],
+  'boat-study': ['boat', 'A boat at rest'],
+  'net-study': ['net', 'Cord and patient hands'],
+};
 export const allInteractables = [
   ...interactables,
   ...episodePlaces,
@@ -178,19 +269,45 @@ export const allInteractables = [
 export function activeInteractables(state: GameState): Interactable[] {
   if (state.region !== 'capernaum') return localNeighborhoodPlaces(state);
   const returned = hasReturned(state.episode);
-  const base = [...interactables, ...activeHarborPlaces(state.harbor)].filter(
-    (p) => !returned || !['simon', 'jesus'].includes(p.id),
-  );
+  const base = [...interactables, ...activeHarborPlaces(state.harbor)]
+    .filter((p) => !returned || !['simon', 'jesus'].includes(p.id))
+    // Once the mended net is taken down, its place on the rack says where it has gone.
+    .map((p) =>
+      p.id === 'nets' && villagePresentation(state).tookNet
+        ? {
+            ...p,
+            role: state.inventory.includes('net')
+              ? 'Where the mended net hung · Now in your satchel'
+              : 'Where the mended net hung · Simon has it now',
+          }
+        : p,
+    );
   if (state.episode.stage === 'not-started') return base;
   return [
     ...base,
     ...localNeighborhoodPlaces(state),
-    ...episodePlaces.filter((p) => {
-      if (returned && ['supply-basket', 'mooring', 'gathering', 'james', 'john'].includes(p.id))
-        return false;
-      if (p.id === 'supply-basket' && state.episode.preparations.includes('basket')) return false;
-      return true;
-    }),
+    ...episodePlaces
+      .filter((p) => {
+        if (returned && ['supply-basket', 'mooring', 'gathering', 'james', 'john'].includes(p.id))
+          return false;
+        if (p.id === 'supply-basket' && state.episode.preparations.includes('basket')) return false;
+        return true;
+      })
+      // Once witnessed, the shore's viewpoint keeps the traveler's reflection, not the account.
+      .map((p) => {
+        if (p.id === 'viewpoint' && returned)
+          return { ...p, role: 'Luke 5:1–11 witnessed · A place to remember' };
+        // What has been put in order on the shore stops asking for it.
+        if (p.id === 'mooring' && state.episode.preparations.includes('mooring'))
+          return { ...p, role: 'Coiled beside its post · The path is clear' };
+        if (p.id === 'gathering' && state.episode.preparations.includes('gathering'))
+          return { ...p, verb: 'Look-at', role: 'Room made · A place to listen' };
+        // An observation already noted says so, as a marker on the road does.
+        const note = SHORE_NOTES[p.id];
+        if (note && state.episode.notes.includes(note[0]))
+          return { ...p, role: `Noted in your journal · ${note[1]}` };
+        return p;
+      }),
   ];
 }
 
@@ -202,11 +319,11 @@ export const FISHING_SPOT: Point = { x: 16, z: -3 };
  * Hannah's bakehouse in the lanes, where no oven stands in sight to burn on bare ground.
  */
 export const CAPERNAUM_SMOKE = [
-  { x: -8.6, z: 5.6, y: 3.3, scale: 0.9 },
+  { x: -9.45, z: 5.8, y: 3.3, scale: 0.9 },
   { x: -15.6, z: -12.6, y: 3.3, scale: 0.9 },
 ] as const;
 /** The jetty's planks off the Capernaum landing, as the world lays them. */
-export const JETTY = { minX: 7.53, maxX: 13.12, z: 2.8, depth: 1.75 } as const;
+export const JETTY = { minX: 7.53, maxX: 13.12, z: 2.8, depth: 1.75, top: 0.1 } as const;
 /** A hull's half breadth and half length, from the boat model's bounds. */
 export const HULL = { breadth: 0.78, length: 2.03 } as const;
 /** Whether a point lies within a boat's outline, widened by a margin all round. */
@@ -219,6 +336,16 @@ export const underHull = (hull: Placement, p: Point, margin = 0): boolean => {
   const along = dx * Math.sin(turn) + dz * Math.cos(turn);
   return Math.abs(across) <= HULL.breadth + margin && Math.abs(along) <= HULL.length + margin;
 };
+/**
+ * How a hull lies: riding on the swell off the shore, or drawn up and settled in the sand with a
+ * little heel. The model's flat floor is 0.1 m over its base, so one set on the ground hung in air.
+ * Its planks are 5 cm thick and the worn way that runs up to it lies 2.5 cm over the sand: heeled
+ * any further, either the sand lay inside along its low side or its high side stood clear.
+ */
+export const hullRest = (p: Point, ground: number): { afloat: boolean; y: number; heel: number } =>
+  p.x > shoreline(p.z)
+    ? { afloat: true, y: hullRide(VILLAGE_WATER), heel: 0 }
+    : { afloat: false, y: ground - 0.102, heel: 0.035 };
 export const props: Placement[] = [
   { asset: 'market', x: -7, z: 2 },
   // Moored along the jetty's south side, bow to the open water, not across its planks.

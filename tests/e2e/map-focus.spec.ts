@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import type { GameState } from '../../src/game/types';
-import { dismiss, exported, settled } from '../helpers/connection-browser';
+import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 
 const fixture = 'tests/fixtures/saves/v7-beyond-capernaum.json';
 const local = '.map-tabs [data-action="local-map"]';
@@ -295,6 +295,54 @@ test('a superseded map switch respects its replacement panel (deterministic race
       await race.evaluate((race) => race.dispose());
     } finally {
       await race.dispose();
+    }
+  }
+});
+
+/**
+ * The map drew its frame to each view's own length, so pressing "Journey map" carried the tabs
+ * up from under the pointer, by as much as 275px on a tall screen; the journal did the same off
+ * the desktop. Each window keeps one size from page to page.
+ */
+test('the map and the journal stand still while their tabs are pressed', async ({ page }) => {
+  await ready(page, parseSave(JSON.parse(await readFile(fixture, 'utf8'))).state);
+  await dismiss(page);
+  await settled(page);
+  const place = (tabs: string) =>
+    page.evaluate((tabs) => {
+      const edges = (node: Element) => {
+        const box = node.getBoundingClientRect();
+        return [box.top, box.bottom].map(Math.round);
+      };
+      return [
+        edges(document.querySelector('#overlay .panel')!),
+        edges(document.querySelector(tabs)!),
+      ];
+    }, tabs);
+  for (const [width, height] of [
+    [1920, 1080],
+    [768, 1024],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const [action, tabs, count] of [
+      ['map', '.map-tabs', 2],
+      ['journal', '.journal-categories', 5],
+    ] as const) {
+      await page.locator(`.toolbar [data-action="${action}"]`).click();
+      const buttons = page.locator(`#overlay ${tabs} button`);
+      await expect(buttons).toHaveCount(count);
+      await buttons.first().click();
+      const first = await place(tabs);
+      for (let index = 1; index < count; index++) {
+        await buttons.nth(index).click();
+        await expect(buttons.nth(index)).toHaveAttribute('aria-pressed', 'true');
+        await expect
+          .poll(() => place(tabs), { message: `${action} ${index} at ${width}x${height}` })
+          .toEqual(first);
+      }
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#overlay .panel')).toHaveCount(0);
     }
   }
 });

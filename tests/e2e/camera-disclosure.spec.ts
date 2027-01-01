@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { settled } from '../helpers/connection-browser';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 const fixture = 'tests/fixtures/saves/v7-road-investigation.json';
 const commands = ['rotate-left', 'reset-camera', 'rotate-right', 'zoom-in', 'zoom-out'];
@@ -287,3 +287,41 @@ for (const textSize of ['standard', 'large'] as const) {
     }
   });
 }
+
+/** A phone held sideways has the five buttons in one row, whose last stood 4px past its frame. */
+test('the camera’s frame holds all its buttons', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 740, height: 360 },
+    { width: 667, height: 375 },
+    { width: 390, height: 844 },
+    { width: 1280, height: 720 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(
+        () =>
+          page.locator('.camera-controls').evaluate((frame) => {
+            const edge = frame.getBoundingClientRect();
+            const buttons = [...frame.querySelectorAll('button')]
+              .map((button) => button.getBoundingClientRect())
+              .filter((box) => box.width > 0);
+            return {
+              shown: buttons.length > 0,
+              within: buttons.every(
+                (box) =>
+                  box.left >= edge.left &&
+                  box.right <= edge.right &&
+                  box.top >= edge.top &&
+                  box.bottom <= edge.bottom,
+              ),
+            };
+          }),
+        { message: `${size.width}×${size.height}` },
+      )
+      .toEqual({ shown: true, within: true });
+  }
+});

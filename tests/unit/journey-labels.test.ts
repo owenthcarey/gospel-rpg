@@ -33,6 +33,6 @@ describe('Journey map names', () => {
   it('keep the letters free of any stroke, which belongs to the halo alone', () => {
     expect(rule(':root .journey-map-label')).not.toMatch(/stroke/);
     expect(rule(':root .journey-map-place.afloat .journey-map-label')).not.toMatch(/stroke/);
-    expect(rule(':root .journey-map-halo')).toMatch(/stroke-width: 9/);
+    expect(rule(':root .journey-map-halo')).toMatch(/stroke-width: 12/);
   });
 });

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildings, isLand, obstacles, trees } from '../../src/content/region';
 import { VILLAGE_PATHS, pathDistance } from '../../src/content/terrain';
 import { footingAt } from '../../src/content/audio/footing';
+import { regionWays, villageWays } from '../../src/content/ways';
 import { capernaumScenery } from '../../src/content/harbor/scenery';
 import { districtLayout } from '../../src/content/campaign/layouts';
+import { gateways } from '../../src/content/campaign/places';
 import type { Point } from '../../src/game/types';
 
 // A house's door is in the middle of its front, which faces its local −z.
@@ -14,13 +16,58 @@ const door = (b: (typeof buildings)[number]): Point => {
 };
 
 describe('Capernaum’s footpaths', () => {
-  it('lead to every house door but the one the market stall stands before', () => {
+  it('lead to every house door', () => {
+    for (const b of buildings)
+      expect(pathDistance(door(b), VILLAGE_PATHS), JSON.stringify(b)).toBeLessThan(0.7);
+  });
+
+  it('leave every door clear', () => {
+    // The market stall stood on a doorstep, its corner post up through the awning there.
+    const others = obstacles.filter((o) => !buildings.some((b) => b.x === o.x && b.z === o.z));
     for (const b of buildings) {
       const at = door(b);
-      // Miriam’s stall is set up in the street before her own door, on its dry patch.
-      if (b.x === -8 && b.z === 5) continue;
-      expect(pathDistance(at, VILLAGE_PATHS), JSON.stringify(b)).toBeLessThan(0.7);
+      for (const o of others)
+        expect(
+          Math.abs(at.x - o.x) < o.width / 2 && Math.abs(at.z - o.z) < o.depth / 2,
+          `${b.x},${b.z} behind ${o.x},${o.z}`,
+        ).toBe(false);
     }
+  });
+
+  // The big house to the north and the one to the south each stood on half the main road, and
+  // the west house on the lane before it.
+  it('pass every house by', () => {
+    for (const house of buildings) {
+      const [w, d] = house.asset === 'house_large' ? [2.35, 2] : [1.85, 1.6],
+        turn = house.rotation ?? 0;
+      const at = (across: number, out: number): Point => ({
+        x: house.x + across * Math.cos(turn) + out * Math.sin(turn),
+        z: house.z + out * Math.cos(turn) - across * Math.sin(turn),
+      });
+      for (let t = -1; t <= 1.001; t += 0.2)
+        for (const p of [at(w! * t, d!), at(w! * t, -d!), at(w!, d! * t), at(-w!, d! * t)])
+          expect(
+            pathDistance(p, villageWays()),
+            `${house.x},${house.z} ${JSON.stringify(p)}`,
+          ).toBeGreaterThan(0);
+    }
+  });
+
+  it('pass every tree by, the ones beyond the village too', () => {
+    // The main road is drawn on past its last corner and out of sight over the hills: an olive
+    // stood in the middle of it there, and then, where it runs on to the north, a cypress.
+    for (const tree of trees)
+      expect(
+        pathDistance(tree, villageWays()),
+        `${tree.asset} ${tree.x},${tree.z}`,
+      ).toBeGreaterThan(0.2);
+  });
+
+  it('come to the way up into the lanes, and take up from it again', () => {
+    const up = gateways.find((g) => g.id === 'to-lanes')!,
+      down = gateways.find((g) => g.id === 'to-shore')!;
+    expect(pathDistance(up, VILLAGE_PATHS)).toBeLessThan(-1);
+    expect(pathDistance(down.arrival, VILLAGE_PATHS)).toBeLessThan(-1);
   });
 
   it('bend round the palm to the house behind it, and run on to the corner house', () => {
@@ -75,5 +122,38 @@ describe('The lanes’ footpaths', () => {
       (d) => d.asset === 'olive' || d.asset === 'cypress',
     ))
       expect(pathDistance(tree, districtLayout.paths), JSON.stringify(tree)).toBeGreaterThan(0.5);
+  });
+
+  // A large house stood on half the street at either end of it, and the whole outer row had
+  // its backs to the village.
+  it('pass every house by, and come up to each outer one’s door', () => {
+    // As the ways are drawn: those that leave the lanes run on into the country.
+    const ways = regionWays('capernaum-lanes');
+    const houses = districtLayout.decor.filter((d) => /^house/.test(d.asset));
+    const outer = houses.filter((d) => Math.abs(d.x) > 18);
+    expect(outer).toHaveLength(8);
+    const half = (asset: string) => (asset === 'house_large' ? [2.35, 2] : [1.85, 1.6]);
+    for (const house of houses) {
+      const [w, d] = half(house.asset),
+        turn = house.rotation ?? 0,
+        size = house.scale ?? 1;
+      const at = (across: number, out: number): Point => ({
+        x: house.x + (across * Math.cos(turn) + out * Math.sin(turn)) * size,
+        z: house.z + (out * Math.cos(turn) - across * Math.sin(turn)) * size,
+      });
+      // Round the walls at every half metre: no way's worn earth runs under them.
+      for (let t = -1; t <= 1.001; t += 0.2)
+        for (const p of [at(w! * t, d!), at(w! * t, -d!), at(w!, d! * t), at(-w!, d! * t)])
+          expect(
+            pathDistance(p, ways),
+            `${house.x},${house.z} ${JSON.stringify(p)}`,
+          ).toBeGreaterThan(0);
+      if (!outer.includes(house)) continue;
+      expect(pathDistance(at(0, d! + 0.6), ways), `${house.x},${house.z}`).toBeLessThan(0.7);
+      // The door is on the village's side, or on the street.
+      expect(Math.abs(at(0, d!).x) < Math.abs(house.x) - 1 || house.rotation === Math.PI).toBe(
+        true,
+      );
+    }
   });
 });

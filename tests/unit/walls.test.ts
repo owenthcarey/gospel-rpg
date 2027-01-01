@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { campaignLayout } from '../../src/content/campaign/layouts';
+import { capernaumScenery } from '../../src/content/harbor/scenery';
 import { modelVertices } from '../helpers/glb';
 
 const wall = modelVertices('low_wall');
@@ -44,27 +46,60 @@ describe('The low wall is laid stone, not a poured kerb', () => {
 const stair = modelVertices('exterior_steps');
 
 describe('The outside stair is coursed stone with worn treads', () => {
-  it('keeps the first stair’s width, run and height', () => {
-    for (const v of stair) {
-      expect(Math.abs(v.x)).toBeLessThan(0.75);
-      // Blender's y is the game's -z: the stair climbs from about .2 toward -3.05.
-      expect(v.z).toBeGreaterThan(-3.1);
-      expect(v.z).toBeLessThan(0.22);
-      expect(v.y).toBeGreaterThan(-0.05);
+  it('stands along the big house’s side, foot to roof, and clear of the front and the window', () => {
+    // It had been set into the house's front, half over a window, and ended a metre and a half
+    // short of the roof that Examine says it goes up to.
+    const lanes = campaignLayout('capernaum-lanes')!;
+    const steps = lanes.decor.find((d) => d.asset === 'exterior_steps')!;
+    const house = lanes.decor.find((d) => d.asset === 'house_large' && d.scale)!;
+    expect(steps.rotation).toBe(Math.PI);
+    // Turned half round, the stair's far end (-z in the model) is the world's north.
+    const placed = stair.map((v) => ({ x: steps.x - v.x, y: v.y, z: steps.z - v.z }));
+    const east = house.x + 2.35 * house.scale!,
+      front = house.z - 2 * house.scale!,
+      back = house.z + 2 * house.scale!,
+      roof = 3.42 * house.scale!;
+    const near = Math.min(...placed.map((v) => v.x));
+    expect(near).toBeGreaterThan(east - 0.05);
+    expect(near).toBeLessThan(east + 0.01);
+    for (const v of placed) {
+      expect(v.z).toBeGreaterThan(front);
+      expect(v.z).toBeLessThan(back + 0.05);
     }
-    const top = Math.max(...stair.map((v) => v.y));
-    expect(top).toBeGreaterThan(2.95);
-    expect(top).toBeLessThan(3.05);
+    const top = Math.max(...placed.map((v) => v.y));
+    expect(Math.abs(top - roof)).toBeLessThan(0.1);
+    // The high end is up at the back, and is walled there.
+    for (const v of placed.filter((v) => v.y > top - 0.1)) expect(v.z).toBeGreaterThan(back - 0.5);
+    expect(placed.filter((v) => v.z > back - 0.03 && v.y < top - 0.2).length).toBeGreaterThan(40);
+    // The side window's opening runs from 2.35 up, between z 13 and 13.7.
+    for (const v of placed.filter((v) => v.z < 13.3)) expect(v.y).toBeLessThan(2.35);
   });
 
-  it('has a pale tread on each of its ten steps over dark joints and grey stones', () => {
+  it('leaves nothing of the smaller house’s dressing about', () => {
+    const lanes = campaignLayout('capernaum-lanes')!;
+    const house = lanes.decor.find((d) => d.asset === 'house_large' && d.scale)!;
+    const [half, deep] = [2.35 * house.scale!, 2 * house.scale!];
+    // A buried run of footing stuck out past both corners of the house.
+    for (const p of capernaumScenery['capernaum-lanes']!.filter((p) => p.asset === 'wall_footing'))
+      expect(Math.abs(p.x - house.x) > half + 0.8 || p.z < house.z - deep).toBe(true);
+    // Its mats lie in front of it, not out in the street, and none under the planter.
+    const planter = capernaumScenery['capernaum-lanes']!.filter(
+      (p) => p.asset === 'courtyard_planter',
+    );
+    for (const mat of lanes.decor.filter((d) => d.asset === 'landing_mat')) {
+      expect(Math.abs(mat.x - house.x)).toBeLessThan(half - 0.3);
+      for (const p of planter) expect(Math.abs(p.x - mat.x)).toBeGreaterThan(0.85);
+    }
+  });
+
+  it('has a pale tread on each of its fourteen steps over dark joints and grey stones', () => {
     const pale = stair.filter((v) => v.color[0] > v.color[2] * 1.3);
-    const treads = new Set(pale.map((v) => Math.round(v.y / 0.3)));
-    expect(treads.size).toBe(10);
+    const treads = new Set(pale.map((v) => Math.round(v.y / 0.32)));
+    expect(treads.size).toBe(14);
     expect(stair.some((v) => Math.max(...v.color.slice(0, 3)) < 0.18)).toBe(true);
     const grey = stair.filter((v) => Math.abs(v.color[0] - v.color[2]) < 0.06 && v.color[0] > 0.18);
     expect(new Set(grey.map(shade)).size).toBeGreaterThan(2);
-    // Coursed a step high up each side: many stones, not ten blocks.
+    // Coursed a step high up each side: many stones, not a block to each.
     const side = new Set(
       grey.filter((v) => v.x > 0.7).map((v) => `${v.z.toFixed(2)},${v.y.toFixed(2)}`),
     );

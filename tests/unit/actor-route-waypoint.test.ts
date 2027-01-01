@@ -2,10 +2,14 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
+import { strideRate } from '../../src/game/run';
 import { Actor } from '../../src/scene/actors/actor';
 import { AssetLibrary } from '../../src/scene/assets';
 import { WalkGrid, findPath, distance } from '../../src/game/pathfinding';
 import { npcGeometryError, npcSkin } from '../helpers/npc-geometry';
+
+/** Seconds of the walk to a meter, for one who only strolls. */
+const STROLL = strideRate(1);
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
   const actual = await original<typeof import('@babylonjs/core/Loading/sceneLoader')>();
@@ -263,7 +267,7 @@ it('samples only the actual final partial A* leg before returning to Idle on the
       p.b.tick(dt, false);
       expect(p.a.playback.clip).toBe('Walk');
       expect(p.a.snapshotPose().elapsed).toBeCloseTo(
-        (before.clip === 'Walk' ? before.elapsed : 0) + (dt * 1.35) / 3.25,
+        (before.clip === 'Walk' ? before.elapsed : 0) + dt * strideRate(1.35),
         12,
       );
       same(p.a, p.b);
@@ -282,9 +286,9 @@ it('samples only the actual final partial A* leg before returning to Idle on the
     expect(p.a.root.rotation.y).toBe(heading);
     expect(p.b.root.rotation.y).toBe(heading);
     expect(p.a.playback.clip).toBe('Walk');
-    expect(p.a.snapshotPose().elapsed - before.elapsed).toBeCloseTo(remaining / 3.25, 12);
+    expect(p.a.snapshotPose().elapsed - before.elapsed).toBeCloseTo(remaining * STROLL, 12);
     expect(p.a.playback.frame).toBeCloseTo(
-      group.from + (((before.elapsed + remaining / 3.25) * fps) % (group.to - group.from)),
+      group.from + (((before.elapsed + remaining * STROLL) * fps) % (group.to - group.from)),
       12,
     );
     expect(p.a.snapshotPose().elapsed).toBeCloseTo(p.b.snapshotPose().elapsed, 12);
@@ -326,9 +330,9 @@ it('accounts for both traveled corner legs rather than the shorter final displac
     a.tick(dt, false);
     expect(a.root.position.asArray()).toEqual([goal.x, 0, goal.z]);
     expect(a.playback.clip).toBe('Walk');
-    expect(a.snapshotPose().elapsed - before.elapsed).toBeCloseTo(traveled / 3.25, 12);
+    expect(a.snapshotPose().elapsed - before.elapsed).toBeCloseTo(traveled * STROLL, 12);
     expect(a.playback.frame).toBeCloseTo(
-      group.from + (((before.elapsed + traveled / 3.25) * fps) % (group.to - group.from)),
+      group.from + (((before.elapsed + traveled * STROLL) * fps) % (group.to - group.from)),
       12,
     );
     expect(route).toEqual(original);

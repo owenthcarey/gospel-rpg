@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { campaignLayout } from '../../src/content/campaign/layouts';
+import { LAKE_BEACH, coastDistance } from '../../src/content/lake/coast';
 import { footingAt } from '../../src/content/audio/footing';
 import { soundEffects } from '../../src/content/audio/effects';
 import { GameAudio } from '../../src/scene/audio';
@@ -17,15 +19,34 @@ describe('footsteps sound like what they land on', () => {
     expect(footingAt('galilean-road', { x: 0, z: 5 })).toBe('earth');
     expect(footingAt('galilean-road', { x: 8, z: 8 })).toBe('grass');
     // A lake landing's jetty, over the end of the path up from it.
-    expect(footingAt('reed-landing', { x: 0, z: -7 })).toBe('wood');
+    expect(footingAt('reed-landing', { x: 0, z: -8 })).toBe('wood');
     expect(footingAt('reed-landing', { x: 0, z: -4 })).toBe('earth');
     expect(footingAt('reed-landing', { x: 8, z: 4 })).toBe('grass');
   });
 
+  // The landing's and the cove's beaches sounded of grass, and so did the last of the lanes'
+  // cross road, past where its corners stood before it was carried on out of sight.
+  it('hears each lake shore’s sand, and a road for as far as it is drawn', () => {
+    for (const region of ['reed-landing', 'sheltered-cove'])
+      for (let x = -13.5; x <= 13.5; x += 0.5)
+        for (let z = -13.5; z <= 13.5; z += 0.5) {
+          const p = { x, z },
+            heard = footingAt(region, p);
+          if (!campaignLayout(region)!.terrain(p) || heard === 'wood' || heard === 'earth')
+            continue;
+          expect(heard, `${region} ${x},${z}`).toBe(
+            coastDistance(region, p)! > -LAKE_BEACH ? 'sand' : 'grass',
+          );
+        }
+    expect(footingAt('sheltered-cove', { x: -13.5, z: -7.5 })).toBe('sand');
+    for (const x of [-14, -13, 13, 14])
+      expect(footingAt('capernaum-lanes', { x, z: 5 }), `${x}`).toBe('earth');
+  });
+
   it('turns a jetty with its placement', () => {
-    // On the open water a jetty at (-20, -13) is turned a quarter: long across x there.
-    expect(footingAt('galilee-water', { x: -19, z: -13 })).toBe('wood');
-    expect(footingAt('galilee-water', { x: -20, z: -12 })).not.toBe('wood');
+    // On the open water a jetty at (-20.65, -13) is turned a quarter: long across x there.
+    expect(footingAt('galilee-water', { x: -19.65, z: -13 })).toBe('wood');
+    expect(footingAt('galilee-water', { x: -20.65, z: -12 })).not.toBe('wood');
   });
 
   it('are each a short, quiet sound, the stone crisp and the sand and grass soft', () => {
@@ -43,21 +64,23 @@ describe('footsteps sound like what they land on', () => {
     expect(loudest(soundEffects['step-grass'])).toBeLessThan(loudest(soundEffects.step));
   });
 
-  it('are chosen by the ground under each stride, keeping one cadence', () => {
+  it('are chosen by the ground under each foot', () => {
     const audio = new GameAudio();
     const play = vi.spyOn(audio, 'play').mockImplementation(() => {});
     // Along Capernaum's cross path and out onto the beach above the water.
-    audio.movement({ x: 0, z: -1 }, true);
-    for (let i = 1; i <= 80; i++) audio.movement({ x: (9 * i) / 80, z: -1 }, true);
-    const heard = play.mock.calls.map(([effect]) => effect);
-    expect(heard).toHaveLength(6);
-    expect(heard.slice(0, 4)).toEqual(Array(4).fill('step'));
-    expect(heard.at(-1)).toBe('step-sand');
-    // Indoors every stride is on stone.
-    play.mockClear();
+    for (const x of [1.3, 2.6, 3.9, 9]) audio.step({ x, z: -1 });
+    // Indoors every foot falls on stone, and out on the lake the oars take the water.
     audio.update({ ...newGame(), region: 'bakehouse' });
-    audio.movement({ x: -2, z: 0 }, false);
-    for (let i = 1; i <= 40; i++) audio.movement({ x: -2 + (4 * i) / 40, z: 0 }, true);
-    expect(play.mock.calls.map(([effect]) => effect)).toEqual(Array(3).fill('step-stone'));
+    audio.step({ x: -1, z: 0 });
+    audio.update({ ...newGame(), region: 'galilee-water' });
+    audio.step({ x: 0, z: 0 });
+    expect(play.mock.calls.map(([effect]) => effect)).toEqual([
+      'step',
+      'step',
+      'step',
+      'step-sand',
+      'step-stone',
+      'oar',
+    ]);
   });
 });

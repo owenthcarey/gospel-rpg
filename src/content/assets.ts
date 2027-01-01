@@ -35,9 +35,12 @@ export type ActorClip =
   | (typeof ANIMATION_CLIPS)[number]
   | (typeof EMOTE_CLIPS)[number]
   | 'BenchSit'
-  | 'SitUp'
+  | 'Wash'
   | 'FrameCarry'
-  | 'TouchFrame';
+  | 'TouchFrame'
+  | 'Command'
+  | 'Signal'
+  | 'KneelUp';
 export const ACTOR_ASSETS = [
   'traveler',
   'simon',
@@ -113,6 +116,7 @@ export const PROP_ASSETS = [
   'doorway',
   'roof_opening',
   'roof_panel',
+  'roof_edge',
   'gate',
   'exterior_steps',
   'oven',
@@ -120,6 +124,7 @@ export const PROP_ASSETS = [
   'bench',
   'stool',
   'shelf',
+  'low_shelf',
   'jug',
   'bread_basket',
   'handcart',
@@ -181,22 +186,25 @@ export interface AssetDefinition {
   clips: readonly (ActorClip | CreatureClip)[];
   attachments: readonly string[];
 }
+/** Amos and Neri, who come to their benches from a stand, and four in their boats. */
+const FOUND_SEATED: readonly string[] = ['amos', 'jesus', 'simon', 'james', 'john'];
 export const assets: readonly AssetDefinition[] = [
   ...ACTOR_ASSETS.map((id) => ({
     id,
     kind: 'actor' as const,
     maxTriangles: 5000,
     clips: [
-      ...ANIMATION_CLIPS,
-      ...(id === 'traveler' || id === 'villager' ? ['BenchSit' as const] : []),
+      ...ANIMATION_CLIPS.filter((clip) => clip !== 'SitDown' || !FOUND_SEATED.includes(id)),
+      ...(id === 'traveler' || id === 'villager' || id === 'amos' ? ['BenchSit' as const] : []),
+      ...(['simon', 'james', 'john'].includes(id) ? ['Wash' as const] : []),
+      ...(id === 'simon' ? ['Signal' as const] : []),
+      ...(id === 'john' ? ['KneelUp' as const] : []),
       ...(id === 'traveler' ? EMOTE_CLIPS : []),
-      ...(id === 'young_man'
-        ? ['SitUp' as const]
-        : id === 'bearer'
-          ? ['FrameCarry' as const]
-          : id === 'jesus'
-            ? ['TouchFrame' as const]
-            : []),
+      ...(id === 'bearer'
+        ? ['FrameCarry' as const]
+        : id === 'jesus'
+          ? (['TouchFrame', 'Command'] as const)
+          : []),
     ],
     attachments: ['carry_socket'],
   })),
@@ -259,6 +267,16 @@ export const ROOF_ASSETS: readonly AssetId[] = [
   'mat_flat',
   'mat_rolled',
   'bench',
+  // The gathering house's own furnishings, and the lanes round it.
+  'stone_threshold',
+  'shelf',
+  'jug',
+  'basket_empty',
+  'amphora',
+  'lampstand',
+  'house',
+  'house_large',
+  'olive',
   ...GROUND_COVER,
 ];
 export const LAKE_ASSETS: readonly AssetId[] = [
@@ -278,6 +296,12 @@ export const LAKE_ASSETS: readonly AssetId[] = [
   'rock',
   'palm',
   'house',
+  'house_large',
+  'olive',
+  'cypress',
+  'nets',
+  'amphora',
+  'crate',
   ...GROUND_COVER,
 ];
 export const NAIN_ASSETS: readonly AssetId[] = [
@@ -289,9 +313,19 @@ export const NAIN_ASSETS: readonly AssetId[] = [
   'hannah',
   'town_gate',
   'procession_frame',
+  // The town the traveler walks up to, whose gate this is.
   'house',
+  'house_large',
   'low_wall',
+  'door_awning',
+  'bench',
+  'amphora',
+  'well',
   'olive',
+  'cypress',
+  'threshing_sledge',
+  'grain_heap',
+  'straw_heap',
   'rock',
   ...GROUND_COVER,
 ];

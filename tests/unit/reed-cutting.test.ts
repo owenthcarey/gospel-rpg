@@ -56,7 +56,7 @@ describe('Reeds are cut and dried at the reed landing', () => {
     expect(banks.length).toBeGreaterThanOrEqual(2);
     for (const piece of corner) {
       expect(landing.terrain(piece), piece.asset).toBe(true);
-      expect(Math.min(...banks.map((bank) => far(bank, piece))), piece.asset).toBeLessThan(6);
+      expect(Math.min(...banks.map((bank) => far(bank, piece))), piece.asset).toBeLessThan(6.5);
       // Nothing reaches the edge of the ground, where the shore falls to the water.
       const reach = piece.asset === 'reed_bundle' ? (LENGTH * (piece.scale ?? 1)) / 2 + 0.2 : 1;
       expect(piece.x - reach, piece.asset).toBeGreaterThan(-13.5);

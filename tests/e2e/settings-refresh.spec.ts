@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import { exported, ready, settled } from '../helpers/connection-browser';
+import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 import { parseSave } from '../../src/persistence/schema';
 
 const slot = '[data-action="save-slot"][data-value="slot-3"]';
@@ -79,8 +79,15 @@ test('keyboard manual saves preserve the selected slot and reading position with
   const positions = [reading];
   for (let repeat = 0; repeat < 2; repeat++) {
     await page.locator(slot).press('Enter');
+    if (repeat) {
+      // The slot now holds a journey, so the same key asks first and stays where it is.
+      await expect(page.locator(slot)).toHaveText('Replace?');
+      await expect(page.locator(slot)).toBeFocused();
+      await page.waitForTimeout(450);
+      await page.locator(slot).press('Enter');
+    }
     await settled(page);
-    await expect(page.locator('#toast')).toContainText('Your journey has been saved.');
+    await expect(page.locator('#toast')).toContainText('Your journey has been saved to Journey 3.');
     await expect(page.locator('.panel')).toHaveCSS('opacity', '1');
     await painted(page);
     await expect(page.locator(slot)).toBeFocused();
@@ -119,7 +126,7 @@ test('a settings save refresh respects focus chosen in the replacement surface b
   });
   await page.locator(slot).press('Enter');
   await settled(page);
-  await expect(page.locator('#toast')).toContainText('Your journey has been saved.');
+  await expect(page.locator('#toast')).toContainText('Your journey has been saved to Journey 3.');
   await painted(page);
   const input = page.locator('[data-setting="textSize"]');
   await expect(input).toBeFocused();
@@ -172,5 +179,61 @@ test('a failed manual save keeps its existing panel, selected slot and recoverab
     await probe.dispose();
     await panel?.dispose();
     await button?.dispose();
+  }
+});
+
+/** The settings stood under the music, and one column ran 750px past the other's end. */
+test('the settings window fills both its columns to much the same length', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone sets them in one column');
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').first().click();
+  const columns = page.locator('.settings-grid > div');
+  await expect(columns).toHaveCount(2);
+  const lengths = await columns.evaluateAll((parts) =>
+    parts.map(
+      (part) =>
+        part.lastElementChild!.getBoundingClientRect().bottom - part.getBoundingClientRect().top,
+    ),
+  );
+  expect(Math.abs(lengths[0]! - lengths[1]!)).toBeLessThanOrEqual(150);
+});
+
+/** Half a narrow window's page broke "Master volume" and "All game audio" over four lines. */
+test('large words keep their lines beside the volumes in a narrow window', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  for (const width of [360, 641, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    if (!(await page.locator('.settings-grid').isVisible()))
+      await page.locator('.toolbar [data-action="settings"]').first().click();
+    await page.locator('[data-setting="textSize"]').selectOption('large');
+    await page.locator('#audio-volume').fill('1');
+    await page.locator('#audio-musicVolume').fill('0');
+    await expect(async () => {
+      const rows = await page.locator('.setting-row:has(.audio-control)').evaluateAll((all) =>
+        all.map((row) => {
+          const words = row.querySelector('span')!.getBoundingClientRect(),
+            groove = row.querySelector('input')!.getBoundingClientRect();
+          return {
+            words: words.height,
+            beneath: groove.bottom > words.bottom,
+            left: Math.round(groove.left),
+            width: groove.width,
+          };
+        }),
+      );
+      expect(rows).toHaveLength(4);
+      // A title over its caption: one line of each, but for the one caption that takes two.
+      for (const row of rows.slice(0, 3)) expect(row.words, `${width}`).toBeLessThan(56);
+      for (const row of rows) {
+        expect(row.beneath).toBe(true);
+        expect(row.width).toBeGreaterThan(180);
+        expect(row.left).toBe(rows[0]!.left);
+      }
+    }).toPass({ timeout: 10_000 });
   }
 });

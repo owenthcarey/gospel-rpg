@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { makeSave } from '../../src/persistence/schema';
 import { district, completedEpisode } from '../helpers/campaign';
+import { passage } from '../helpers/connection-browser';
 
 async function ready(page: Page, shore = false) {
   await page.goto('/');
@@ -37,12 +38,7 @@ async function practical(page: Page, id: string, keyboard = false) {
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
-async function door(page: Page, id: string, region: string) {
-  await visit(page, id);
-  await page.locator('[data-action="journey"][data-value="' + id + '"]').click();
-  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region);
-  await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
-}
+const door = passage;
 async function exported(page: Page) {
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   const promise = page.waitForEvent('download');
@@ -189,14 +185,18 @@ test('the landing bench supports both material routes, visible repair, pause, sa
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-carrying', '');
   await practical(page, 'life-test-bench');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-action-motion', 'SitDown');
-  await page.locator('.toolbar [data-action="inventory"]').click();
+  // A window stops the world, and the traveler half way to the seat.
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.getByRole('heading', { name: 'A traveler’s journal', exact: true }).waitFor();
   const paused = await page.locator('#game-canvas').getAttribute('data-actor-frame');
-  await page.getByRole('heading', { name: 'Your satchel', exact: true }).waitFor();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-actor-frame', paused!);
   await close(page);
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-action-motion', '');
   await page.screenshot({ path: info.outputPath('landing-' + method + '.png') });
-  await page.getByRole('button', { name: 'Read your memories', exact: true }).click();
+  // A chapter is still ahead, so the finished story keeps its memories among its steps.
+  await expect(page.locator('.quest-card [data-action="track-story"]')).toContainText('Follow');
+  await page.locator('.objective-toggle').click();
+  await page.locator('.quest-card [data-value="memories:rest"]').click();
   await expect(page.getByRole('button', { name: 'Memories', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -233,6 +233,7 @@ test('the landing bench supports both material routes, visible repair, pause, sa
 
 test('a carried pouch has a usable return route while journal travel preserves a roof checkpoint', async ({
   page,
+  isMobile,
 }) => {
   // The hosted desktop run left only six seconds under the old three-minute limit.
   test.setTimeout(process.env.CI ? 300_000 : 180_000);
@@ -251,8 +252,7 @@ test('a carried pouch has a usable return route while journal travel preserves a
   await page.getByRole('button', { name: 'People', exact: true }).click();
   await page.getByRole('button', { name: 'Find Ruth', exact: true }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'gathering-house');
-  await expect(page.locator('[data-action="journey"][data-value="house-exit"]')).toBeVisible();
-  await page.locator('[data-action="journey"][data-value="house-exit"]').click();
+  // The doorway is walked through on the way, without stopping to ask.
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum-lanes');
   // The saved route continues to Ruth after the doorway; arrival opens her dialogue.
   await expect(
@@ -266,17 +266,23 @@ test('a carried pouch has a usable return route while journal travel preserves a
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.locator('[data-action="track-story"][data-value="rest"]').click();
   await close(page);
-  await expect(page.locator('#quest-card')).toContainText('resting place on the shore');
+  // Looking at the bench takes no empty hands, so the card leads there and not to the pouch's place.
+  await expect(page.locator('#quest-card')).toContainText('Inspect the loose bench beside');
   await page.locator('.toolbar [data-action="inventory"]').click();
   await page.getByRole('button', { name: 'Find the return point', exact: true }).click();
-  await expect(page.locator('[data-action="journey"][data-value="to-shore"]')).toBeVisible();
-  await page.locator('[data-action="journey"][data-value="to-shore"]').click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   // Follow the return route to its destination without interrupting it with another map visit.
   await expect(
-    page.getByRole('dialog').getByRole('heading', { name: 'A pouch by the shore', exact: true }),
+    page
+      .getByRole('dialog')
+      .getByRole('heading', { name: 'The pouch’s resting place', exact: true }),
   ).toBeVisible();
   await close(page);
+  // On the desktop frame the satchel that led here is open again beside the world.
+  if (!isMobile) {
+    await expect(page.getByRole('dialog', { name: 'Your satchel' })).toBeVisible();
+    await close(page);
+  }
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await practical(page, 'life-set-pouch');
   const save = await exported(page);

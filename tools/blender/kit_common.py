@@ -184,8 +184,44 @@ def palette_colors(o):
     return colors
 
 
-def export_static(name, out, sockets=(), shade=True, report=None, strength=.36):
-    """Join the pending parts at the origin and export one palette-colored GLB."""
+def split_above(o, height, name):
+    """Move the loose pieces of `o` that stand wholly above `height` to a child, `name`, so the
+    game can put them away on their own. Runs once the shading is baked: the look is unchanged."""
+    import bmesh
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode='EDIT')
+    mesh = bmesh.from_edit_mesh(o.data)
+    mesh.faces.ensure_lookup_table()
+    left = set(mesh.faces)
+    for face in mesh.faces:
+        face.select_set(False)
+    while left:
+        piece, edge = set(), [left.pop()]
+        while edge:
+            face = edge.pop()
+            piece.add(face)
+            for v in face.verts:
+                for other in v.link_faces:
+                    if other in left:
+                        left.remove(other)
+                        edge.append(other)
+        if min(v.co.z for face in piece for v in face.verts) > height:
+            for face in piece:
+                face.select_set(True)
+    bmesh.update_edit_mesh(o.data)
+    bpy.ops.mesh.separate(type='SELECTED')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    child = next(x for x in bpy.context.selected_objects if x is not o)
+    child.name = name
+    child.parent = o
+    return child
+
+
+def export_static(name, out, sockets=(), shade=True, report=None, strength=.36, above=None):
+    """Join the pending parts at the origin and export one palette-colored GLB. `above`, a
+    (height, name), leaves what stands above that height as a node of its own."""
     from shading import bake_vertex_shading
     scene = STATE['scene']
     bpy.ops.object.select_all(action='DESELECT')
@@ -204,6 +240,9 @@ def export_static(name, out, sockets=(), shade=True, report=None, strength=.36):
         summary = bake_vertex_shading(o, name, strength=strength)
         if report is not None:
             report.append(summary)
+    if above:
+        split_above(o, *above).select_set(True)
+        o.select_set(True)
     socket_nodes = []
     for socket_name, position in sockets:
         socket = bpy.data.objects.new(socket_name, None)

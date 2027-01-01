@@ -1,4 +1,4 @@
-import type { GameState, Point, Settings } from '../game/types';
+import type { GameEvent, GameState, Point, Settings } from '../game/types';
 import { DEFAULT_SETTINGS } from '../game/types';
 import type { ActionMotion } from '../content/campaign/actions';
 import { musicTracks, type TrackId } from '../content/audio/music';
@@ -6,6 +6,7 @@ import { isPresenting } from '../game/connection/accounts';
 import { cueForState, regionAudio, type AudioCue } from '../content/audio/cues';
 import { footingAt, type Footing } from '../content/audio/footing';
 import { soundEffects } from '../content/audio/effects';
+import { motionSound } from '../content/audio/feedback';
 import { voiceNotes } from '../content/audio/voices';
 import { birdsong, type HeardBird } from '../content/audio/birdsong';
 import type { SoundEffect } from '../audio/types';
@@ -44,8 +45,6 @@ export class GameAudio {
   private reading = false;
   private lastEffect = new Map<SoundEffect, number>();
   private lastVoice = new Map<string, number>();
-  private lastPosition?: Point;
-  private walked = 0;
   private region = 'capernaum';
   /** Birds heard since arriving in this soundscape, when the next sings, and whose they are. */
   private birdsHeard = 0;
@@ -114,14 +113,14 @@ export class GameAudio {
   }
   update(state: GameState): void {
     const next = cueForState(state);
-    if (this.region !== state.region) {
-      this.lastPosition = undefined;
-      this.walked = 0;
-    }
     this.region = state.region;
     this.presenting = isPresenting(state);
+    // A Gospel scene times its sound to its picture; with reduced motion the picture is settled
+    // at once, and so is the sound.
+    const timing =
+      this.presenting && !this.settings.reducedMotion ? next.ambienceTiming : undefined;
     if (this.cue.ambience !== next.ambience) {
-      this.soundscape?.select(next.ambience);
+      this.soundscape?.select(next.ambience, timing);
       // Arriving somewhere new, its birds begin again after a while, and are not the last
       // place's birds over again.
       this.birdsHeard = 0;
@@ -129,17 +128,18 @@ export class GameAudio {
       this.birdSeed++;
     }
     this.cue = next;
-    this.selectMusic();
+    // A Gospel scene's score changes with its picture, as its soundscape does.
+    this.selectMusic(timing?.after ?? 0);
   }
   /** Gospel accounts keep their own scores; elsewhere a chosen score replaces area music. */
   private chosenTrack(): TrackId {
     return this.manual && !this.presenting ? this.manual : this.cue.track;
   }
-  private selectMusic(): void {
+  private selectMusic(after = 0): void {
     const track = this.chosenTrack();
     if (track === this.playing) return;
     this.playing = track;
-    this.player?.select(musicTracks[track]);
+    this.player?.select(musicTracks[track], after);
   }
   /** Play a heard score in place of area music, or return to area music with undefined. */
   setManualTrack(track?: TrackId): void {
@@ -188,9 +188,9 @@ export class GameAudio {
     )
       return;
     const now = context.currentTime;
-    // Every kind of footstep keeps the one stride between them.
+    // Every kind of footstep keeps the one stride between them; a runner's come four a second.
     const key: SoundEffect = effect.startsWith('step') ? 'step' : effect;
-    const cooldown = key === 'step' ? 0.28 : effect === 'oar' ? 0.85 : 0.12;
+    const cooldown = key === 'step' ? 0.2 : effect === 'oar' ? 0.85 : 0.12;
     if (now - (this.lastEffect.get(key) ?? -Infinity) < cooldown) return;
     this.lastEffect.set(key, now);
     for (const note of soundEffects[effect])
@@ -223,40 +223,12 @@ export class GameAudio {
     this.lastVoice.set(text, now);
     for (const note of notes) this.synth?.note(note, now + note.beat, 1, this.effects);
   }
-  motion(motion?: ActionMotion): void {
-    if (motion)
-      this.play(
-        (
-          {
-            PickUp: 'pickup',
-            PutDown: 'place',
-            Repair: 'repair',
-            SitDown: 'place',
-            Use: 'water',
-          } as const
-        )[motion],
-      );
+  motion(motion?: ActionMotion, event?: GameEvent): void {
+    if (motion) this.play(motionSound(motion, event));
   }
-  movement(position: Point, enabled: boolean): void {
-    const previous = this.lastPosition;
-    this.lastPosition = { ...position };
-    if (!enabled || !previous) {
-      this.walked = 0;
-      return;
-    }
-    const distance = Math.hypot(position.x - previous.x, position.z - previous.z);
-    if (distance > 2) {
-      this.walked = 0;
-      return;
-    } // Teleports/load corrections are silent.
-    this.walked += distance;
-    const afloat = this.region === 'galilee-water';
-    const stride = afloat ? 2.4 : 1.3;
-    if (this.walked >= stride) {
-      // Preserve the remainder so the same walk has the same cadence at every frame rate.
-      this.walked %= stride;
-      this.play(afloat ? 'oar' : FOOTSTEPS[footingAt(this.region, position)]);
-    }
+  /** A foot lands here, or on the open lake the oars take the water. */
+  step(at: Point): void {
+    this.play(this.region === 'galilee-water' ? 'oar' : FOOTSTEPS[footingAt(this.region, at)]);
   }
   private suspend(): void {
     clearInterval(this.timer);

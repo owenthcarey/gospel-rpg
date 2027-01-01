@@ -62,6 +62,16 @@ def skull(hx, hy, hz, skin):
     STATE['scene'].collection.objects.link(obj)
     return finish(obj, 'head', skin)
 
+
+def temple(hx, hy, x):
+    """Where the slanted plane beside the face's flat front lies at `x`, and which way it turns."""
+    rx, ry = .158 * hx, .145 * hy
+    x *= hx
+    near, far = (.3827 * rx, -.9239 * ry), (.9239 * rx, -.3827 * ry)
+    slope = (far[1] - near[1]) / (far[0] - near[0])
+    return x, near[1] + (x - near[0]) * slope - .012, math.atan(slope)
+
+
 # name: garment, mantle, skin, hair colour, hair style, beard, build, cover, extras
 SPECS = [
     ('traveler', dict(robe='teal', mantle='cloth', skin='skin', hair='hair', style='short',
@@ -80,7 +90,7 @@ SPECS = [
                   beard=None, girth=.94, shoulders=.95, head=(.96, .98, 1.02))),
     ('hannah', dict(robe='cloth', mantle='red', skin='skin', hair='hair', style='bound',
                     beard=None, girth=1.06, shoulders=.94, head=(1.02, 1, .98), cover='mantle',
-                    extras=['apron'])),
+                    extras=['apron'], apron='rope')),
     ('amos', dict(robe='teal', mantle='rope', skin='skin_deep', hair='hair_grey', style='receding',
                   beard='grey', girth=1.02, shoulders=.96, head=(1, 1, .98), extras=['sash'])),
     ('ruth', dict(robe='red', mantle='teal', skin='skin_light', hair='hair_black', style='bound',
@@ -97,6 +107,44 @@ SPECS = [
                   beard=None, girth=1.0, shoulders=.93, head=(.98, .98, 1), cover='scarf',
                   extras=['apron'])),
 ]
+
+
+def outline(g, sw):
+    """The surface a person's clothes lie on, as (height, half breadth, half depth), foot to neck.
+
+    The robe is near-circular, because reclining and seated supports rest on its back, and the
+    tunic above it is flatter. The robe slopes in to meet it, so no flat lid shows at the chest.
+    """
+    return [(.225, .37 * g, .355 * g), (.55, .32 * g, .31 * g), (.868, .282 * g, .27 * g),
+            (1.135, .25 * g, .25 * g), (1.205, .247 * g * sw, .166 * g), (1.3, .235 * sw, .155),
+            (1.38, .15 * sw, .11), (1.41, .09, .07)]
+
+
+def girdle(rings, z, off=0):
+    """Half breadth and half depth of that surface at a height, stood `off` meters clear of it."""
+    for (z0, x0, y0), (z1, x1, y1) in zip(rings, rings[1:]):
+        if z <= z1:
+            t = (z - z0) / (z1 - z0)
+            return x0 + (x1 - x0) * t + off, y0 + (y1 - y0) * t + off
+    return rings[-1][1] + off, rings[-1][2] + off
+
+
+def front(rings, x, z, off=0):
+    """Where the front of the clothes is at `x` and a height: the eight-sided cloth itself."""
+    rx, ry = girdle(rings, z, off)
+    corners = [(math.cos(k * math.pi / 4) * rx, math.sin(k * math.pi / 4) * ry) for k in range(4, 9)]
+    for (x0, y0), (x1, y1) in zip(corners, corners[1:]):
+        if x0 <= x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return 0
+
+
+def band(name, rings, points, radius, material, vertices, off):
+    """A strap from point to point (x, height), lying on the front of the clothes all the way."""
+    laid = [(x, front(rings, x, z, off), z) for x, z in points]
+    for a, b in zip(laid, laid[1:]):
+        beam(name, a, b, radius, material, vertices, 1)
+    return laid[-1]
 
 
 def person(spec, seed, source_roles=None):
@@ -117,16 +165,26 @@ def person(spec, seed, source_roles=None):
             source_roles.extend((name, side, obj) for name, obj in foot_parts)
     # Robe: a folded surface of revolution, flaring at the hem.
     folds = lambda a, r: (.018 * math.sin(a * 4 + seed) if r == 0 else .006 * math.sin(a * 4 + seed))
-    # Near-circular like the original robe: reclining and seated supports rest on its back.
-    lathe('robe', [(.225, .37 * g, .355 * g), (.55, .32 * g, .31 * g), (.9, .278 * g, .27 * g),
-                   (1.135, .25 * g, .25 * g)], robe, 8, False, wobble=folds)
+    cloth = outline(g, sw)
+    lathe('robe', cloth[:4] + [(1.205, .23 * g * min(1, sw), .15 * g)], robe, 8, False, False,
+          wobble=folds)
     lathe('robe_hem', [(.215, .376 * g, .361 * g), (.255, .374 * g, .359 * g)], mantle, 8, False)
-    # Broad shoulder, waist and hem planes establish a simple adult silhouette.
-    lathe('tunic', [(.88, .25 * g, .165 * g), (1.14, .255 * g * sw, .17 * g), (1.3, .235 * sw, .155),
-                    (1.38, .15 * sw, .11), (1.41, .09, .07)], robe, 8, False)
-    box('belt', (0, 0, .91), (.52 * g, .35 * g, .06), 'wood', .01)
-    box('belt_knot', (.10, -.18 * g, .91), (.06, .04, .06), mantle, .01)
-    beam('belt_tail', (.10, -.183 * g, .89), (.125, -.2 * g, .76), .011, mantle, 4, 1)
+    # Broad shoulder planes over the robe: what of the tunic is inside it is never seen, nor made.
+    lathe('tunic', [(1.15, .255 * g * sw, .17 * g), (1.3, .235 * sw, .155),
+                    (1.38, .15 * sw, .11), (1.41, .09, .07)], robe, 8, False, True, False)
+    # The belt goes right round the robe, and what is tied or slung lies on the cloth. Laid out
+    # for a flatter body, they ran inside it: the sash went in at the chest and its end came out
+    # below like a blade.
+    lathe('belt', [(z, *girdle(cloth, z, off)) for z, off in
+                   ((.872, -.004), (.884, .013), (.938, .013), (.95, -.004))],
+          'wood', 8, False, False, False)
+    # Close behind, where the back lies on a cushion or the boards of a boat.
+    for v in parts[-1].data.vertices:
+        v.co.y = min(v.co.y, girdle(cloth, max(.9, v.co.z), .004)[1])
+    parts[-1].data.update()
+    box('belt_knot', (.10, front(cloth, .10, .91, .02), .91), (.06, .04, .06), mantle, .01)
+    beam('belt_tail', (.10, front(cloth, .10, .89, .028), .89),
+         (.125, front(cloth, .125, .76, .014), .76), .011, mantle, 4, 1)
     for x in [-.31, .31]:
         side = 1 if x > 0 else -1
         ico('sleeve_shoulder', (x * .8, 0, 1.3), (.09 * sw, .085, .08), robe, 1)
@@ -140,9 +198,17 @@ def person(spec, seed, source_roles=None):
     nose = box('nose', (0, -.16 * hy, 1.615), (.035, .05, .07), skin)
     nose.rotation_euler.x = -.18
     for x in [-.075, .075]:
-        box('head_eye', (x * hx, -.149 * hy, 1.665), (.024, .008, .012), 'eye')
-        brow = box('head_brow', (x * hx, -.149 * hy, 1.695), (.046, .01, .01), 'brow' if hair != 'hair_grey' else 'hair_grey')
-        brow.rotation_euler.y = .12 if x < 0 else -.12
+        # Eyes and brows lie on the slant of the face, just past its flat front. Set square to
+        # the front there, they stood out beside it like pegs.
+        for part, height, size, tint in (
+                ('head_eye', 1.665, (.032, .01, .012), 'eye'),
+                ('head_brow', 1.695, (.05, .01, .01), 'brow' if hair != 'hair_grey' else 'hair_grey')):
+            across, back, turn = temple(hx, hy, .08)
+            mark = box(part, (math.copysign(across, x), back, height), size, tint)
+            mark.rotation_euler.z = math.copysign(turn, x)
+            if part == 'head_brow':
+                # All but level: a brow that comes down toward the nose reads as a scowl.
+                mark.rotation_euler.y = -.05 if x < 0 else .05
         ico('head_ear', (math.copysign(.151 * hx, x), .008, 1.62), (.024, .025, .046), skin, 1)
     if not spec['beard']:
         box('head_lip', (0, -.129 * hy, 1.54), (.039, .01, .009), 'lip')
@@ -170,47 +236,85 @@ def person(spec, seed, source_roles=None):
         faceted(ico('hair', (0, .075, 1.715), (.19 * hx, .15 * hy, .135), hair, 2))
         for x in [-.155, .155]:
             faceted(ico('hair_side', (x * hx, .05, 1.63), (.05, .1, .085), hair, 1))
-    if style == 'bound':
+        # The fringe runs round the back from ear to ear, as a receding hairline keeps it:
+        # without it the head showed bare skin below the crown from behind.
+        faceted(ico('hair_nape', (0, .11 * hy, 1.6), (.155 * hx, .06, .1), hair, 1))
+    if style in ('short', 'curly'):
+        # Cropped hair still covers the back of the skull down to the nape. With the cap alone,
+        # the head from behind (as the play camera mostly sees the traveler) was a bare blank.
+        faceted(ico('hair_nape', (0, .09 * hy, 1.635), (.16 * hx, .068, .12), hair, 1))
+    # A scarf is tied over the crown, bun and temples, so only its fringe of hair shows.
+    scarf = spec.get('cover') == 'scarf'
+    # A bun under a mantle is hidden by it; drawn anyway it pushed out through the back.
+    if style == 'bound' and not spec.get('cover'):
         faceted(ico('hair_bun', (0, .18, 1.68), (.075, .06, .065), hair, 1))
     for x in [-.14, .14]:
-        if style not in ('receding',):
-            faceted(ico('hair_temple', (x * hx, .035, 1.69), (.06, .12, .12 if spec['beard'] else .09), hair, 1))
+        if style not in ('receding',) and not scarf:
+            # Under a mantle the hair only frames the face: reaching as far back as it does
+            # bare, it showed through the veil's flat sides as two brown flecks.
+            veiled = spec.get('cover') == 'mantle'
+            faceted(ico('hair_temple', (x * hx, 0 if veiled else .035, 1.69),
+                        (.06, .09 if veiled else .12, .12 if spec['beard'] else .09), hair, 1))
     beard = spec['beard']
     if beard:
         colour = 'hair_grey' if beard == 'grey' else hair
         size = {'full': (.16, .13, .16), 'trim': (.145, .12, .13), 'short': (.14, .11, .1), 'grey': (.155, .13, .16)}[beard]
         faceted(ico('beard', (0, -.075, 1.5), size, colour, 1))
-        box('beard_moustache', (0, -.176 * hy, 1.565), (.09, .025, .022), colour, .006)
+        # On the lip: a short beard does not reach out as far as the others, and its moustache
+        # hung in front of the face.
+        box('beard_moustache', (0, (-.158 if beard == 'short' else -.176) * hy, 1.565), (.09, .025, .022),
+            colour, .006)
     # Head coverings fall from the crown over the shoulders, open at the face.
     cover = spec.get('cover')
     if cover == 'mantle':
         faceted(ico('head_cover', (0, .045, 1.765), (.19 * hx, .18 * hy, .14), mantle, 1))
-        drape('head_cover_veil', [(1.84, .205 * hx, .195 * hy), (1.68, .222 * hx, .214 * hy),
+        # The veil starts inside the crown cap and falls out from beneath it: a top ring wider
+        # than the cap at its height stood up past the crown as a flat rim, like a pail, and one
+        # as wide as the round cap still showed two points between its flat facets.
+        drape('head_cover_veil', [(1.79, .15 * hx, .14 * hy), (1.68, .222 * hx, .214 * hy),
                                   (1.52, .205, .19), (1.4, .27 * sw, .21), (1.14, .29 * g, .22 * g)],
               (-.75, math.pi + .75), mantle, 8, .02, False)
     elif cover == 'scarf':
-        faceted(ico('head_scarf', (0, .055, 1.755), (.185 * hx, .175 * hy, .13), mantle, 1))
-        drape('head_scarf_tail', [(1.72, .2 * hx, .19 * hy), (1.56, .19, .18), (1.44, .16, .15)],
+        # Wrapped close over the whole crown and down behind the ears, the hair cap inside it;
+        # the face is left open from the brow, where a fringe of hair shows beneath its edge.
+        faceted(ico('head_scarf', (0, .035, 1.755), (.19 * hx, .185 * hy, .14), mantle, 1))
+        # It lies on the brow facet for facet, up under the scarf. As a lump of its own it left
+        # skin showing above it, and read as one long eyebrow.
+        fringe = drape('hair_fringe', [(1.8, .12 * hx, .11 * hy), (1.742, .152 * hx, .138 * hy)],
+                       (math.pi * 1.125, math.pi * 1.875), hair, 3, .006, False)
+        fringe.location.y = -.012
+        # Its tail starts inside the crown and falls from beneath it past the cheeks to the
+        # nape. Begun wider than the crown, it stood up round the head like a pail's rim.
+        drape('head_scarf_tail', [(1.74, .15 * hx, .16 * hy), (1.6, .195, .185), (1.44, .15, .14)],
               (-.1, math.pi + .1), mantle, 8, .018, False)
-    # Mantle over the left shoulder, hugging the chest and back down to the hip.
-    faceted(ico('shoulder_wrap', (-.17, .0, 1.31), (.14 * sw, .19 * g, .1), mantle, 1))
-    drape('draped_wrap', [(1.36, .2 * sw, .14), (1.2, .27 * g * sw, .19 * g),
-                          (.98, .27 * g, .19 * g), (.76, .3 * g, .24 * g)],
-          (math.pi + .15, math.pi + 1.05), mantle, 4, .022, False)
-    drape('draped_wrap_back', [(1.36, .2 * sw, .14), (1.2, .27 * g * sw, .19 * g),
-                               (.98, .27 * g, .19 * g), (.8, .29 * g, .23 * g)],
-          (math.pi * .55, math.pi - .1), mantle, 4, .022, False)
+    # Mantle over the left shoulder, lying on the chest and back down to the hip. Behind, it
+    # stops short of the middle, so that it reaches no further back than the robe does. Its ends
+    # hang above a seat, not into it.
+    # Under a veil it lies closer, or a sliver of it came out through the back.
+    faceted(ico('shoulder_wrap', (-.17, -.03 if cover == 'mantle' else 0, 1.31),
+                (.14 * sw, (.15 if cover == 'mantle' else .19) * g, .1), mantle, 1))
+    for name, low, arc in (('draped_wrap', .872, (math.pi + .15, math.pi + 1.05)),
+                           ('draped_wrap_back', .872, (math.pi * .64, math.pi - .1))):
+        # The top is well inside the fold on the shoulder, or its corner showed as a fleck there.
+        drape(name, [(1.335, .19 * sw, .13), (1.205, .27 * g * sw, .19 * g)] +
+              [(z, *girdle(cloth, z, .012)) for z in (1.135, low)], arc, mantle, 3, .012, False)
     extras = spec.get('extras', [])
     if 'sash' in extras:
-        beam('sash', (-.22 * sw, -.16 * g, 1.3), (.2 * g, -.2 * g, .93), .025, mantle, 6, 1)
+        band('sash', cloth, [(-.19 * sw, 1.3), (-.09 * sw, 1.205), (-.02 * g, 1.135), (.19 * g, .945)],
+             .025, mantle, 4, .008)
     if 'mantle' in extras:
         box('mantle_back', (0, .17 * g, 1.08), (.46 * g, .05, .56), mantle, .03)
     if 'apron' in extras:
-        box('apron', (0, -.205 * g, .72), (.24, .025, .3), 'cloth', .01)
+        # Cut at the skirt's own fold, so that it lies on a lap and does not stand off it.
+        drape('apron', [(z, *girdle(cloth, z, .01)) for z in (.89, .55, .5)],
+              (math.pi * 1.5 - .62, math.pi * 1.5 + .62), spec.get('apron', 'cloth'), 4, .012, False)
     if 'satchel' in extras:
         box('satchel', (.24, .16, .86), (.29, .19, .32), 'lightwood', .04)
         box('satchel_flap', (.24, .269, .92), (.29, .018, .15), 'wood', .015)
-        beam('satchel_strap', (-.18, -.185, 1.35), (.22, -.185, .90), .014, 'wood', 4, 1)
+        # Down across the chest and round the hip to the bag.
+        hip = band('satchel_strap', cloth, [(-.17 * sw, 1.32), (-.07 * sw, 1.205), (0, 1.135), (.2 * g, .95)],
+                   .014, 'wood', 4, .008)
+        beam('satchel_strap', hip, (.29 * g, .07, .93), .014, 'wood', 4, 1)
     return rng
 
 
@@ -249,6 +353,21 @@ def build(names=None, report=None):
 PORTRAIT_SIZE = (96, 112)
 
 
+def own_dress(mesh, parts):
+    """Recolour a mesh's cloth by hue, keeping each vertex's share of light, as the game does."""
+    for attribute in mesh.color_attributes:
+        for element in attribute.data:
+            r, g, b, a = element.color
+            if max(r, g, b) < .1:
+                continue
+            green, blue = g / r, b / r
+            for part in parts.values():
+                if part['green'][0] <= green < part['green'][1] and part['blue'][0] < blue < part['blue'][1]:
+                    light = (r + g + b) / sum(part['from'])
+                    element.color = (*(min(1, c * light) for c in part['to']), a)
+                    break
+
+
 def portraits(names=None):
     """Render head-and-shoulders chatheads from the exported GLBs, not source meshes."""
     from item_icons import classic_edge
@@ -267,7 +386,9 @@ def portraits(names=None):
         review.render.film_transparent = True
         review.render.image_settings.file_format = 'WEBP'
         review.render.image_settings.color_mode = 'RGBA'
-        review.render.image_settings.quality = 82
+        # Lossless: at 82 the picture came back with pink and green smudged over flat skin and
+        # cloth, and soft eyes, and the outline step then kept them all exactly.
+        review.render.image_settings.quality = 100
         review.view_settings.view_transform = 'Standard'
         camera_data = bpy.data.cameras.new('Portrait camera')
         camera = bpy.data.objects.new('Portrait camera', camera_data)
@@ -285,13 +406,22 @@ def portraits(names=None):
             review.collection.objects.link(obj)
             obj.location = pos
             obj.rotation_euler = (Vector((0, 0, 1.5)) - obj.location).to_track_quat('-Z', 'Y').to_euler()
+        # People drawn on another's model are rendered in their own clothes, as the game
+        # recolours them (`src/content/crowd-dress.ts`, whose test keeps this file in step).
+        own = json.loads((ROOT / 'tools/blender/own_dresses.json').read_text())
         rendered = []
-        for name, _ in SPECS:
-            if names and name not in names:
+        sitters = [(name, name, None) for name, _ in SPECS]
+        sitters += [(person, o['asset'], o['parts']) for person, o in own.items()]
+        for name, model, parts in sitters:
+            if names and name not in names and model not in names:
                 continue
             before = set(review.objects)
-            bpy.ops.import_scene.gltf(filepath=str(OUT / (name + '.glb')))
+            bpy.ops.import_scene.gltf(filepath=str(OUT / (model + '.glb')))
             imported = set(review.objects) - before
+            if parts:
+                for obj in imported:
+                    if obj.type == 'MESH':
+                        own_dress(obj.data, parts)
             rig = next(o for o in imported if o.type == 'ARMATURE')
             if rig.animation_data:
                 rig.animation_data.action = None

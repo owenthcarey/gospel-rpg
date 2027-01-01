@@ -17,8 +17,7 @@ export function harborActions(s: GameState): HarborAction[] {
     definitions.push({
       id: 'accept',
       label: 'Help reopen the working landing',
-      notice:
-        'Eliab’s invitation is recorded. Inspect the passage and water marks in either order.',
+      notice: 'You accept Eliab’s invitation. Inspect the passage and water marks in either order.',
     });
   else {
     if (!h.notes.includes('water'))
@@ -69,7 +68,7 @@ export function harborActions(s: GameState): HarborAction[] {
           ? `Return the ${cargo === 'nets' ? 'net' : 'jar'} cargo to the approach`
           : `Move the ${cargo === 'nets' ? 'net' : 'jar'} cargo into storage`,
         notice: h.cargo[cargo]
-          ? 'The cargo is back on the approach. The arrangement can still be changed.'
+          ? 'The cargo is back on the approach. It can be moved again.'
           : 'The cargo is in its storage bay. Its approach is open.',
         motion: 'Use',
       });
@@ -83,12 +82,13 @@ export function harborActions(s: GameState): HarborAction[] {
       definitions.push({
         id: 'remember-patience',
         label: 'Remember the patient work',
-        notice: 'A clear way to the water · Your memory of patient work is recorded.',
+        notice:
+          'A clear way to the water complete · Your memory of patient work is in the journal.',
       });
       definitions.push({
         id: 'remember-room',
         label: 'Remember making room',
-        notice: 'A clear way to the water · Your memory of making room is recorded.',
+        notice: 'A clear way to the water complete · Your memory of making room is in the journal.',
       });
     }
   }
@@ -102,8 +102,8 @@ export function harborActions(s: GameState): HarborAction[] {
 export function harborNotice(s: GameState, event: HarborEvent): string {
   if (event.id === 'test') return traceHarbor(s.harbor).message;
   if (event.id.startsWith('remember-'))
-    return 'A clear way to the water is remembered. The landing remains open.';
-  if (event.id === 'hint') return 'A more specific hint is available in the landing plan.';
+    return 'A clear way to the water complete · Your memory is in the journal.';
+  if (event.id === 'hint') return 'The landing plan has a plainer hint for you.';
   if (event.id === 'turn')
     return 'The plank runs ' + (s.harbor.turn === 0 ? 'east–west' : 'north–south') + '.';
   if (event.id.startsWith('plank-'))
@@ -116,5 +116,5 @@ export function harborNotice(s: GameState, event: HarborEvent): string {
     ? 'The western entrance is clear.'
     : event.id === 'accept'
       ? 'Inspect the passage and water marks in either order.'
-      : 'Your observation is recorded in the landing plan.';
+      : 'You note it in the landing plan.';
 }

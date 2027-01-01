@@ -15,7 +15,7 @@ test('native WebKit BODY-focused touch keeps an expanded quest clear of floating
     hasTouch: true,
   });
   try {
-    await pointerQuestNotice(await context.newPage(), true, browserName, info);
+    await pointerQuestNotice(await context.newPage(), true, info);
   } finally {
     await context.close();
   }
@@ -35,7 +35,7 @@ test('native WebKit touch tracks a story during graphics interruption without co
     hasTouch: true,
   });
   try {
-    await graphicsQuestNotice(await context.newPage(), info, true, browserName);
+    await graphicsQuestNotice(await context.newPage(), info, true);
   } finally {
     await context.close();
   }

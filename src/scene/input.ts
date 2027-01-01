@@ -2,7 +2,7 @@ import { TapGesture } from '../game/gestures';
 import { PointerEventTypes } from '@babylonjs/core/Events/pointerEvents';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../game/types';
-import { requiresWorldView } from '../game/commands';
+import { gameKey } from '../game/keys';
 export interface ScreenClick {
   x: number;
   y: number;
@@ -18,7 +18,8 @@ export interface ExplorationInput {
   keys: Set<string>;
   paused: () => boolean;
   navigate: (id: string, click?: ScreenClick) => void;
-  walk: (point: Point, click?: ScreenClick) => void;
+  /** `shore` is a click on the water beside land, which walks to the bank or quietly not at all. */
+  walk: (point: Point, click?: ScreenClick, shore?: boolean) => void;
   /** Reach for whatever living thing is under a tap; true when the tap has been answered. */
   touch?: (click: ScreenClick, within?: number) => boolean;
   nearest: () => string | undefined;
@@ -41,8 +42,13 @@ const explorationKeys = new Set([...movementKeys, 'q', 'e', 'r']);
 export function bindExplorationInput(input: ExplorationInput): ExplorationInputBinding {
   const { keys, canvas, scene } = input;
   const gesture = new TapGesture();
+  /** Whether the player has gone from control to control with Tab since the mouse was last used. */
+  let tabbing = false;
+  const byMouse = () => (tabbing = false);
   const down = (event: KeyboardEvent) => {
-    const key = event.key.toLowerCase();
+    if (event.key === 'Tab') tabbing = true;
+    // Walking answers to where a key sits, so it is the same on every keyboard.
+    const key = gameKey(event);
     if (
       input.paused() ||
       event.defaultPrevented ||
@@ -60,18 +66,13 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
       event.target instanceof HTMLElement
         ? event.target.closest<HTMLElement>('button,a,summary')
         : null;
-    const physicalHudControl =
-      control?.closest('#hud') &&
-      (requiresWorldView(control.dataset.action ?? '', control.dataset.value) ||
-        control.dataset.action === 'cancel-navigation');
-    // World controls retain accessible button focus. Letter shortcuts
-    // should still control the world there; arrows remain available to the control.
+    // Nothing on the frame answers a letter: after a window is closed the player walks on,
+    // though its tab still holds the focus. A focused control keeps the arrows, but for a menu's
+    // tab, or the satchel beside the world, that the mouse has left the focus on.
+    const arrows = !tabbing && !!control?.closest('.toolbar, .beside-world');
     if (
       control &&
-      ((!control.closest('.camera-controls,.minimap-wrap,.world-label') &&
-        !control.closest('.emote-panel') &&
-        !physicalHudControl) ||
-        key.startsWith('arrow'))
+      ((key.startsWith('arrow') && !arrows) || !control.closest('#hud, .beside-world'))
     )
       return;
     event.preventDefault();
@@ -87,7 +88,7 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
     }
     if (key === 'r' && !event.repeat) input.resetCamera();
   };
-  const up = (event: KeyboardEvent) => keys.delete(event.key.toLowerCase());
+  const up = (event: KeyboardEvent) => keys.delete(gameKey(event));
   const clear = () => {
     keys.clear();
     gesture.clear();
@@ -96,6 +97,7 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
   window.addEventListener('blur', clear);
+  window.addEventListener('pointerdown', byMouse, true);
   canvas.addEventListener('contextmenu', context);
   const pointerDown = (e: PointerEvent) => {
     // Keep the scroll button available for orbiting instead of browser autoscroll.
@@ -125,12 +127,17 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
     if (pick?.hit && id) input.navigate(id, click);
     else if (input.touch?.(click, pick?.hit ? pick.distance : undefined)) return;
     else if (pick?.hit && pick.pickedPoint && pick.pickedMesh?.metadata?.ground)
-      input.walk({ x: pick.pickedPoint.x, z: pick.pickedPoint.z }, click);
+      input.walk(
+        { x: pick.pickedPoint.x, z: pick.pickedPoint.z },
+        click,
+        pick.pickedMesh.metadata.shore === true,
+      );
   });
   const dispose = () => {
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
     window.removeEventListener('blur', clear);
+    window.removeEventListener('pointerdown', byMouse, true);
     canvas.removeEventListener('contextmenu', context);
     canvas.removeEventListener('pointerdown', pointerDown, true);
     window.removeEventListener('pointermove', pointerMove, true);

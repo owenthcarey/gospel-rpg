@@ -161,7 +161,8 @@ test('queued conversation initialization respects a replaced surface and its lat
     observer.observe(overlay, { childList: true });
   });
   await visit(page, 'simon');
-  await expect(page.getByRole('dialog')).toContainText('A place by the water');
+  // The answer is first said aloud on the traveler's own page, which replaces Simon's.
+  await expect(page.getByRole('dialog')).toContainText('Of course. What do you need?');
   await expect(page.locator('html')).toHaveAttribute('data-dialogue-replacement-selected', 'true');
   await frames(page);
   await expect(page.getByRole('button', { name: 'Leave conversation', exact: true })).toBeFocused();

@@ -4,10 +4,13 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
+import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
+import { ConversationPresentation } from '../../src/scene/presentation/conversation';
 import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { LifeActivity } from '../../src/scene/actors/life';
-import { campaignLayout } from '../../src/content/campaign/layouts';
+import { CoveCompany } from '../../src/scene/actors/cove';
+import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
 import { heldAssets } from '../../src/content/life/presentation';
 import { DEFAULT_SETTINGS, newGame } from '../../src/game/types';
 import { authoredFootMembership } from '../helpers/posed-geometry';
@@ -119,7 +122,8 @@ function surface(root: TransformNode, deform = true): Surface {
           .replace(/\.\d+$/, '');
       if (footIds ? footIds.has(index) : bone && /^leg_(left|right)$/.test(bone))
         footVertices.push(point);
-      if (bone === 'robe' || bone === 'seat_hem') clothVertices.push(point);
+      // The robe's waist is the torso's, and it is what comes to rest on a seat.
+      if (bone === 'robe' || bone === 'seat_hem' || bone === 'body') clothVertices.push(point);
       return point;
     });
     vertices.push(...points);
@@ -290,6 +294,7 @@ beforeAll(async () => {
     [
       'traveler',
       'villager',
+      'amos',
       'bench_lashed',
       'bench',
       'worktable',
@@ -309,7 +314,7 @@ afterAll(() => {
   engine.dispose();
 });
 
-function seatedActor(id: 'traveler' | 'villager', x: number) {
+function seatedActor(id: 'traveler' | 'villager' | 'amos', x: number) {
   const actor = new Actor(library.instantiate(id, 'bench-support-' + id));
   actor.root.rotation.y = Math.PI;
   actor.root.position.set(x, 0.14, 0);
@@ -328,17 +333,18 @@ it('checks the original finite plank, legs and lashings rather than an infinite 
   expect(bench.triangles.length).toBeGreaterThan(seat.faces.length);
 });
 
-it('detects the known folded garment crossing when legacy Sit is placed on this bench', () => {
+it('detects the known crossing of someone placed on this bench as if on the ground', () => {
   const actor = seatedActor('traveler', -0.45);
   try {
-    actor.sampleAt('Sit', 0.5);
+    actor.root.position.y = 0;
+    actor.sampleAt('BenchSit', 0.5);
     expect(contactWitness(surface(actor.root), bench, benchPieces)).toBeDefined();
   } finally {
     actor.dispose();
   }
 });
 
-it.each(['traveler', 'villager'] as const)(
+it.each(['traveler', 'villager', 'amos'] as const)(
   'grounds %s BenchSit feet and keeps the complete skin outside the actual bench',
   (id) => {
     const actor = seatedActor(id, id === 'traveler' ? -0.45 : 0.45);
@@ -363,6 +369,102 @@ it.each(['traveler', 'villager'] as const)(
     }
   },
 );
+
+/** The cove's resting traveler sat through the plank in the pose made for a boat's low thwart. */
+it('seats the traveler resting at the cove on the bench placed there', () => {
+  const placed = campaignLayout('sheltered-cove')!.decor.filter((d) => d.asset === 'bench'),
+    { actor } = new CoveCompany(library);
+  try {
+    const at = placed.find((d) => d.x === actor.root.position.x && d.z === actor.root.position.z);
+    expect(at).toBeDefined();
+    expect(actor.playback.clip).toBe('BenchSit');
+    // Brought to the bench this file measures, at the height it was given over its own ground.
+    actor.root.position.set(0, actor.root.position.y - groundHeight('sheltered-cove', at!), 0);
+    const skin = surface(actor.root);
+    expect(contactWitness(skin, bench, benchPieces)).toBeUndefined();
+    expect(clothSupportGap(skin, seat)).toBeLessThan(0.025);
+  } finally {
+    actor.dispose();
+  }
+});
+
+/** A conversation stood its speaker up through the bench they were resting on. */
+it('leaves whoever is spoken to on a bench sitting there', () => {
+  vi.stubGlobal('document', { hidden: false });
+  const speaker = seatedActor('amos', 0.45),
+    listener = new Actor(library.instantiate('traveler', 'bench-visitor')),
+    camera = new ArcRotateCamera('bench-talk', -0.8, 1, 12, Vector3.Zero(), scene),
+    canvas = { clientWidth: 1280, clientHeight: 720, dataset: {} } as HTMLCanvasElement,
+    view = new ConversationPresentation(camera, canvas);
+  listener.root.position.set(1.5, 0, 1.4);
+  try {
+    speaker.sample('BenchSit', 0);
+    listener.sample('Idle', 0);
+    view.select('neri', speaker, listener);
+    for (let i = 0; i < 90; i++) view.tick(1 / 30, false);
+    expect(speaker.playback.clip).toBe('BenchSit');
+    expect(speaker.root.rotation.y).toBeCloseTo(Math.PI, 5);
+    expect(contactWitness(surface(speaker.root), bench, benchPieces)).toBeUndefined();
+    // The visitor is off to one side: the head goes round to them, and back once they are done.
+    const turned = () => {
+      const head = speaker.model.socket('head');
+      head.computeWorldMatrix(true);
+      const body = speaker.model.socket('body');
+      body.computeWorldMatrix(true);
+      const of = (node: typeof head) => {
+        const d = node.getDirection(Vector3.Forward());
+        return Math.atan2(d.x, d.z);
+      };
+      return Math.abs(Math.atan2(Math.sin(of(head) - of(body)), Math.cos(of(head) - of(body))));
+    };
+    expect(turned()).toBeGreaterThan(0.5);
+    view.clear();
+    for (let i = 0; i < 90; i++) speaker.sample('BenchSit', 1 / 30);
+    expect(turned()).toBeLessThan(0.1);
+  } finally {
+    view.dispose();
+    speaker.dispose();
+    listener.dispose();
+    camera.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+/**
+ * The waist of the robe folded away with the skirt, and left the belt standing out behind
+ * whoever sat like a shelf. What the belt goes round now sits as the belt does.
+ */
+it.each([
+  ['traveler', 'BenchSit'],
+  ['villager', 'BenchSit'],
+  ['traveler', 'Row'],
+] as const)('keeps the waist of %s’s robe inside the belt in %s', (id, clip) => {
+  const actor = seatedActor(id, 0);
+  try {
+    const standing = surface(actor.root, false).vertices;
+    actor.sampleAt(clip, 0.5);
+    const seated = surface(actor.root).vertices;
+    // Away from the satchel, which is lifted to clear the seat, and inside the sleeves.
+    const at = (low: number, high: number) =>
+      standing.flatMap((v, i) => {
+        const height = v.y - 0.14;
+        return height > low && height < high && v.x > 0 && v.x < 0.2 && Math.hypot(v.x, v.z) > 0.2
+          ? i
+          : [];
+      });
+    const waist = at(0.86, 0.905),
+      belt = at(0.93, 0.955);
+    expect(waist.length).toBeGreaterThan(8);
+    expect(belt.length).toBeGreaterThan(3);
+    for (const i of waist) {
+      const apart = (points: Vector3[], j: number) => Vector3.Distance(points[i]!, points[j]!);
+      const near = belt.reduce((a, b) => (apart(standing, b) < apart(standing, a) ? b : a));
+      expect(Math.abs(apart(seated, near) - apart(standing, near))).toBeLessThan(0.01);
+    }
+  } finally {
+    actor.dispose();
+  }
+});
 
 it('grounds the full SitDown transition while clearing the finite bench and its seated neighbor', () => {
   const actor = seatedActor('traveler', -0.45);

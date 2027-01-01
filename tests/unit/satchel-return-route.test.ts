@@ -4,8 +4,8 @@ import { parseSave } from '../../src/persistence/schema';
 import { campaignGoal, localTarget } from '../../src/game/campaign/objectives';
 import { routePlan } from '../../src/game/connection/routes';
 import { transition } from '../../src/game/quest';
-import { carriedView } from '../../src/ui/views/campaign';
-import type { GameState } from '../../src/game/types';
+import { carriedView, satchelReturn } from '../../src/ui/views/campaign';
+import { newGame, type GameState } from '../../src/game/types';
 import { action, district, gateway } from '../helpers/campaign';
 import { galileeAction } from '../helpers/galilee';
 import { roadStart } from '../helpers/road';
@@ -46,12 +46,14 @@ describe('Satchel return and task destinations', () => {
     (first) => {
       const borrowed = borrowedScoop();
       const initial = unchangedView(borrowed);
-      expect(destinations(initial)).toEqual(['spring-tools', 'spring-source']);
-      expect(initial).toContain('Use the scoop to clear the inlet and entry silt in either order.');
+      expect(destinations(initial)).toEqual(['spring-source', 'spring-tools']);
+      expect(initial).toContain(
+        'Use the scoop to clear the inlet stones and the entry silt in either order.',
+      );
 
       const once = galileeAction(borrowed, 'spring-clear-' + first);
       const remaining = first === 'inlet' ? 'channel-entry' : 'spring-source';
-      expect(destinations(unchangedView(once))).toEqual(['spring-tools', remaining]);
+      expect(destinations(unchangedView(once))).toEqual([remaining, 'spring-tools']);
 
       const twice = galileeAction(once, 'spring-clear-' + (first === 'inlet' ? 'silt' : 'inlet'));
       const completedClearing = unchangedView(twice);
@@ -62,7 +64,7 @@ describe('Satchel return and task destinations', () => {
       expect(completedClearing).not.toContain('Find the next stop');
       expect(completedClearing).toContain('A spring for travelers');
       expect(completedClearing).toContain(
-        'Return the scoop, then turn the channel sections with free hands.',
+        'Return the scoop, then turn the channel sections with both hands free.',
       );
       expect(completedClearing).toContain('IN YOUR HANDS');
       expect(completedClearing).toContain('<h3>Wooden scoop</h3>');
@@ -85,7 +87,7 @@ describe('Satchel return and task destinations', () => {
     expect(campaignGoal(returned)?.destination).toBe('spring-tools');
     const again = galileeAction(returned, 'spring-borrow');
     expect(again.galilee.spring.cleared).toEqual(['inlet']);
-    expect(destinations(unchangedView(again))).toEqual(['spring-tools', 'channel-entry']);
+    expect(destinations(unchangedView(again))).toEqual(['channel-entry', 'spring-tools']);
     expect(again.journal).toEqual(returned.journal);
   });
 
@@ -97,7 +99,9 @@ describe('Satchel return and task destinations', () => {
     const html = unchangedView(tracked);
     expect(destinations(html)).toEqual(['spring-tools']);
     expect(html).toContain('A spring for travelers');
-    expect(html).toContain('Return the scoop, then turn the channel sections with free hands.');
+    expect(html).toContain(
+      'Return the scoop, then turn the channel sections with both hands free.',
+    );
     expect(tracked.tracking).toBe('roof');
   });
 
@@ -119,13 +123,23 @@ describe('Satchel return and task destinations', () => {
 
   it.each([
     ['v6-carrying-pouch.json', 'sewing-rest', 'ruth', 'Return the pouch to Ruth'],
-    ['v5-carrying-water.json', 'jug-shelf', 'courtyard-table', 'Set what you carry'],
-    ['v8-supply-on-the-road.json', 'rest-supplies', 'rest-shade', 'Place what you carry'],
+    [
+      'v5-carrying-water.json',
+      'jug-shelf',
+      'courtyard-table',
+      'Set the filled jug on the courtyard table.',
+    ],
+    [
+      'v8-supply-on-the-road.json',
+      'rest-supplies',
+      'rest-shade',
+      'Place the folding reed screen at the olive shade.',
+    ],
   ])('keeps two useful destinations for %s', (file, returnPoint, nextStop, text) => {
     const state = transition(fixture(file!), { type: 'track-story', story: 'roof' });
     expect(state.tracking).toBe('roof');
     const html = unchangedView(state);
-    expect(destinations(html)).toEqual([returnPoint, nextStop]);
+    expect(destinations(html)).toEqual([nextStop, returnPoint]);
     expect(html).toContain('Find the return point');
     expect(html).toContain('Find the next stop');
     expect(html).toContain(text);
@@ -143,7 +157,7 @@ describe('Satchel return and task destinations', () => {
       destination: 'courtyard-table',
     });
     const html = unchangedView(shore);
-    expect(destinations(html)).toEqual(['jug-shelf', 'courtyard-table']);
+    expect(destinations(html)).toEqual(['courtyard-table', 'jug-shelf']);
     const returnRoute = transition(shore, { type: 'route-select', target: 'jug-shelf' });
     const taskRoute = transition(shore, { type: 'route-select', target: 'courtyard-table' });
     expect(routePlan(returnRoute)).toMatchObject({
@@ -162,5 +176,25 @@ describe('Satchel return and task destinations', () => {
     const state = roadStart();
     expect(state.campaign.carrying).toBeNull();
     expect(unchangedView(state)).toBe('');
+  });
+});
+
+describe('The satchel’s first errand', () => {
+  const gathering = (...items: ('net' | 'bread')[]) => {
+    let state = transition(newGame(), { type: 'accept-quest' });
+    for (const item of items) state = transition(state, { type: 'collect', item });
+    return state;
+  };
+  it('points to the supply still to collect before sending the traveler to Simon', () => {
+    expect(satchelReturn(gathering())).toBe('');
+    const net = satchelReturn(gathering('net'));
+    expect(destinations(net)).toEqual(['miriam']);
+    expect(net).toContain('Miriam’s bread is still to collect');
+    const bread = satchelReturn(gathering('bread'));
+    expect(destinations(bread)).toEqual(['nets']);
+    expect(bread).toContain('The mended net still waits');
+    const both = satchelReturn(gathering('net', 'bread'));
+    expect(destinations(both)).toEqual(['simon']);
+    expect(both).toContain('Bring these supplies to Simon');
   });
 });

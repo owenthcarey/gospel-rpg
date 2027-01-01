@@ -1,5 +1,5 @@
 import type { GameState } from '../types';
-import type { Gateway } from '../../content/campaign/places';
+import { gateways, type Gateway } from '../../content/campaign/places';
 import { companyMeeting, COMPANY_PATHS } from '../../content/road/routes';
 import { nearRoadPlace, roadActionAllowed } from '../../content/road/actions';
 import { distance } from '../pathfinding';
@@ -46,9 +46,6 @@ export function roadJournalIds(r: RoadState): string[] {
 export function recordRoadJournal(next: GameState): void {
   for (const id of roadJournalIds(next.road)) if (!next.journal.includes(id)) next.journal.push(id);
 }
-export function visitPosition(s: GameState, region: Gateway['from']) {
-  return isRoadRegion(region) ? s.road.visited[region] : s.campaign.visited[region];
-}
 export function rememberPosition(
   s: GameState,
   region: Gateway['from'],
@@ -69,6 +66,11 @@ export function companyTravelsThrough(s: GameState, gate: Gateway): boolean {
     isRoadRegion(gate.to)
   );
 }
+/** The doorway a traveler and Neri have both come to, and may now go through together. */
+export function companyDoorway(s: GameState): Gateway | undefined {
+  if (s.road.company.stage !== 'walking') return;
+  return gateways.find((gate) => gate.from === s.region && companyTravelsThrough(s, gate));
+}
 export function roadJourney(next: GameState, gate: Gateway, previous: GameState): void {
   if (isRoadRegion(gate.to) && next.road.chapter.stage === 'not-started') {
     next.road.chapter.stage = 'exploring';
@@ -79,7 +81,7 @@ export function roadJourney(next: GameState, gate: Gateway, previous: GameState)
     w.step++;
     w.region = gate.to;
     w.position = { ...gate.arrival };
-    // Arrive together even when the player has an older remembered position in this region.
+    // Arrive together at the gateway's landing spot.
     next.position = { ...gate.arrival };
   }
   recordRoadJournal(next);
@@ -197,6 +199,8 @@ export function transitionRoad(state: GameState, event: RoadEvent): GameState {
         return state;
       w.position = { x: meeting.x, z: meeting.z };
       w.step++;
+      // The stop is met, and the meeting place goes on ahead: a route to this one is over.
+      if (next.connection.route?.target === 'neri-meeting') next.connection.route = null;
       if (w.step === COMPANY_PATHS[w.route!].length) w.stage = 'arrived';
       break;
     }

@@ -216,3 +216,66 @@ test('a repeatable nearby action keeps native keyboard activation and yields to 
   expect(saved.harbor.stage).toBe('working');
   expect(saved.campaign.carrying).toBeNull();
 });
+
+/** Safari's engine takes a Backspace that erases nothing for Back, which left the game. */
+test('Backspace erases what is typed and never leaves the game', async ({ page, isMobile }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.evaluate(() => {
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Backspace')
+        document.body.dataset.backspace = String(event.defaultPrevented);
+    });
+  });
+  const press = async (where: import('@playwright/test').Locator) => {
+    await page.evaluate(() => delete document.body.dataset.backspace);
+    await where.focus();
+    await page.keyboard.press('Backspace');
+    return page.evaluate(() => document.body.dataset.backspace);
+  };
+  expect(await press(page.locator('#game-canvas'))).toBe('true');
+  // The keys go on coming while it is held, as when a word in the chat is erased too eagerly.
+  await page.keyboard.down('Backspace');
+  await page.keyboard.down('Backspace');
+  await page.keyboard.up('Backspace');
+  expect(await page.evaluate(() => document.body.dataset.backspace)).toBe('true');
+  if (!isMobile) {
+    const chat = page.getByRole('textbox', { name: 'Say something aloud' });
+    await chat.fill('Peace');
+    expect(await press(chat)).toBe('false');
+    await expect(chat).toHaveValue('Peac');
+    await chat.fill('');
+  }
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  expect(await press(page.locator('#overlay input[type="range"]').first())).toBe('true');
+  await expect(page.locator('#overlay .panel')).toBeVisible();
+});
+
+/** The Enter that chooses a word as it is composed sent the line half written. */
+test('the chat waits for a word to be composed before Enter says it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The chat stands in the desktop frame');
+  await ready(page);
+  await dismiss(page);
+  const chat = page.getByRole('textbox', { name: 'Say something aloud' });
+  const composing = (key: string, how: { isComposing?: boolean; keyCode?: number }) =>
+    chat.evaluate(
+      (node, [key, how]) =>
+        node.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...how }),
+        ),
+      [key, how] as const,
+    );
+  await chat.fill('シャローム');
+  // Left to the browser, which chooses the word; Safari says only by the code that it was one.
+  expect(await composing('Enter', { isComposing: true })).toBe(true);
+  expect(await composing('Enter', { keyCode: 229 })).toBe(true);
+  expect(await composing('Escape', { isComposing: true })).toBe(true);
+  await expect(chat).toHaveValue('シャローム');
+  await expect(chat).toBeFocused();
+  await chat.press('Enter');
+  await expect(chat).toHaveValue('');
+  await expect(page.locator('.chat-log')).toContainText('シャローム');
+});

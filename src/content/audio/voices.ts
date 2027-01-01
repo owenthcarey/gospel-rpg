@@ -26,6 +26,8 @@ export const animalVoices: Readonly<Record<string, readonly ScoreNote[]>> = {
     cry('rasp', 71, 0, 0.26, 0.36, 4),
     cry('rasp', 52, 0.3, 0.52, 0.5, -3, [18, 20, 0.35]),
   ],
+  // A donkey content under a hand: one low breath out through the nose, with no voice in it.
+  'Hrrmf.': [cry('rasp', 43, 0, 0.34, 0.32, -2, [20, 0, 0.5])],
   'Cluck.': [cry('reed', 69, 0, 0.05, 0.5, -7)],
   'Cluck cluck.': [cry('reed', 69, 0, 0.05, 0.5, -7), cry('reed', 70, 0.17, 0.05, 0.46, -7)],
   // A hen put to flight: up in a hurry, then a squawk that falls away.

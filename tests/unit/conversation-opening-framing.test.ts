@@ -139,8 +139,8 @@ function wholeBodies(f: Fixture, bounds: Rect) {
   // Unit oracle ONLY, after the real tick/render. This helper force-prepares skin
   // and cannot serve as native cached-submission evidence or a pre-tick cache primer.
   for (const [actor, asset, expectedCount] of [
-    [f.speaker, 'miriam', 3236],
-    [f.listener, 'traveler', 2980],
+    [f.speaker, 'miriam', 3096],
+    [f.listener, 'traveler', 3032],
   ] as const) {
     const meshes = actor.model.root.getChildMeshes().filter((mesh) => mesh.getTotalVertices());
     expect(meshes.length).toBeGreaterThan(0);
@@ -240,6 +240,41 @@ it('fits a changed live panel immediately and keeps ordinary easing on subsequen
       Vector3.Distance(from, desired.target),
     );
     wholeBodies(f, changed);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('glides when the panel grows under a shot already being watched, and cuts for a new view size', () => {
+  const f = fixture(),
+    short = { ...panel, top: 268 },
+    noticed = { ...panel, top: 240 };
+  try {
+    f.view.select('miriam', f.speaker, f.listener, short);
+    for (let i = 0; i < 90; i++) render(f, 1 / 60);
+    const from = f.camera.target.clone();
+    // A notice takes its row in the dialogue, and the panel's top edge moves for it.
+    f.view.select('miriam', f.speaker, f.listener, noticed);
+    const steps: number[] = [];
+    for (let i = 0; i < 120; i++) {
+      const last = f.camera.target.clone();
+      render(f, 1 / 60);
+      steps.push(Vector3.Distance(f.camera.target, last));
+    }
+    const whole = Vector3.Distance(f.camera.target, from);
+    expect(whole).toBeGreaterThan(0.01);
+    expect(Math.max(...steps)).toBeLessThan(whole * 0.2);
+    expect(steps.at(-1)).toBeLessThan(whole * 0.001);
+    wholeBodies(f, noticed);
+
+    // Turned to its side, the page is a new picture, fitted at once.
+    const size = { width: f.canvas.clientWidth, height: f.canvas.clientHeight };
+    Object.defineProperty(f.canvas, 'clientHeight', { value: size.height + 40, writable: true });
+    f.view.select('miriam', f.speaker, f.listener, short);
+    render(f, 1 / 60);
+    const fitted = f.camera.target.clone();
+    render(f, 1 / 60);
+    expect(Vector3.Distance(f.camera.target, fitted)).toBeLessThan(whole * 0.001);
   } finally {
     f.dispose();
   }
@@ -391,6 +426,10 @@ function returningDialogue(reduced = false) {
   f.camera.upperRadiusLimit = houseLayout.camera.max;
   f.camera.target.setAll(0);
   const world = Object.assign(Object.create(World.prototype), {
+    lookLift: 0,
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
     engine,
     scene,
     camera: f.camera,
@@ -421,7 +460,7 @@ function returningDialogue(reduced = false) {
     pendingRotation: 0,
     time: 0,
     lastRender: now,
-    lastFrame: Infinity,
+    following: { due: () => false },
     // The camera fixture has no playerModel, as in camera-keyboard.test.ts;
     // unrelated traveler support is not part of this camera regression.
   }) as World;
@@ -431,6 +470,7 @@ function returningDialogue(reduced = false) {
       from: CameraPose;
       to: CameraPose;
       t: number;
+      limits?: { min: number | null; max: number | null };
     };
     time: number;
   };
@@ -510,12 +550,15 @@ it('returns to the resized layout after a portrait dialogue while preserving rea
     // The reading source was already fitted to portrait; closing must not scale it twice.
     expect(s.internal.cameraReturn?.from.radius).toBe(readingCamera.radius);
     expect(s.internal.cameraReturn?.to.radius).toBeCloseTo(23 * 1.5975, 12);
-    expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * 1.5975, 12);
-    expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * 1.5975, 12);
+    // The ordinary limits, resized, wait until it is back from nearer than they let it come.
+    expect(s.internal.cameraReturn?.limits?.min).toBeCloseTo(16 * 1.5975, 12);
+    expect(s.internal.cameraReturn?.limits?.max).toBeCloseTo(28 * 1.5975, 12);
     s.draw(699);
     expect(s.internal.cameraReturn).toBeDefined();
     s.draw(1);
     expect(s.internal.cameraReturn).toBeUndefined();
+    expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * 1.5975, 12);
+    expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * 1.5975, 12);
     expect(s.f.camera.radius).toBeCloseTo(23 * 1.5975, 12);
     expect(s.f.camera.beta).toBe(houseLayout.camera.beta);
     expect(s.f.camera.target).toEqual(Vector3.Zero());
@@ -554,8 +597,11 @@ it.each([100, 350])(
         expect(r.to.radius).toBeCloseTo(original.to.radius * scale, 12);
         expect({ ...r.from, radius: original.from.radius }).toEqual(original.from);
         expect({ ...r.to, radius: original.to.radius }).toEqual(original.to);
-        expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * scale, 12);
-        expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * scale, 12);
+        expect(r.limits?.min).toBeCloseTo(16 * scale, 12);
+        expect(r.limits?.max).toBeCloseTo(28 * scale, 12);
+        // Wherever along the way it is, nothing holds it off its course.
+        expect(s.f.camera.lowerRadiusLimit).toBeLessThanOrEqual(r.from.radius);
+        expect(s.f.camera.upperRadiusLimit).toBeGreaterThanOrEqual(r.from.radius);
         expect(navigation(s.f)).toEqual(nav);
         expect(s.state).toEqual(state);
       }
@@ -564,6 +610,8 @@ it.each([100, 350])(
       s.draw(1);
       expect(s.internal.cameraReturn).toBeUndefined();
       expect(s.f.camera.radius).toBeCloseTo(23 * 1.5975, 12);
+      expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * 1.5975, 12);
+      expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * 1.5975, 12);
       expect(s.f.camera.beta).toBe(houseLayout.camera.beta);
       expect(s.f.camera.target).toEqual(Vector3.Zero());
       expect(navigation(s.f)).toEqual(nav);
@@ -573,6 +621,42 @@ it.each([100, 350])(
     }
   },
 );
+
+/**
+ * A talk is seen from nearer than the ordinary view may come. As it closed the view leapt back
+ * to the nearest that view allows, ten meters in one frame, and hung there.
+ */
+it('leaves a talk without a leap, and goes home even when another begins on the way', async () => {
+  await scene.whenReadyAsync();
+  const s = returningDialogue();
+  try {
+    s.reading();
+    s.draw();
+    const home = { ...houseLayout.camera };
+    s.close();
+    const from = s.f.camera.radius;
+    expect(from).toBeLessThan(home.min);
+    let last = from;
+    for (let shown = 0; shown < 340; shown += 20) {
+      s.draw(20);
+      expect(s.f.camera.radius - last, `${shown} ms`).toBeLessThan(1);
+      expect(s.f.camera.radius).toBeGreaterThanOrEqual(last);
+      last = s.f.camera.radius;
+    }
+    expect(s.internal.cameraReturn).toBeDefined();
+    s.reading();
+    s.draw(20);
+    s.close();
+    expect(s.internal.cameraReturn?.to.radius).toBeCloseTo(home.radius, 12);
+    expect(s.internal.cameraReturn?.to.beta).toBeCloseTo(home.beta, 12);
+    s.draw(700);
+    expect(s.f.camera.radius).toBeCloseTo(home.radius, 12);
+    expect(s.f.camera.lowerRadiusLimit).toBe(home.min);
+    expect(s.f.camera.upperRadiusLimit).toBe(home.max);
+  } finally {
+    s.dispose();
+  }
+});
 
 it('restores the current portrait layout immediately after reduced dialogue without a return', async () => {
   await scene.whenReadyAsync();
@@ -597,5 +681,62 @@ it('restores the current portrait layout immediately after reduced dialogue with
     expect(s.state).toEqual(state);
   } finally {
     s.dispose();
+  }
+});
+
+/**
+ * Each page of a talk is as tall as its words. The view made room for every one afresh, and so
+ * swung nearer and farther with each answer.
+ */
+it('holds the view still from page to page once it has made room for the tallest', async () => {
+  await scene.whenReadyAsync();
+  const f = fixture();
+  try {
+    const page = (top: number, left = panel.left) =>
+      f.view.select('miriam', f.speaker, f.listener, { ...panel, top, left });
+    const settle = () => {
+      for (let k = 0; k < 90; k++) render(f, 1 / 30);
+      return { ...cameraState(f), alpha: 0 };
+    };
+    const near = (a: ReturnType<typeof settle>, b: ReturnType<typeof settle>) =>
+      Math.max(
+        Math.abs(a.radius - b.radius),
+        ...a.target.map((v, i) => Math.abs(v - b.target[i]!)),
+      );
+    page(400);
+    const short = settle();
+    page(300);
+    const tall = settle();
+    expect(near(short, tall)).toBeGreaterThan(0.1);
+    for (const top of [400, 350, 300, 420]) {
+      page(top);
+      expect(near(settle(), tall), `${top}`).toBeLessThan(0.001);
+    }
+    // Another kind of window is another matter, and so is another talk.
+    page(400, 60);
+    expect(near(settle(), tall)).toBeGreaterThan(0.1);
+    f.view.clear();
+    page(400);
+    expect(near(settle(), short)).toBeLessThan(0.001);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('cuts to a talk whole, and does not go on turning to it afterwards', async () => {
+  await scene.whenReadyAsync();
+  for (const alpha of [-3, -2.4, -1.2, -0.4]) {
+    const f = fixture();
+    try {
+      f.camera.alpha = alpha;
+      f.view.select('miriam', f.speaker, f.listener, panel);
+      render(f, 1 / 60);
+      const first = cameraState(f);
+      for (let k = 0; k < 60; k++) render(f, 1 / 60);
+      expect(cameraState(f).alpha, `${alpha}`).toBeCloseTo(first.alpha, 4);
+      expect(cameraState(f).radius, `${alpha}`).toBeCloseTo(first.radius, 1);
+    } finally {
+      f.dispose();
+    }
   }
 });

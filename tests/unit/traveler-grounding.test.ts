@@ -354,7 +354,7 @@ it.each(['boat', 'bench'] as const)(
     try {
       if (mode === 'boat') {
         world.travelerBoat = { pose: vi.fn() };
-        actor.root.position.set(0, 0.19, -0.45);
+        actor.root.position.set(0, 0.21, -0.45);
       } else {
         world.seatedAction = benchMotion(world.position, { x: 0, z: 1.9 }, 0);
         world.seatedAction.time =
@@ -365,7 +365,7 @@ it.each(['boat', 'bench'] as const)(
       const query = vi.spyOn(actor, 'footClearance');
       world.poseTraveler(false, 0);
       expect(query).not.toHaveBeenCalled();
-      expect(actor.root.position.y).toBe(mode === 'boat' ? 0.19 : 0);
+      expect(actor.root.position.y).toBe(mode === 'boat' ? 0.21 : 0);
     } finally {
       dispose();
     }
@@ -598,14 +598,22 @@ it('restarts real World Carry from its displayed stopped pose instead of an earl
       ).toBeLessThan(0.000001);
       flatPlanted(current.actor);
       const stopped = current.actor.snapshotPose();
-      for (let step = 0; step < 3; step++) {
+      for (let step = 0; step < 12; step++) {
         current.world.poseTraveler(false, 0.02);
         reference.world.poseTraveler(false, 0.02);
         expect(current.actor.snapshotPose()).toEqual(stopped);
-        expect(carryUpperLocals(current.actor)).toEqual(neutral);
-        sameUpper(current, reference);
-        flatPlanted(current.actor);
       }
+      // There he stood like a statue. He breathes, over planted feet.
+      sameUpper(current, reference);
+      flatPlanted(current.actor);
+      const breath = upperSkin(current.actor);
+      expect(carryUpperLocals(current.actor)).not.toEqual(neutral);
+      current.world.poseTraveler(false, 0.5);
+      reference.world.poseTraveler(false, 0.5);
+      expect(skinDifference(upperSkin(current.actor), breath)).toBeGreaterThan(0.002);
+      expect(skinDifference(upperSkin(current.actor), breath)).toBeLessThan(0.04);
+      sameUpper(current, reference);
+      flatPlanted(current.actor);
 
       // The fresh imported reference supplies actual phase/geometry, without an exact seek.
       for (const dt of [0.02, 0.06]) {
@@ -819,7 +827,7 @@ it.each(['finite', 'boat', 'bench'] as const)(
         else if (mode === 'boat') {
           actor.sampleAt('Row', 0.4);
           world.travelerBoat = { pose: vi.fn() };
-          actor.root.position.set(0, 0.19, -0.45);
+          actor.root.position.set(0, 0.21, -0.45);
         } else {
           world.seatedAction = benchMotion(world.position, { x: 0, z: 1.9 }, 0);
           world.seatedAction.time =

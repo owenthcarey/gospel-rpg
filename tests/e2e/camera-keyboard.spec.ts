@@ -105,6 +105,37 @@ test('world letter controls keep working from focused camera buttons without cla
   expect(saved.episode.stage).toBe('not-started');
 });
 
+test('the walking keys answer once a menu is closed, though its tab still holds the focus', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A keyboard beside a mouse');
+  await ready(page);
+  const player = page.locator('#minimap-player');
+  let key = 'w';
+  for (const menu of ['journal', 'inventory', 'map', 'emotes', 'music', 'settings']) {
+    const tab = page.locator(`.toolbar [data-action="${menu}"]`);
+    await tab.click();
+    await page.keyboard.press('Escape');
+    await expect(tab).toBeFocused();
+    const position = await player.getAttribute('transform');
+    await page.keyboard.down(key);
+    try {
+      await expect(player, `after ${menu}`).not.toHaveAttribute('transform', position!);
+    } finally {
+      await page.keyboard.up(key);
+    }
+    // To and fro, so that nothing in the way ends the walk.
+    key = { w: 'ArrowDown', ArrowDown: 'ArrowUp', ArrowUp: 's', s: 'w' }[key]!;
+  }
+  // A tab reached with the keyboard keeps its arrows.
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.toolbar button:focus')).toHaveCount(1);
+  const position = await player.getAttribute('transform');
+  await page.keyboard.press('ArrowUp', { delay: 400 });
+  await expect(player).toHaveAttribute('transform', position!);
+});
+
 test('held Q takes over a conversation camera return and stays quiet behind the journal', async ({
   page,
 }) => {
@@ -126,10 +157,12 @@ test('held Q takes over a conversation camera return and stays quiet behind the 
   await page.getByRole('button', { name: 'Reset camera', exact: true }).click();
   await page.waitForTimeout(150);
   await visit(page, 'simon');
+  const talking = await bearing(page);
   const returningFirst = (await holdQ(page, initial, true))!;
-  // A held Q must start at the exploration bookmark on its first frame, without easing back.
-  expect(returningFirst).toBeGreaterThan(0);
-  expect(returningFirst).toBeLessThan(12);
+  // A held Q is added to the way home from where the talk was seen: thrown the rest of the way
+  // on its first frame, the view used to leap. It ends a whole turn from home either way.
+  expect(turn(talking, initial + returningFirst)).toBeGreaterThan(0);
+  expect(turn(talking, initial + returningFirst)).toBeLessThan(12);
   const returned = await bearing(page);
   expect(turn(initial, returned) / ordinaryTurn).toBeGreaterThan(0.85);
   expect(turn(initial, returned) / ordinaryTurn).toBeLessThan(1.15);

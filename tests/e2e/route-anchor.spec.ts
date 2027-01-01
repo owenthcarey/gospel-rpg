@@ -65,6 +65,8 @@ for (const compact of [false, true]) {
           ? { x: Number(values[1]), y: Number(values[2]) }
           : null;
       };
+      const dot = document.querySelector('.minimap [data-map-place="miriam"]')!;
+      const baker = { x: Number(dot.getAttribute('cx')), y: Number(dot.getAttribute('cy')) };
       const sample = (contact?: { x: number; y: number }) => {
         const status = document.querySelector<HTMLElement>('#travel-status')!;
         const cancel = status.querySelector<HTMLButtonElement>(
@@ -108,7 +110,8 @@ for (const compact of [false, true]) {
           point,
           peers,
           overlaps,
-          miriam: visible(prompt) && !!prompt.textContent?.includes('Speak with Miriam'),
+          // Within reach, 2.6 m, on a map of four units to the meter.
+          miriam: !!current && Math.hypot(current.x - baker.x, current.y - baker.y) < 2.6 * 4,
           prompt: { hidden: prompt.hidden, text: prompt.textContent, ...rect(prompt) },
           flagVisible: visible(flag),
           walking: visible(status) && !!status.textContent?.includes('Walking to chosen point'),
@@ -173,7 +176,7 @@ for (const compact of [false, true]) {
           !value.before!.miriam &&
           value.before!.prompt.hidden &&
           value.after!.miriam &&
-          !value.after!.prompt.hidden &&
+          value.after!.prompt.hidden &&
           current.miriam
         ) {
           resolved = true;
@@ -252,7 +255,8 @@ for (const compact of [false, true]) {
         })
         .toMatchObject({
           before: { ...active, miriam: false, prompt: { hidden: true } },
-          after: { ...active, miriam: true, prompt: { hidden: false } },
+          // She is passed on a walk already chosen, which raises no prompt for her.
+          after: { ...active, miriam: true, prompt: { hidden: true } },
           current: { ...active, miriam: true },
         });
       expect(transition!.before!.destination).toEqual({ x: 16, y: 68 });
@@ -277,17 +281,25 @@ for (const compact of [false, true]) {
       expect(movingFrames.some((frame) => frame.miriam)).toBe(true);
       for (const frame of movingFrames) {
         expect(frame, `rendered frame at ${frame.at}`).toMatchObject(active);
+        expect(frame.prompt.hidden).toBe(true);
         expect(frame.point.x).toBeCloseTo(originalTarget.x, 2);
         expect(frame.point.y).toBeCloseTo(originalTarget.y, 2);
         expect(frame.button.width).toBeGreaterThanOrEqual(44);
         expect(frame.button.height).toBeGreaterThanOrEqual(isMobile || compact ? 44 : 32);
-        // The ribbon stays clear of the hints: above them when they share columns, as in the
-        // touch layouts, or beside them where the classic frame docks hints under the chatbox.
+        // The ribbon stays clear of the hints, by five pixels at the least: above them where
+        // they share a column, as on an upright phone; beside them where the classic frame
+        // docks them under the chatbox; and far below them on a sideways phone, whose hints
+        // stand in the top bar.
         const sharedColumns =
           frame.route.x < frame.hints.x + frame.hints.width &&
           frame.route.x + frame.route.width > frame.hints.x;
         if (sharedColumns)
-          expect(frame.route.y + frame.route.height).toBeLessThanOrEqual(frame.hints.y - 5);
+          expect(
+            Math.max(
+              frame.hints.y - (frame.route.y + frame.route.height),
+              frame.route.y - (frame.hints.y + frame.hints.height),
+            ),
+          ).toBeGreaterThanOrEqual(5);
         else expect(frame.route.x).toBeGreaterThanOrEqual(frame.hints.x + frame.hints.width + 5);
       }
     } finally {
@@ -307,6 +319,8 @@ for (const compact of [false, true]) {
     await expect(page.locator('#travel-status')).toBeHidden();
     await expect(page.locator('#game-canvas')).toBeFocused();
     await expect(page.getByRole('dialog')).toBeHidden();
+    // Stopped beside her, the traveler is offered her company again.
+    await expect(page.locator('#nearby-action')).toContainText('Talk to Miriam');
     const stopped = await player.getAttribute('transform');
     expect(stopped).not.toBe(`translate(${target!.x},${target!.y})`);
     await page.waitForTimeout(400);

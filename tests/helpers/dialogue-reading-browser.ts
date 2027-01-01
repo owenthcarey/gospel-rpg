@@ -389,7 +389,7 @@ export async function readCurrentQuestion(
     const top = await capture(page, info, `${label}-native-header-reading`);
     snapshots.push(top);
     if (expectedOuterReading && top.scroll.cardMax > 0) {
-      // This genuine Large320 authored state must use the original full outer
+      // This genuine Large300 authored state must use the original full outer
       // reading area. Prove actual native pan there, independently of Home or
       // word coverage, without manufacturing an inner question scrollport.
       await readSwipe(page, info, `${label}-required-outer-swipe`);

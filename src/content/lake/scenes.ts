@@ -28,7 +28,7 @@ export const stormBeats: readonly StormBeat[] = [
     narration:
       'Other small boats accompany the crossing. Behind them, the shore grows distant and the evening light spreads across the water.',
     description:
-      'The main boat moves across blue water. Two smaller boats appear behind it. Oars rest beside the gunwales; the last strip of shore lies in the distance.',
+      'The main boat crosses blue water with its oars drawn in. Two smaller boats follow, a rower at the oars of each. The last strip of shore lies in the distance.',
     observation: 'Notice the company on the water before the change in weather.',
     continueLabel: 'Read of the storm',
   },
@@ -50,7 +50,7 @@ export const stormBeats: readonly StormBeat[] = [
     narration:
       'The view draws closer to the cushion at the stern. Amid the wind and water, the disciples turn toward the sleeping figure and wake him.',
     description:
-      'Jesus reclines on a cushion at the stern. One disciple kneels nearby and another remains seated. The water remains rough around the boat.',
+      'Jesus reclines on a cushion at the stern. One disciple kneels at his feet and two others remain seated. The water remains rough around the boat.',
     observation:
       'Take time with the contrast between the sleeping figure and the surrounding storm.',
     continueLabel: 'Read the command',
@@ -82,11 +82,11 @@ export const stormBeats: readonly StormBeat[] = [
     title: 'Who then is this?',
     verse: '4:41',
     narration:
-      'Mark closes this passage with the disciples’ question. Beyond the boat lies the open water. Return to your traveler at the sheltered cove, where a neighbor and a quiet lookout offer time to remember.',
+      'Mark closes this passage with the disciples’ question. Beyond the boat lies the open water. We return now to the imagined traveler. The conversations and reflections that follow are original responses alongside the account.',
     description:
-      'The view widens over the level boat and open water. The disciples remain gathered near Jesus. The cove’s warm colors return at the edge of the frame.',
+      'The view widens over the level boat and open water. The disciples, gathered near Jesus, look to one another. The cove’s warm colors return at the edge of the frame.',
     observation:
-      'Your ordinary exploration and its unfinished work remain available after the account.',
+      'When the account ends, the cove and any work you left unfinished are as you left them.',
     continueLabel: 'Return to the sheltered cove',
   },
 ];

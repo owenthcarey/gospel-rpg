@@ -15,7 +15,7 @@ test('native WebKit touch keeps a newly tracked Journal row visible above its sa
     hasTouch: true,
   });
   try {
-    await trackingAtReadingBoundary(await context.newPage(), true, browserName, info);
+    await trackingAtReadingBoundary(await context.newPage(), true, info);
   } finally {
     await context.close();
   }

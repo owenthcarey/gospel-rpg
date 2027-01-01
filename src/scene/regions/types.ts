@@ -11,6 +11,11 @@ export interface RegionView {
   update(state: GameState): void;
   applySettings(settings: Settings): void;
   setPaused(paused: boolean): void;
+  /**
+   * Whether the reader has stopped an account's motion. Each page turned to is then shown played
+   * out: the picture still belongs to the words, and nothing in it moves.
+   */
+  setStill?(still: boolean): void;
   setReadingBounds?(rect?: import('../../game/presence').ReadingRect): void;
   getPosition(): Point;
   dispose(): void;
@@ -28,12 +33,12 @@ export interface ExplorationView extends RegionView {
   stop(): void;
   nearest(): import('../../content/region').Interactable | undefined;
   rotate(direction: number): void;
-  zoom(direction: number): void;
-  resetCamera(): void;
+  zoom(direction: number, glide?: boolean): void;
+  resetCamera(glide?: boolean): void;
   performInteraction(
     motion?: import('../../content/campaign/actions').ActionMotion,
     target?: string,
-  ): void;
+  ): boolean;
   getCompanionPosition(): Point | undefined;
   getRoadCompanionPosition(): Point | undefined;
 }

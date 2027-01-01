@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { SCENE_IDS } from '../../src/game/episode/types';
+import { pressTwice } from '../helpers/connection-browser';
 
 async function importPrelude(page: Page): Promise<void> {
   await page.goto('/');
@@ -8,7 +9,7 @@ async function importPrelude(page: Page): Promise<void> {
   await page.locator('[data-setting="quality"]').selectOption('low');
   await page.locator('#import-save').setInputFiles('tests/fixtures/saves/v3-complete-village.json');
   await expect(page.locator('#hud')).toBeVisible();
-  await expect(page.locator('#quest-card')).toContainText('Into the Deep');
+  await expect(page.locator('#quest-card')).toContainText('Into the deep');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-world-stage', 'not-started');
 }
 async function travel(page: Page, id: string): Promise<void> {
@@ -66,7 +67,7 @@ test('a migrated traveler completes preparation, every lake scene and a remember
     'aria-pressed',
     'true',
   );
-  await page.getByRole('button', { name: 'Read all scenes', exact: true }).click();
+  await page.getByRole('button', { name: 'Read transcript', exact: true }).click();
   await expect(page.locator('.transcript-beat')).toHaveCount(10);
   await expect(page.locator('.transcript')).toContainText(
     'they left everything, and followed him.',
@@ -104,7 +105,7 @@ test('a migrated traveler completes preparation, every lake scene and a remember
   await choose(page, 'The other boat');
   await choose(page, 'Carry this memory with me');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-world-stage', 'complete');
-  await expect(page.locator('#quest-card')).toContainText('Through the Roof');
+  await expect(page.locator('#quest-card')).toContainText('Through the roof');
   const exported = await exportCurrent(page);
   const save = JSON.parse(exported.toString());
   expect(save.version).toBe(11);
@@ -135,7 +136,7 @@ test('scene exit, resume, summary and reduced motion keep the same checkpoint', 
   await enterLake(page);
   await page.locator('.scene-continue').click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-checkpoint', 'teaching');
-  await page.getByRole('button', { name: 'Return to village', exact: true }).click();
+  await page.getByRole('button', { name: 'Return to the shore', exact: true }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
   await page.reload();
@@ -146,8 +147,8 @@ test('scene exit, resume, summary and reduced motion keep the same checkpoint', 
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   await page.locator('[data-setting="reducedMotion"]').check();
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Finish with summary', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('left everything and followed him');
+  await page.getByRole('button', { name: 'Finish with a summary', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('they leave everything and follow him');
   await page.getByRole('button', { name: 'Return to the aftermath', exact: true }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-world-stage', 'aftermath');
   const exported = await exportCurrent(page);
@@ -172,6 +173,14 @@ test('a failed lake asset load leaves the shoreline playable and permits retry',
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await expect(page.locator('.dialogue-box')).toBeVisible();
   await page.unroute('**/net_cast.glb');
+  // With no connection at all, the notice says so rather than asking the player to check.
+  await page.context().setOffline(true);
+  await choose(page, 'Witness the account');
+  await expect(page.locator('#toast')).toContainText(
+    'There is no connection, and this part of Galilee could not load without one.',
+  );
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
+  await page.context().setOffline(false);
   await enterLake(page);
 });
 
@@ -237,7 +246,8 @@ test('v4 import and manual restoration replace regions without accumulating scen
   ).toHaveText('1');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and saves' }).click();
-  await page.locator('[data-action="load-slot"][data-value="slot-2"]').click();
+  // Loading leaves the journey under way, so the slot asks before it does.
+  await pressTwice(page.locator('[data-action="load-slot"][data-value="slot-2"]'));
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'lake-gennesaret');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-checkpoint', 'lowering');
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
@@ -271,7 +281,7 @@ test('unavailable browser storage stays explicit and still allows portable expor
   await page.getByRole('button', { name: 'Begin your journey', exact: true }).click();
   const exported = await exportCurrent(page);
   expect(JSON.parse(exported.toString()).version).toBe(11);
-  await expect(page.locator('.settings-note')).toContainText('last only this session');
+  await expect(page.locator('.settings-note').first()).toContainText('last only this session');
 });
 
 test('the shoreline preparation tray works with keyboard and touch without a reading panel', async ({

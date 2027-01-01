@@ -34,6 +34,9 @@ function studio() {
   camera.attachControl(true);
   // Use the actual World commands without constructing unrelated assets or a WebGL engine.
   const fixture: CameraFixture = Object.assign(Object.create(World.prototype), {
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
     camera,
     cameraAspectScale: 1.1,
     pendingRotation: 0.3,

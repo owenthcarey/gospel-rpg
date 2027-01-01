@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   approachPath,
   clearLine,
+  metOnTheWay,
   smoothPath,
   stepPath,
   slideStep,
+  stepOut,
+  walkEnd,
 } from '../../src/game/navigation';
 import { WalkGrid, distance, findPath } from '../../src/game/pathfinding';
 it('consumes remaining travel time across cells without frame-dependent slowdown', () => {
@@ -35,6 +38,34 @@ it('approaches an obstacle from a reachable side', () => {
   expect(distance(path.at(-1)!, { x: 0, z: 0 })).toBeLessThan(2.25);
   expect(path.at(-1)!.x).toBeLessThan(0);
   expect(approachPath(grid, { x: -5, z: 0 }, { x: 100, z: 100 })).toEqual([]);
+});
+it('stands beside low stonework rather than in it, unless there is nowhere else', () => {
+  const grid = new WalkGrid();
+  const from = { x: -5, z: 0 },
+    target = { x: 0, z: 0 };
+  // Everything west of the target is a walkable channel: the nearest place is in it.
+  const channel = (p: { x: number; z: number }) => p.x < 1;
+  expect(channel(approachPath(grid, from, target).at(-1)!)).toBe(true);
+  const beside = approachPath(grid, from, target, undefined, channel).at(-1)!;
+  expect(channel(beside)).toBe(false);
+  expect(distance(beside, target)).toBeLessThan(2.25);
+  // With nothing else in reach, the channel is still a place to stand.
+  expect(approachPath(grid, from, target, undefined, () => true).length).toBeGreaterThan(0);
+});
+
+it('steps out of someone walked into, to a place a pace off, and only then', () => {
+  const grid = new WalkGrid();
+  const who = { x: 0, z: 0 };
+  for (const from of [who, { x: 0.3, z: -0.2 }, { x: 0, z: 0.7 }]) {
+    const end = stepOut(grid, from, who).at(-1)!;
+    expect(distance(end, who)).toBeGreaterThanOrEqual(1);
+    expect(distance(end, who)).toBeLessThan(1.5);
+  }
+  // Beside them already, nobody moves; nor where there is no place to step to.
+  expect(stepOut(grid, { x: 1, z: 0 }, who)).toEqual([]);
+  expect(stepOut(grid, { x: 9, z: 0 }, who)).toEqual([]);
+  const shut = new WalkGrid([], (p) => p.x === 0 && p.z === 0);
+  expect(stepOut(shut, who, who)).toEqual([]);
 });
 
 describe('RFC-011 smoothed routes', () => {
@@ -94,5 +125,44 @@ describe('manual movement beside scenery', () => {
     const from = { x: 0.4, z: 0.4 };
     expect(slideStep(corner, from, { x: 0.2, z: 0.2 })).toEqual(from);
     expect(slideStep(corner, { x: 0, z: 0 }, { x: 2, z: 0 })).toEqual({ x: 0, z: 0 });
+  });
+});
+
+describe('the end of a walk to someone', () => {
+  const amos = (x: number) => ({ x, z: 0, kind: 'person' });
+  const at = { x: 0, z: 0 };
+  it('meets whoever is within reach, though they have moved', () => {
+    expect(walkEnd(at, amos(2.2), { x: 2.2, z: 0 })).toBe('met');
+    expect(walkEnd(at, amos(2.3), { x: 1.2, z: 0 })).toBe('met');
+  });
+  it('follows whoever stepped out of reach, by however little', () => {
+    // A walk stops up to 2.25m short of them: 20 to 50cm on, they were neither met nor followed.
+    for (const step of [0.2, 0.35, 0.5, 0.8, 3])
+      expect(walkEnd(at, amos(2.24 + step), { x: 2.24, z: 0 }), `${step}m`).toBe('follow');
+  });
+  it('hears a greeting from further off, and follows whoever has paced beyond it', () => {
+    expect(walkEnd(at, amos(3), { x: 1.6, z: 0 }, 3.1)).toBe('met');
+    expect(walkEnd(at, amos(3.2), { x: 1.6, z: 0 }, 3.1)).toBe('follow');
+  });
+  it('is over beside someone out of reach who has not moved, and at a place', () => {
+    expect(walkEnd(at, amos(2.6), { x: 2.6, z: 0 })).toBe('over');
+    expect(walkEnd(at, amos(2.6))).toBe('over');
+    expect(walkEnd(at, { x: 3, z: 0, kind: 'place' }, { x: 2.4, z: 0 })).toBe('over');
+  });
+});
+
+describe('someone met on the way to them', () => {
+  const open = new WalkGrid([]),
+    at = { x: 0, z: 0 };
+  it('is whoever has come up to the traveler, wherever the walk was aimed', () => {
+    expect(metOnTheWay(open, at, { x: 1.5, z: 0 }, { x: 6, z: 0 })).toBe(true);
+    expect(metOnTheWay(open, at, { x: 1.7, z: 0 }, { x: 6, z: 0 })).toBe(false);
+  });
+  it('is nobody who has stood where they were, nor anyone beyond a wall', () => {
+    expect(metOnTheWay(open, at, { x: 1.5, z: 0 }, { x: 1.5, z: 0 })).toBe(false);
+    expect(metOnTheWay(open, at, { x: 1.5, z: 0 })).toBe(false);
+    const wall = new WalkGrid([{ x: 1, z: 0, width: 0.5, depth: 6 }]);
+    expect(metOnTheWay(wall, at, { x: 2, z: 0 }, { x: 6, z: 0 })).toBe(false);
+    expect(metOnTheWay(wall, at, { x: 1.55, z: 0 }, { x: 6, z: 0 })).toBe(false);
   });
 });

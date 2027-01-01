@@ -21,6 +21,8 @@ import { lakeGateways, lakePlaces, localLakePlaces } from '../../src/content/lak
 import { lakeJournalIds } from '../../src/game/lake/progress';
 import { lakeJournal } from '../../src/content/lake/journal';
 import { lakeLayouts } from '../../src/content/lake/layouts';
+import { REEDS_OUT } from '../../src/content/lake/coast';
+import { coastDistance } from '../../src/content/lake/coast';
 import { waters } from '../../src/content/wildlife';
 import { stormBeats } from '../../src/content/lake/scenes';
 import { stormVerses } from '../../src/content/lake/scripture';
@@ -363,12 +365,10 @@ describe('The reed landing stands among its reeds', () => {
     expect(banks.filter((p) => p.x > 14).length).toBeGreaterThanOrEqual(2);
     expect(banks.filter((p) => p.x < -14).length).toBeGreaterThanOrEqual(2);
     for (const bank of banks) {
-      // Each roots at the water's edge, just off the walkable ground.
+      // Each roots at the water's edge, its middle just out in the shallows, off the walkable
+      // ground. In straight rows along a coast that wanders, most stood dry on the sand.
       expect(landing.terrain(bank), JSON.stringify(bank)).toBe(false);
-      expect(
-        Math.max(Math.abs(bank.x) - 14, -8 - bank.z),
-        JSON.stringify(bank),
-      ).toBeLessThanOrEqual(1.2);
+      expect(coastDistance('reed-landing', bank), JSON.stringify(bank)).toBeCloseTo(REEDS_OUT, 3);
       expect(waters['reed-landing']!.open(bank)).toBe(false);
       // No two crowd each other, and none stands on the jetty.
       for (const other of banks)
@@ -379,9 +379,36 @@ describe('The reed landing stands among its reeds', () => {
     // A side bank is turned to face its own water.
     for (const bank of banks.filter((p) => Math.abs(p.x) > 14))
       expect(Math.sin(bank.rotation!) * bank.x).toBeLessThan(0);
+    // And every bank lies along its shore: a pace to either end is as far from the land.
+    for (const bank of banks)
+      for (const pace of [-0.5, 0.5])
+        expect(
+          coastDistance('reed-landing', {
+            x: bank.x + Math.cos(bank.rotation!) * pace,
+            z: bank.z - Math.sin(bank.rotation!) * pace,
+          }),
+        ).toBeCloseTo(REEDS_OUT, 0);
     // The cove across the lake keeps its one clump: it is known for its headland instead.
     expect(reeds('sheltered-cove')).toHaveLength(1);
     // Reeds were already part of the landing's download.
     expect(explorationAssets('reed-landing')).toContain('reed_bank');
+  });
+});
+
+// The islet's split rock and the reed bank only examined as a bare Rock and reeds, while the
+// landmarks Joel remembers stood as invisible points beside them.
+describe('the landmarks on open water', () => {
+  it('answer for themselves when the rock or reeds are chosen', () => {
+    const decor = lakeLayouts['galilee-water'].decor;
+    for (const [asset, id] of [
+      ['split_rock', 'lake-split-rock'],
+      ['reed_bank', 'lake-reeds'],
+    ] as const) {
+      const linked = decor.filter((p) => p.asset === asset && p.interactionId === id);
+      expect(linked, id).toHaveLength(1);
+      const place = lakePlaces['galilee-water'].find((p) => p.id === id)!;
+      expect(place.verb).toBe('Study');
+      expect(Math.hypot(place.x - linked[0]!.x, place.z - linked[0]!.z)).toBeLessThan(6);
+    }
   });
 });

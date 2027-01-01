@@ -6,15 +6,15 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../../game/types';
 import { noise } from '../../game/presence';
+import { BANK_FALL, coastDistance, SHORE_SHELF } from '../../content/lake/coast';
+import type { PathSegment } from '../../content/ways';
 
-export type PathSegment = readonly [Point, Point, number];
 export interface GroundReserve {
   minX: number;
   maxX: number;
   minZ: number;
   maxZ: number;
 }
-const groundPaintLayers = new WeakMap<Mesh, Mesh>();
 
 /** Height of a square ground grid at a local point, from its own vertices (nearest sample). */
 export function floorHeight(mesh: Mesh, p: Point): number {
@@ -95,12 +95,8 @@ export function shorelineBank(
   for (let i = 0; i <= count; i++) {
     const z = from + ((to - from) * i) / count;
     for (let j = 0; j < 4; j++) {
-      const offset = [-0.06, 0.25, 0.7, 1.4][j]!;
-      positions.push(
-        edge(z) + offset + (j > 0 ? (noise(i, j) - 0.5) * 0.16 : 0),
-        [-0.008, -0.06, -0.16, -0.3][j]!,
-        z,
-      );
+      const [offset, fall] = BANK_FALL[j]!;
+      positions.push(edge(z) + offset + (j > 0 ? (noise(i, j) - 0.5) * 0.16 : 0), fall, z);
       const c = palette[j]!;
       colors.push(c.r, c.g, c.b, 1);
       if (i < count && j < 3) {
@@ -124,6 +120,15 @@ export function shorelineBank(
   mesh.receiveShadows = true;
   mesh.isPickable = false;
   return mesh;
+}
+
+/** Metres from one swell of a worn way's edge to the next. */
+const EDGE_WAVE = 2.4;
+/** A corner of a painted face. */
+interface Corner {
+  x: number;
+  y: number;
+  z: number;
 }
 /** Irregular paths use solid painted bands in one mesh, with their existing footprint and heights. */
 export function wornPaths(
@@ -156,16 +161,8 @@ export function wornPaths(
       return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < width * 0.38;
     });
   /** One flat-coloured face, its corners not shared, so no band blurs into the next. */
-  const face = (corners: { x: number; y: number; z: number }[], color: Color3, tread: boolean) => {
+  const face = (corners: Corner[], color: Color3, tread: boolean) => {
     const indices = tread ? treads : edges;
-    if (
-      !tread &&
-      buried(
-        corners.reduce((sum, p) => sum + p.x, 0) / corners.length,
-        corners.reduce((sum, p) => sum + p.z, 0) / corners.length,
-      )
-    )
-      return;
     // Wound as the strips are, so every face's normal points up.
     const [p, q, r] = corners as [(typeof corners)[0], (typeof corners)[0], (typeof corners)[0]];
     if ((q.z - p.z) * (r.x - p.x) - (q.x - p.x) * (r.z - p.z) > 0)
@@ -178,6 +175,28 @@ export function wornPaths(
     indices.push(base, base + 1, base + 2);
     if (corners.length === 4) indices.push(base + 2, base + 1, base + 3);
   };
+  /**
+   * A stretch of edge, in pieces where it runs under another way's tread, and only those pieces
+   * left out that lie under it whole. Left out by its middle, it took its near corners with it,
+   * and grass showed through the trodden ground where two ways met.
+   */
+  const edge = (corners: readonly [Corner, Corner, Corner, Corner], color: Color3) => {
+    const under = corners.filter((p) => buried(p.x, p.z)).length;
+    if (under === 4) return;
+    if (!under) return face([...corners], color, false);
+    const [p, q, r, s] = corners;
+    const between = (from: Corner, to: Corner, t: number): Corner => ({
+      x: from.x + (to.x - from.x) * t,
+      y: from.y + (to.y - from.y) * t,
+      z: from.z + (to.z - from.z) * t,
+    });
+    const pieces = 4;
+    for (let n = 0; n < pieces; n++) {
+      const [t, u] = [n / pieces, (n + 1) / pieces];
+      const piece = [between(p, q, t), between(p, q, u), between(r, s, t), between(r, s, u)];
+      if (!piece.every((c) => buried(c.x, c.z))) face(piece, color, false);
+    }
+  };
   const shades = colors.map((hex) => Color3.FromHexString(hex));
   const middle = Color3.Lerp(shades[0]!, shades[1]!, 0.35),
     edgeShade = Color3.Lerp(shades[1]!, shades[2]!, 0.7);
@@ -189,19 +208,27 @@ export function wornPaths(
     const nx = -(b.z - a.z) / length,
       nz = (b.x - a.x) / length;
     const rows: { x: number; y: number; z: number }[][] = [];
+    // Feet wear an edge in long easy waves. Drawn by chance at every row, and by the width, the
+    // widest roads had edges like a saw's.
+    const wander = (along: number, side: number) => {
+      const k = along / EDGE_WAVE,
+        f = k - Math.floor(k),
+        at = (n: number) => noise(a.x + n * 1.7 + side * 3.1, a.z - n * 2.3);
+      return at(Math.floor(k)) + (at(Math.floor(k) + 1) - at(Math.floor(k))) * f * f * (3 - 2 * f);
+    };
     for (let i = 0; i <= count; i++) {
       const t = i / count,
         x = a.x + (b.x - a.x) * t,
         z = a.z + (b.z - a.z) * t;
       const bend = Math.sin(t * Math.PI) * Math.sin(t * 8 + a.x) * 0.16;
-      const variation = 0.92 + noise(x, z) * 0.2;
+      const variation = 0.92 + wander(t * length, 0) * 0.2;
       const row: { x: number; y: number; z: number }[] = [];
       for (let strip = 0; strip < 5; strip++) {
         const edge = [-0.63, -0.44, 0, 0.44, 0.63][strip]!;
         const offset =
           width * edge * variation +
           bend +
-          (strip === 0 || strip === 4 ? (noise(x + strip, z) - 0.5) * 0.28 : 0);
+          (strip === 0 || strip === 4 ? (wander(t * length, strip) - 0.5) * 0.28 : 0);
         const p = { x: x + nx * offset, z: z + nz * offset };
         row.push({ ...p, y: height(p) + [0.018, 0.022, 0.025, 0.022, 0.018][strip]! });
       }
@@ -209,7 +236,12 @@ export function wornPaths(
     }
     for (let i = 0; i < count; i++)
       for (let j = 0; j < 4; j++) {
-        const quad = [rows[i]![j]!, rows[i + 1]![j]!, rows[i]![j + 1]!, rows[i + 1]![j + 1]!];
+        const quad: [Corner, Corner, Corner, Corner] = [
+          rows[i]![j]!,
+          rows[i + 1]![j]!,
+          rows[i]![j + 1]!,
+          rows[i + 1]![j + 1]!,
+        ];
         const x = (quad[0]!.x + quad[3]!.x) / 2,
           z = (quad[0]!.z + quad[3]!.z) / 2;
         // Duplicate boundary vertices so color interpolation cannot blur one band into another.
@@ -218,7 +250,8 @@ export function wornPaths(
         const color = (tread ? middle : edgeShade).scale(
           0.98 + noise(Math.floor(x / 3), Math.floor(z / 3)) * 0.04,
         );
-        face(quad, color, tread);
+        if (tread) face(quad, color, true);
+        else edge(quad, color);
       }
     if (!rounded) continue;
     // Each end is swept round in a half circle from its last row's own edges, the bands keeping
@@ -251,7 +284,7 @@ export function wornPaths(
       const shade = 0.98 + noise(Math.floor(centre.x / 3), Math.floor(centre.z / 3)) * 0.04;
       for (let k = 0; k < steps; k++) {
         face([centre, rim(k, 1), rim(k + 1, 1)], middle.scale(shade), true);
-        face([rim(k, 1), rim(k, 2), rim(k + 1, 1), rim(k + 1, 2)], edgeShade.scale(shade), false);
+        edge([rim(k, 1), rim(k + 1, 1), rim(k, 2), rim(k + 1, 2)], edgeShade.scale(shade));
       }
     }
   }
@@ -355,7 +388,6 @@ export function groundMosaic(
   height: (p: Point) => number,
   inside = false,
   paletteHex?: readonly string[],
-  options: { step?: number; coverage?: number; surface?: Mesh } = {},
 ): Mesh {
   const positions: number[] = [],
     indices: number[] = [],
@@ -366,40 +398,13 @@ export function groundMosaic(
       ? ['#b9aa8d', '#b6a789', '#b3a486', '#bdad90']
       : ['#7b8d51', '#7f9054', '#85935a', '#738449', '#809054'])
   ).map((c) => Color3.FromHexString(c));
-  const step = options.step ?? (inside ? 1.6 : 2.1);
-  const surface = options.surface;
-  const surfacePositions = surface?.getVerticesData(VertexBuffer.PositionKind);
-  const surfaceIndices = surface?.getIndices();
-  const surfaceWorld = surface?.computeWorldMatrix(true).asArray();
-  const triangles =
-    surfacePositions && surfaceIndices && surfaceWorld
-      ? Array.from({ length: surfaceIndices.length / 3 }, (_, i) => {
-          const points = [0, 1, 2].map((n) => {
-            const k = surfaceIndices[i * 3 + n]! * 3;
-            return {
-              x: surfacePositions[k]! + surfaceWorld[12]!,
-              y: surfacePositions[k + 1]! + surfaceWorld[13]!,
-              z: surfacePositions[k + 2]! + surfaceWorld[14]!,
-            };
-          });
-          return {
-            points,
-            minX: Math.min(...points.map((p) => p.x)),
-            maxX: Math.max(...points.map((p) => p.x)),
-            minZ: Math.min(...points.map((p) => p.z)),
-            maxZ: Math.max(...points.map((p) => p.z)),
-          };
-        })
-      : undefined;
+  const step = inside ? 1.6 : 2.1;
   for (let z = bounds.min; z < bounds.max; z += step)
     for (let x = bounds.min; x < bounds.max; x += step) {
-      if (!land({ x, z }) || noise(x, z) < 1 - (options.coverage ?? 0.58)) continue;
-      const cx =
-          x + (triangles ? 0.5 + (noise(x + 1, z) - 0.5) * 0.12 : noise(x + 1, z) - 0.5) * step,
-        cz = z + (triangles ? 0.5 + (noise(x, z + 1) - 0.5) * 0.12 : noise(x, z + 1) - 0.5) * step;
-      // Surface paint stays inside each broad cell, avoiding coplanar overlapping patches.
-      let radius =
-        step * (triangles ? 0.36 + noise(x + 2, z) * 0.08 : 0.38 + noise(x + 2, z) * 0.45);
+      if (!land({ x, z }) || noise(x, z) < 1 - 0.58) continue;
+      const cx = x + (noise(x + 1, z) - 0.5) * step,
+        cz = z + (noise(x, z + 1) - 0.5) * step;
+      let radius = step * (0.38 + noise(x + 2, z) * 0.45);
       const center = { x: cx, z: cz };
       if (!land(center)) continue;
       if (inside) {
@@ -411,59 +416,9 @@ export function groundMosaic(
       const color = palette[Math.floor(noise(x, z + 4) * palette.length)]!;
       const outline = Array.from({ length: 8 }, (_, i) => {
         const a = (i * Math.PI) / 4,
-          r = radius * (triangles ? 0.86 + noise(x + i, z) * 0.12 : 0.7 + noise(x + i, z) * 0.4);
+          r = radius * (0.7 + noise(x + i, z) * 0.4);
         return { x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r };
       });
-      if (triangles) {
-        // Keep whole patches on their permitted surface, including any flat paint reserve.
-        if (!outline.every(land)) continue;
-        const minX = Math.min(...outline.map((p) => p.x)),
-          maxX = Math.max(...outline.map((p) => p.x)),
-          minZ = Math.min(...outline.map((p) => p.z)),
-          maxZ = Math.max(...outline.map((p) => p.z));
-        // Clip the paint to the existing floor triangles instead of spanning a hill with a fan.
-        // Interpolating each cut edge preserves the exact ground plane beneath the patch.
-        for (const triangle of triangles) {
-          if (
-            triangle.maxX < minX ||
-            triangle.minX > maxX ||
-            triangle.maxZ < minZ ||
-            triangle.minZ > maxZ
-          )
-            continue;
-          let polygon = triangle.points;
-          for (let edge = 0; edge < outline.length && polygon.length; edge++) {
-            const a = outline[edge]!,
-              b = outline[(edge + 1) % outline.length]!;
-            const side = (p: Point) => (b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x);
-            const clipped: typeof polygon = [];
-            for (let n = 0; n < polygon.length; n++) {
-              const start = polygon[n]!,
-                end = polygon[(n + 1) % polygon.length]!;
-              const from = side(start),
-                to = side(end);
-              if (from >= 0) clipped.push(start);
-              if (from >= 0 !== to >= 0) {
-                const t = from / (from - to);
-                clipped.push({
-                  x: start.x + (end.x - start.x) * t,
-                  y: start.y + (end.y - start.y) * t,
-                  z: start.z + (end.z - start.z) * t,
-                });
-              }
-            }
-            polygon = clipped;
-          }
-          if (polygon.length < 3) continue;
-          const base = positions.length / 3;
-          for (const p of polygon) {
-            positions.push(p.x, p.y + 0.004, p.z);
-            colors.push(color.r, color.g, color.b, 1);
-          }
-          for (let i = 1; i < polygon.length - 1; i++) indices.push(base, base + i, base + i + 1);
-        }
-        continue;
-      }
       const base = positions.length / 3;
       positions.push(cx, height(center) + 0.004, cz);
       colors.push(color.r, color.g, color.b, 1);
@@ -632,6 +587,34 @@ export function fbm(x: number, z: number, octaves = 4): number {
 
 export { boxDistance, smoothUnion, coastMargin } from '../../content/lake/coast';
 
+/**
+ * Below the Galilean road the hills come down to the lake on every side of it, rather than
+ * standing over it in cliffs: none on the lake itself, and none at full height within 28 m.
+ */
+export const roadLakeRise = (p: Point): number =>
+  Math.min(1, Math.hypot(Math.max(0, 18 - p.x), Math.max(0, p.z - 1, -44 - p.z)) / 28);
+
+/** The ground of the crossing's banks and islet, the land rolling up toward the hills behind. */
+export function crossingBankHeight(p: Point): number {
+  const inland = Math.max(0, Math.abs(p.x) - 26);
+  // Height follows the distance to the coast, so the water line crosses each cell where the
+  // shader's own coast is, inside its foam, rather than stepping along the grid. It keeps one
+  // slope for more than a cell's diagonal either side, so no cell the waterline crosses holds
+  // the turn to level ground or the drop into deep water.
+  const c = coastDistance('galilee-water', p)!;
+  const beach =
+    -0.04 -
+    (0.1 / 1.8) * Math.max(-1.8, Math.min(c, SHORE_SHELF)) -
+    0.3 * Math.min(1, Math.max(0, c - SHORE_SHELF));
+  // It comes down to the back of the beach at either end of a bank as well as along the crossing.
+  const end = Math.min(1, Math.max(0, (-c - 1.8) / 4));
+  // Past what stands on the banks.
+  const back =
+    Math.min(1, Math.max(0, (Math.abs(p.x) - 36) / 40)) * Math.min(1, Math.max(0, -c / 16));
+  const roll = back * back * (3 - 2 * back) * (2 + fbm(p.x * 0.05, p.z * 0.05) * 5);
+  return beach + Math.min(1.6, inland * 0.12) * end + roll;
+}
+
 export type GroundStyle = 'village' | 'dry' | 'shore' | 'lane';
 const GROUND_PALETTES: Record<GroundStyle, readonly [string, string, string, string]> = {
   // lush, dry, earth, distant
@@ -656,63 +639,227 @@ export function groundColor(p: Point, style: GroundStyle, rise = 0): Color3 {
   return color;
 }
 
+/**
+ * A tile corner's lightness offset, in [-0.11, 0.11]: two hashes averaged so neighbouring
+ * corners rarely jump from one extreme to the other.
+ */
+export function tileShade(x: number, z: number): number {
+  const ix = Math.round(x),
+    iz = Math.round(z);
+  return (
+    ((noise(ix * 0.37 + 5.1, iz * 0.41 - 2.3) + noise(ix * 1.13 - 7.7, iz * 0.97 + 4.4)) / 2 -
+      0.5) *
+    0.22
+  );
+}
+
+/** The beach's sand, on the village's ground and on the backdrop beyond it. */
+const BACKDROP_SAND = Color3.FromHexString('#b8a882');
+/** Metres over which a floor's fine shading fades out before its reserve's edge. */
+const PAINT_FADE = 6;
+/** The backdrop's grid, in metres. */
+const BACKDROP_STEP = 3;
+/**
+ * How strongly a corner of the playable floor is shaded for itself, from 1 well inside the
+ * reserve to 0 at its edge, where the floor meets the backdrop's plain paint.
+ */
+function cornerFade(p: Point, reserve?: GroundReserve): number {
+  if (!reserve) return 1;
+  const inside = Math.min(
+    p.x - reserve.minX,
+    reserve.maxX - p.x,
+    p.z - reserve.minZ,
+    reserve.maxZ - p.z,
+  );
+  return Math.max(0, Math.min(1, inside / PAINT_FADE));
+}
+/** The paint as the backdrop's coarser grid blends it, which a floor eases into at its edge. */
+function broadColor(p: Point, style: GroundStyle): Color3 {
+  const x = Math.floor(p.x / BACKDROP_STEP) * BACKDROP_STEP,
+    z = Math.floor(p.z / BACKDROP_STEP) * BACKDROP_STEP;
+  const at = (i: number, j: number) =>
+    groundColor({ x: x + i * BACKDROP_STEP, z: z + j * BACKDROP_STEP }, style);
+  const across = (p.x - x) / BACKDROP_STEP;
+  return Color3.Lerp(
+    Color3.Lerp(at(0, 0), at(1, 0), across),
+    Color3.Lerp(at(0, 1), at(1, 1), across),
+    (p.z - z) / BACKDROP_STEP,
+  );
+}
+/**
+ * The paint of one corner of the playable floor: the shared broad palette, with a small shade
+ * of the corner's own that is blended across its tiles as the classic engines lit their ground.
+ * Up close it is a soft mottle, and far off it settles to the broad paint.
+ */
+export function cornerColor(p: Point, style: GroundStyle, reserve?: GroundReserve): Color3 {
+  const fade = cornerFade(p, reserve);
+  const own = groundColor(p, style);
+  return (fade < 1 ? Color3.Lerp(broadColor(p, style), own, fade) : own).scale(
+    1 + tileShade(p.x, p.z) * fade,
+  );
+}
+
 /** Repaint a playable floor with the shared ground palette; positions are unchanged. */
 export function paintGround(
   mesh: Mesh,
   style: GroundStyle,
-  land?: (p: Point) => boolean,
-  options: { mosaic?: boolean; reserve?: GroundReserve } = {},
+  options: { reserve?: GroundReserve } = {},
 ): void {
-  groundPaintLayers.get(mesh)?.dispose(false, true);
-  groundPaintLayers.delete(mesh);
   const positions = mesh.getVerticesData('position')!;
   const world = mesh.computeWorldMatrix(true).asArray();
   const colors: number[] = [];
-  const sand = Color3.FromHexString('#c2ad7d'),
-    wet = Color3.FromHexString('#8a8768');
-  const base = Color3.FromHexString(GROUND_PALETTES[style][0]).scale(1.02);
-  const transitionWidth = 6;
-  const distanceToEdge = (p: Point) => {
-    const reserve = options.reserve;
-    return reserve
-      ? Math.min(p.x - reserve.minX, reserve.maxX - p.x, p.z - reserve.minZ, reserve.maxZ - p.z)
-      : Infinity;
-  };
   for (let i = 0; i < positions.length; i += 3) {
     const x = positions[i]! + world[12]!,
       z = positions[i + 2]! + world[14]!;
-    const p = { x, z };
-    const borderMix = Math.max(0, Math.min(1, 1 - distanceToEdge(p) / transitionWidth));
-    let c = options.mosaic && borderMix === 0 ? base : groundColor(p, style);
-    // Return to the shared palette where backdrop hills rise above the playable floor.
-    if (options.mosaic && borderMix > 0 && borderMix < 1) c = Color3.Lerp(base, c, borderMix);
-    // A pale strand at the water's edge, darkening where the bank slopes under.
-    if (land && !land({ x, z })) c = Color3.Lerp(sand, wet, Math.min(1, -positions[i + 1]! * 2.2));
-    else if (land && [1, -1].some((d) => !land({ x: x + d, z }) || !land({ x, z: z + d })))
-      c = Color3.Lerp(c, sand, 0.6);
+    const c = cornerColor({ x, z }, style, options.reserve);
     colors.push(c.r, c.g, c.b, 1);
   }
   mesh.setVerticesData('color', colors);
-  if (options.mosaic) {
-    const bounds = mesh.getBoundingInfo().boundingBox;
-    const dry = Color3.FromHexString(GROUND_PALETTES[style][1]);
-    const paint = groundMosaic(
-      mesh.getScene(),
-      mesh.name + '-paint',
-      {
-        min: Math.max(bounds.minimumWorld.x, bounds.minimumWorld.z),
-        max: Math.min(bounds.maximumWorld.x, bounds.maximumWorld.z),
-      },
-      (p) => (!land || land(p)) && distanceToEdge(p) >= transitionWidth,
-      () => 0,
-      false,
-      [base.scale(0.96), base.scale(1.04), Color3.Lerp(base, dry, 0.12)].map((c) =>
-        c.toHexString(),
-      ),
-      { step: 6, coverage: 0.38, surface: mesh },
-    );
-    groundPaintLayers.set(mesh, paint);
+}
+
+/**
+ * Lay a strand of sand along a painted floor's water: every tile the sand's inland edge crosses
+ * is cut along it, so the beach follows the coast in a clean band as Capernaum's does. `coast`
+ * is the signed distance from the water's edge, negative on land; the sand reaches `beach`
+ * metres inland of it, and darkens where the bank slopes under the water.
+ */
+export function layBeach(
+  mesh: Mesh,
+  coast: (p: Point) => number,
+  beach: number,
+  reserve?: GroundReserve,
+): void {
+  const positions = [...mesh.getVerticesData(VertexBuffer.PositionKind)!],
+    normals = [...mesh.getVerticesData(VertexBuffer.NormalKind)!],
+    colors = [...mesh.getVerticesData(VertexBuffer.ColorKind)!],
+    source = mesh.getIndices()!;
+  const world = mesh.computeWorldMatrix(true).asArray();
+  const wet = Color3.FromHexString('#8a8768');
+  const spot = (i: number) => ({
+    x: positions[i * 3]! + world[12]!,
+    z: positions[i * 3 + 2]! + world[14]!,
+  });
+  // Meters past the sand's inland edge, positive on the sand.
+  const past = Array.from({ length: positions.length / 3 }, (_, i) => coast(spot(i)) + beach);
+  const indices: number[] = [];
+  const made = new Map<string, number>();
+  /** A corner between `a` and `b`, or `a` itself, as the turf's or as the sand's. */
+  const corner = (a: number, b: number, sandy: boolean): number => {
+    if (a === b && !sandy) return a;
+    const [i, j] = a < b ? [a, b] : [b, a];
+    const key = `${i} ${j} ${sandy}`;
+    let index = made.get(key);
+    if (index !== undefined) return index;
+    index = positions.length / 3;
+    made.set(key, index);
+    const t = i === j ? 0 : past[i]! / (past[i]! - past[j]!);
+    const mix = (from: number[], size: number, k: number) =>
+      from[i * size + k]! + (from[j * size + k]! - from[i * size + k]!) * t;
+    positions.push(mix(positions, 3, 0), mix(positions, 3, 1), mix(positions, 3, 2));
+    normals.push(mix(normals, 3, 0), mix(normals, 3, 1), mix(normals, 3, 2));
+    if (sandy) {
+      const p = spot(index),
+        deep = Math.max(0, coast(p)) / 1.5;
+      const c = Color3.Lerp(
+        BACKDROP_SAND.scale(1 + tileShade(p.x, p.z) * 0.5 * cornerFade(p, reserve)),
+        wet,
+        Math.min(1, deep),
+      );
+      colors.push(c.r, c.g, c.b, 1);
+    } else colors.push(mix(colors, 4, 0), mix(colors, 4, 1), mix(colors, 4, 2), 1);
+    return index;
+  };
+  for (let t = 0; t < source.length; t += 3) {
+    const tile = [source[t]!, source[t + 1]!, source[t + 2]!];
+    for (const sandy of [false, true]) {
+      const kept = (i: number) => past[i]! >= 0 === sandy;
+      const piece: number[] = [];
+      tile.forEach((a, k) => {
+        const b = tile[(k + 1) % 3]!;
+        if (kept(a)) piece.push(corner(a, a, sandy));
+        if (kept(a) !== kept(b)) piece.push(corner(a, b, sandy));
+      });
+      for (let k = 1; k < piece.length - 1; k++) indices.push(piece[0]!, piece[k]!, piece[k + 1]!);
+    }
   }
+  const data = new VertexData();
+  data.positions = positions;
+  data.normals = normals;
+  data.colors = colors;
+  data.indices = indices;
+  data.applyToMesh(mesh);
+}
+
+/**
+ * The village's flat ground beside the lake: grass up to the beach, then a band of sand to the
+ * water. Each metre is cut at the sand's inland edge as well as at the water's, so the beach
+ * follows the shore in a smooth band rather than stepping tile by tile, and each corner carries
+ * its own paint, blended across the tiles that share it.
+ */
+export function shoreGround(
+  scene: Scene,
+  name: string,
+  options: {
+    reserve: GroundReserve;
+    style: GroundStyle;
+    /** The water's edge, as x for each z. */
+    shoreline: (z: number) => number;
+    /** The width of the beach inland of it, in metres. */
+    beach: number;
+  },
+): Mesh {
+  const { reserve, style, shoreline, beach } = options;
+  const positions: number[] = [],
+    indices: number[] = [],
+    colors: number[] = [];
+  const corners = new Map<string, number>();
+  const corner = (x: number, z: number, sandy: boolean): number => {
+    const key = `${x} ${z} ${sandy}`;
+    let index = corners.get(key);
+    if (index === undefined) {
+      index = positions.length / 3;
+      corners.set(key, index);
+      const p = { x, z };
+      const c = sandy
+        ? BACKDROP_SAND.scale(1 + tileShade(x, z) * 0.5 * cornerFade(p, reserve))
+        : cornerColor(p, style, reserve);
+      positions.push(x, 0, z);
+      colors.push(c.r, c.g, c.b, 1);
+    }
+    return index;
+  };
+  const band = (
+    x: number,
+    z: number,
+    from: readonly [number, number],
+    to: readonly [number, number],
+    sandy: boolean,
+  ) => {
+    const piece = cellBand(x, z, 1, from, to)?.map(([px, pz]) => corner(px, pz, sandy));
+    // A fan over the convex piece, its corners in the cell's own order, which winds as
+    // Babylon's left-handed front faces do when viewed from above.
+    for (let k = 1; piece && k < piece.length - 1; k++)
+      indices.push(piece[0]!, piece[k]!, piece[k + 1]!);
+  };
+  for (let z = reserve.minZ; z < reserve.maxZ; z++) {
+    const water = [shoreline(z), shoreline(z + 1)] as const,
+      sand = [water[0] - beach, water[1] - beach] as const;
+    for (let x = reserve.minX; x < reserve.maxX; x++) {
+      band(x, z, [-Infinity, -Infinity], sand, false);
+      band(x, z, sand, water, true);
+    }
+  }
+  const mesh = new Mesh(name, scene),
+    data = new VertexData(),
+    normals: number[] = [];
+  data.positions = positions;
+  data.indices = indices;
+  data.colors = colors;
+  VertexData.ComputeNormals(positions, indices, normals);
+  data.normals = normals;
+  data.applyToMesh(mesh);
+  mesh.receiveShadows = true;
+  return mesh;
 }
 
 /**
@@ -767,7 +914,66 @@ export function cellBand(
   return polygon.length >= 3 && Math.abs(area) > 1e-6 ? polygon : undefined;
 }
 
-const BACKDROP_SAND = Color3.FromHexString('#b8a882');
+export interface BackdropShape {
+  reserve: GroundReserve;
+  /** How much of their height the hills have at a point, from 0 to 1. */
+  rise?: (p: Point) => number;
+  /**
+   * Where the first of the far hills stands. This land comes down again before it: running on
+   * behind at full height, its darker ridges stood up over the paler, hazier hills in front.
+   */
+  rim?: { x: number; z: number; radius: number };
+}
+
+/** How far past the reserve a point lies, and the hills rising there over the region's ground. */
+function backdropRise(p: Point, options: BackdropShape): { outside: number; hills: number } {
+  const { reserve } = options;
+  const d = Math.max(
+    reserve.minX - p.x,
+    p.x - reserve.maxX,
+    reserve.minZ - p.z,
+    p.z - reserve.maxZ,
+    0,
+  );
+  const { rim } = options;
+  const near = rim ? rim.radius - Math.hypot(p.x - rim.x, p.z - rim.z) : Infinity;
+  const lift = (options.rise?.(p) ?? 1) * Math.min(1, d / 26) * Math.min(1, Math.max(0, near / 26));
+  return {
+    outside: d,
+    hills: lift * lift * (3 - 2 * lift) * (4.5 + fbm(p.x * 0.035, p.z * 0.035) * 9),
+  };
+}
+/**
+ * The backdrop's ground under a point: a way that runs on past the reserve climbs these hills
+ * with the land, rather than sinking under them where they begin to rise.
+ */
+export function backdropHeight(
+  p: Point,
+  options: BackdropShape & { base?: (p: Point) => number },
+): number {
+  const { rim } = options;
+  // Past the first of the far hills it drops from sight: a plain stood up over their saddles.
+  if (rim && Math.hypot(p.x - rim.x, p.z - rim.z) > rim.radius * 1.04) return -1.5;
+  const { outside, hills } = backdropRise(p, options);
+  return (options.base?.(p) ?? 0) + hills - (outside > 0 ? 0.02 : 0.12);
+}
+/** The height a plant stands at: level in the reserve, and past it up the backdrop's hills. */
+export const scatterHeight = (p: Point, options: BackdropShape): number =>
+  Math.max(0, backdropHeight(p, options));
+/**
+ * The height a way is drawn at: the region's own ground inside the reserve, and past it the
+ * backdrop's hills it climbs, lifted a little clear of their coarse facets as it goes, from
+ * nothing at the reserve's edge so the way stays one unbroken surface there.
+ */
+export function wayHeight(
+  p: Point,
+  options: BackdropShape & { base?: (p: Point) => number },
+): number {
+  const base = options.base?.(p) ?? 0;
+  const { outside, hills } = backdropRise(p, options);
+  if (!outside) return base;
+  return Math.max(base, base + hills - 0.02 + 0.18 * Math.min(1, outside / 3));
+}
 export function backdropTerrain(
   scene: Scene,
   options: {
@@ -776,32 +982,53 @@ export function backdropTerrain(
     style: GroundStyle;
     base?: (p: Point) => number;
     water?: (p: Point) => boolean;
-    /** Where the land is the beach's sand, as the region's own ground paints it. */
-    sand?: (p: Point) => boolean;
-    rise?: (p: Point) => number;
+    /** A lake to the east, and the breadth of sand along it, as the region's own ground has them. */
+    shore?: { edge: (z: number) => number; beach: number };
+    rise?: BackdropShape['rise'];
+    rim?: BackdropShape['rim'];
   },
 ): Mesh {
   const { reserve, size } = options;
-  const step = 3;
-  const n = Math.ceil(size / step);
+  const step = BACKDROP_STEP;
+  // An even count puts a line of corners on each edge of the reserve, all of them whole steps
+  // from the middle, so the hills meet the region's own ground there in height, light and paint.
+  const n = 2 * Math.ceil(size / step / 2);
   const positions: number[] = [],
     indices: number[] = [],
     colors: number[] = [];
   const half = (n * step) / 2;
-  const outside = (x: number, z: number) =>
-    Math.max(reserve.minX - x, x - reserve.maxX, reserve.minZ - z, z - reserve.maxZ, 0);
-  for (let j = 0; j <= n; j++)
+  const level: number[] = [];
+  // One line of corners follows the water's edge and the one inland of it the beach's: left on
+  // the grid, the land stopped short of the shore, and past the village the lake bit a wedge
+  // out of the beach.
+  const { shore } = options;
+  const last = shore ? Math.round((shore.edge(0) + half) / step) : Infinity,
+    sand = last - 1;
+  // The turf's own corners along the sand, so that the two meet in a line as they do inside.
+  const turf: number[] = [];
+  for (let j = 0; j <= n; j++) {
+    const z = -half + j * step;
+    const edge = shore?.edge(z) ?? 0;
     for (let i = 0; i <= n; i++) {
-      const x = -half + i * step,
-        z = -half + j * step;
+      const x = i === last ? edge : i === sand ? edge - shore!.beach : -half + i * step;
       const p = { x, z };
-      const d = outside(x, z);
-      const lift = (options.rise?.(p) ?? 1) * Math.min(1, d / 26);
-      const hills = lift * lift * (3 - 2 * lift) * (4.5 + fbm(x * 0.035, z * 0.035) * 9);
-      let y = (options.base?.(p) ?? 0) + hills - (d > 0 ? 0.02 : 0.12);
-      if (options.water?.(p)) y = Math.min(y, -0.9);
+      const { hills, outside } = backdropRise(p, options);
+      let y = backdropHeight(p, options);
+      if (i > last) y = -1.5;
+      else if (options.water?.(p)) y = Math.min(y, -0.9);
+      else if (!outside) level.push(positions.length / 3);
       positions.push(x, y, z);
-      const c = options.sand?.(p) ? BACKDROP_SAND : groundColor(p, options.style, hills);
+      const c = i >= sand ? BACKDROP_SAND : groundColor(p, options.style, hills);
+      colors.push(c.r, c.g, c.b, 1);
+    }
+  }
+  if (shore)
+    for (let j = 0; j <= n; j++) {
+      const k = (j * (n + 1) + sand) * 3;
+      const p = { x: positions[k]!, z: positions[k + 2]! };
+      const c = groundColor(p, options.style, backdropRise(p, options).hills);
+      turf.push(positions.length / 3);
+      positions.push(p.x, positions[k + 1]!, p.z);
       colors.push(c.r, c.g, c.b, 1);
     }
   // Quads well inside the reserve lie under the region's own ground: skip them so they cost
@@ -813,9 +1040,11 @@ export function backdropTerrain(
       const x = -half + i * step,
         z = -half + j * step;
       if (hidden(x, z) && hidden(x + step, z + step)) continue;
-      const a = j * (n + 1) + i;
+      const a = j * (n + 1) + i,
+        b = a + n + 1;
+      const [near, far] = i + 1 === sand ? [turf[j]!, turf[j + 1]!] : [a + 1, b + 1];
       // Babylon's left-handed front faces wind clockwise when viewed from above.
-      indices.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1);
+      indices.push(a, near, b, near, far, b);
     }
   const mesh = new Mesh('backdrop-terrain', scene),
     data = new VertexData(),
@@ -823,10 +1052,30 @@ export function backdropTerrain(
   data.positions = positions;
   data.indices = indices;
   data.colors = colors;
+  // Lit at its corners and blended between them, as the region's own ground is: with a tone to
+  // each facet the hills began in hard dark bands across the grass, inside Nain's own wall.
   VertexData.ComputeNormals(positions, indices, normals);
+  // Turf and sand are lit as one ground along the line where they meet.
+  turf.forEach((g, j) => {
+    const k = j * (n + 1) + sand;
+    const sum = [0, 1, 2].map((axis) => normals[g * 3 + axis]! + normals[k * 3 + axis]!);
+    const length = Math.hypot(...sum) || 1;
+    sum.forEach((v, axis) => (normals[g * 3 + axis] = normals[k * 3 + axis] = v / length));
+  });
+  // Where the hills begin they are lit as the ground they meet, not as the slope they become.
+  const base = (x: number, z: number) => options.base?.({ x, z }) ?? 0;
+  for (const i of level) {
+    const x = positions[i * 3]!,
+      z = positions[i * 3 + 2]!;
+    const along = (base(x - 1, z) - base(x + 1, z)) / 2,
+      across = (base(x, z - 1) - base(x, z + 1)) / 2;
+    const length = Math.hypot(along, 1, across);
+    normals[i * 3] = along / length;
+    normals[i * 3 + 1] = 1 / length;
+    normals[i * 3 + 2] = across / length;
+  }
   data.normals = normals;
   data.applyToMesh(mesh);
-  mesh.convertToFlatShadedMesh();
   const material = new StandardMaterial('backdrop-earth', scene);
   material.diffuseColor = Color3.White();
   material.specularColor = Color3.Black();

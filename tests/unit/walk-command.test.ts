@@ -42,5 +42,7 @@ it('retains the current route when a new walkable destination is across an impas
   expect(world.path).toBe(route);
   expect(world.destination).toBe('simon');
   expect(marker.position.set).not.toHaveBeenCalled();
-  expect(notice).toHaveBeenCalledWith('That path is out of reach. Try the village paths.');
+  expect(notice).toHaveBeenCalledWith(
+    'That place is out of reach. Try nearer ground or choose a place on the map.',
+  );
 });

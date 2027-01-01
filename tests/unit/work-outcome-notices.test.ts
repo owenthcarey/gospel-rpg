@@ -7,10 +7,10 @@ import { arrangedShelter, chosenShelter, preparedSpring } from '../helpers/galil
 
 describe('accepted work outcomes remain available as session messages', () => {
   it.each([
-    ['entry', 'Entry channel turned. Open ends: east / west.'],
-    ['turn', 'Turn channel turned. Open ends: east / south.'],
-    ['north', 'North channel turned. Open ends: east / south.'],
-    ['south', 'South channel turned. Open ends: west / north.'],
+    ['entry', 'The entry channel turned. Open ends: east / west.'],
+    ['turn', 'The bending channel turned. Open ends: east / south.'],
+    ['north', 'The north channel turned. Open ends: east / south.'],
+    ['south', 'The south channel turned. Open ends: west / north.'],
   ] as const)('records the actual open ends after turning the %s channel', (id, text) => {
     const before = at(preparedSpring(), 'channel-' + id);
     const event = { type: 'galilee-turn', id, expected: before.galilee.spring.turns[id] } as const;

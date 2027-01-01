@@ -48,6 +48,11 @@ describe('Stylesheets', () => {
           `:root \\.setting-row input\\[type='range'\\]::${part} \\{[^}]*border-radius: 0;[^}]*var\\(--bevel-raised\\)`,
         ),
       );
-    expect(theme).toMatch(/::-webkit-slider-runnable-track \{[^}]*background: #2b2216/);
+    // The groove is dark, and bronze as far as the knob.
+    expect(theme).toMatch(
+      /::-webkit-slider-runnable-track \{[^}]*background: linear-gradient\(#7d6438[^;]*#2b2216;/,
+    );
+    expect(theme).toMatch(/::-moz-range-track \{[^}]*background: #2b2216/);
+    expect(theme).toMatch(/::-moz-range-progress \{[^}]*background: #7d6438/);
   });
 });

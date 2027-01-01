@@ -1,4 +1,5 @@
 import { newHarbor } from '../game/harbor/types';
+import { ToldError } from '../game/told';
 import { parseHarbor } from './harbor';
 import { harborJournalIds } from '../game/harbor/progress';
 import { parseConnection } from './connection';
@@ -34,8 +35,23 @@ export interface SaveFile {
   savedAt: string;
   state: GameState;
 }
-export class SaveError extends Error {
+export class SaveError extends ToldError {
   override name = 'SaveError';
+}
+/**
+ * A part's own complaint about a save, told to the player as written. Anything else a part
+ * throws over damaged data (a missing field read, say) is still a save that cannot be read.
+ */
+function told<T>(parse: () => T): T {
+  try {
+    return parse();
+  } catch (error) {
+    throw new SaveError(
+      error instanceof Error && error.message.startsWith('This save ')
+        ? error.message
+        : 'This file is not a valid journey save.',
+    );
+  }
 }
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -62,10 +78,14 @@ export function makeSave(state: GameState): SaveFile {
 /** Treat both IndexedDB records and uploaded JSON as untrusted input. */
 export function parseSave(raw: unknown): SaveFile {
   if (!record(raw)) throw new SaveError('This file is not a valid journey save.');
+  // A newer game may shape its save in ways this one cannot read, so its version speaks first.
   if (typeof raw.version === 'number' && raw.version > SAVE_VERSION)
     throw new SaveError(
       'This save is from a newer version of The Way. Update the game before importing it.',
     );
+  // Some other file altogether, rather than a journey whose record is damaged.
+  if (typeof raw.version !== 'number' || !record(raw.state))
+    throw new SaveError('This file is not a valid journey save.');
   if (raw.version === 1 && record(raw.state)) {
     raw = {
       ...raw,
@@ -198,6 +218,10 @@ export function parseSave(raw: unknown): SaveFile {
   } catch {
     throw new SaveError('This save contains inconsistent investigation or bench progress.');
   }
+  // The road and the lake both read where the traveler stands, so a damaged position is named
+  // for what it is before either is asked.
+  if (!record(s.position) || !finite(s.position.x) || !finite(s.position.z))
+    throw new SaveError('This save contains invalid progress or a damaged player position.');
   let road;
   try {
     road = parseRoad(s.road, campaign.roof.stage, raw.region as RegionId, s.position);
@@ -209,15 +233,20 @@ export function parseSave(raw: unknown): SaveFile {
     campaign.roof.stage !== 'complete'
   )
     throw new SaveError('The tracked road story is not available in this save.');
-  const lake = parseLake(s.lake, road.chapter.stage, raw.region as RegionId, s.position);
+  // The lake, the landing, the spring and the way home each word their own complaint for the
+  // player. Thrown bare, it reached them as "Something went wrong. Please try again.", and
+  // trying again with the same file never helps.
+  const lake = told(() =>
+    parseLake(s.lake, road.chapter.stage, raw.region as RegionId, s.position),
+  );
   if (['storm', 'crossing'].includes(String(s.tracking)) && road.chapter.stage !== 'complete')
-    throw new SaveError('The tracked lake story is not available.');
-  const harbor = parseHarbor(s.harbor);
+    throw new SaveError('The tracked lake story is not available in this save.');
+  const harbor = told(() => parseHarbor(s.harbor));
   if (Number(raw.version) < 11 && s.tracking === 'harbor')
     throw new SaveError('This older save contains unknown landing progress.');
-  const galilee = parseGalilee(s.galilee, campaign);
+  const galilee = told(() => parseGalilee(s.galilee, campaign));
   if (['spring', 'shelter'].includes(String(s.tracking)) && campaign.roof.stage !== 'complete')
-    throw new SaveError('The tracked Galilee story is not available.');
+    throw new SaveError('The tracked Galilee story is not available in this save.');
   if (
     !record(s.position) ||
     !finite(s.position.x) ||
@@ -253,16 +282,18 @@ export function parseSave(raw: unknown): SaveFile {
       s.villageStory === 'not-started')
   )
     throw new SaveError('This save contains an invalid village memory.');
-  const connection = parseConnection(s.connection, {
-    ...s,
-    harbor,
-    episode,
-    campaign,
-    life,
-    road,
-    galilee,
-    lake,
-  } as unknown as GameState);
+  const connection = told(() =>
+    parseConnection(s.connection, {
+      ...s,
+      harbor,
+      episode,
+      campaign,
+      life,
+      road,
+      galilee,
+      lake,
+    } as unknown as GameState),
+  );
   const expectedJournal = new Set([
     ...harborJournalIds(harbor),
     ...homeJournalIds(connection.home),

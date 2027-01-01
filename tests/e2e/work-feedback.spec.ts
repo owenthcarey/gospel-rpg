@@ -32,6 +32,8 @@ test('new compact work feedback reveals its result while action and preview cont
   for (const supply of ['mat', 'water', 'screen']) {
     await visit(page, 'rest-supplies');
     await act(page, 'galilee-action', 'shelter-take-' + supply);
+    // A supply in hand ends the work at the rack; nothing is left there but greyed options.
+    await expect(page.getByRole('dialog')).toBeHidden();
     await visit(page, 'rest-' + site);
     await act(page, 'galilee-action', 'shelter-place-' + site + '-' + supply);
   }

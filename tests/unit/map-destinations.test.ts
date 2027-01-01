@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { destinationMarker, storyStarts } from '../../src/ui/interface';
 import { objectiveTarget } from '../../src/game/quest';
+import { activeInteractables } from '../../src/content/region';
 
 const state = parseSave(
   JSON.parse(readFileSync('tests/fixtures/saves/v7-road-investigation.json', 'utf8')),
@@ -24,8 +25,15 @@ describe('The local map’s destinations', () => {
     // The story waiting at the spring channel, and the next stop ringed.
     expect(storyStarts(state).has('spring-source')).toBe(true);
     expect(marker('spring-source', 'place')).toContain('destination-marker place quest');
-    expect(objectiveTarget(state)).not.toBe('spring-source');
-    expect(marker(objectiveTarget(state), 'place')).toContain('destination-marker place target');
+    const next = objectiveTarget(state);
+    expect(next).not.toBe('spring-source');
+    // What the traveler is looking for is ringed only once the last hint has told where it is.
+    expect(marker(next, 'place')).not.toContain('target');
+    const told = structuredClone(state);
+    told.road.trail.hint = 3;
+    expect(destinationMarker({ id: next, kind: 'place' }, told, storyStarts(told))).toContain(
+      'destination-marker place target',
+    );
   });
 
   it('are drawn in the map’s own colours, without the old badge', () => {
@@ -35,5 +43,46 @@ describe('The local map’s destinations', () => {
     expect(readFileSync('src/ui/styles.css', 'utf8')).not.toMatch(
       /\.map-destinations button > \.icon:first-child/,
     );
+  });
+});
+
+/**
+ * Carrying Ruth's pouch, three waiting stories first ask for it to be set back on the shore,
+ * and the map marked that resting place "A story to begin" in blue, as if a story opened there.
+ */
+describe('A carried thing’s resting place', () => {
+  const carrying = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v6-carrying-pouch.json', 'utf8')),
+  ).state;
+
+  it('is not marked as where a story begins', () => {
+    expect(carrying.campaign.carrying).toBe('sewing-pouch');
+    const starts = storyStarts(carrying);
+    expect(starts.has('sewing-rest')).toBe(false);
+    expect(starts.has('ezra')).toBe(true);
+    expect(destinationMarker({ id: 'sewing-rest', kind: 'place' }, carrying, starts)).toBe(
+      '<i class="destination-marker place" aria-hidden="true"></i>',
+    );
+  });
+});
+
+// With the pouch in hand, its empty resting place still asked to be compared.
+describe('Ruth’s pouch’s resting place', () => {
+  it('says what it is once the pouch has left it', () => {
+    const carrying = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v6-carrying-pouch.json', 'utf8')),
+    ).state;
+    const rest = (s: typeof carrying) =>
+      activeInteractables(s).find((p) => p.id === 'sewing-rest')!.role;
+    expect(rest(carrying)).toBe('Where it rested · Set it back to free your hands');
+    const returned = structuredClone(carrying);
+    returned.campaign.carrying = null;
+    returned.life.thread.stage = 'complete';
+    expect(rest(returned)).toBe('Where it rested · Back with Ruth');
+    const waiting = structuredClone(carrying);
+    waiting.campaign.carrying = null;
+    expect(rest(waiting)).toBe('Carry · Bring it back to Ruth');
+    waiting.life.thread.stage = 'searching';
+    expect(rest(waiting)).toBe('Compare · A familiar thread');
   });
 });

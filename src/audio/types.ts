@@ -41,3 +41,11 @@ export type SoundEffect =
   | 'door'
   | 'click';
 export type Soundscape = 'shore' | 'village' | 'room' | 'hearth' | 'country' | 'lake' | 'storm';
+/**
+ * When a Gospel scene times its soundscape to its picture: seconds before the change begins, and
+ * the seconds over which it settles.
+ */
+export interface AmbienceTiming {
+  after: number;
+  over: number;
+}

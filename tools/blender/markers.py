@@ -103,7 +103,10 @@ def standing_stone(name, x, y, width, depth, height, rng, stone, worn, lichen=No
             data.polygons[s].material_index = 1
     if lichen:
         for s in rng.sample(list(range(n, 2 * n)) + top_faces, 3):
-            data.polygons[s].material_index = 2
+            # Never the broad front or back, where it stood as a square patch behind the mark:
+            # there it takes the face beside.
+            beside = s + 1 if s in (n + 1, n + 5) else s
+            data.polygons[beside].material_index = 2
     for poly in data.polygons:
         poly.use_smooth = False
     return o
@@ -131,28 +134,69 @@ def tufts(points, rng, height=.28):
             beam('marker_grass', at, tip, .025, 'mark_grass', 3, .15)
 
 
-def strip(name, a, b, width, face, material):
-    """A flat strip from `a` to `b` lying on a face across y, turned out toward `face`."""
+def clipped(polygon, triangle):
+    """The part of a convex polygon inside a triangle, both as (x, z) points."""
+    (ax, az), (bx, bz), (cx, cz) = triangle
+    if (bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0:
+        triangle = triangle[::-1]
+    for (ax, az), (bx, bz) in zip(triangle, triangle[1:] + triangle[:1]):
+        inside = lambda p: (bx - ax) * (p[1] - az) - (bz - az) * (p[0] - ax)
+        kept = []
+        for p, q in zip(polygon, polygon[1:] + polygon[:1]):
+            dp, dq = inside(p), inside(q)
+            if dp >= 0:
+                kept.append(p)
+            if dp * dq < 0:
+                t = dp / (dp - dq)
+                kept.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        polygon = kept
+        if len(polygon) < 3:
+            return []
+    return polygon
+
+
+def strip(name, stone, a, b, width, face, material):
+    """A strip from `a` to `b`, points (x, z), scratched on the side of a stone that looks toward
+    `face` along y. It is cut where the stone turns and laid on each of its faces, a few
+    millimetres proud: as one flat piece it stood out past the stone's edge into the air."""
     a, b = Vector(a), Vector(b)
-    side = (b - a).cross(Vector((0, 1, 0))).normalized() * width / 2
-    verts = [a - side, b - side, b + side, a + side]
-    quad = (0, 1, 2, 3) if face < 0 else (3, 2, 1, 0)
+    side = (b - a).normalized().yx * width / 2
+    side.x = -side.x
+    outline = [tuple(p) for p in (a - side, b - side, b + side, a + side)]
+    verts, faces = [], []
+    stone.data.calc_loop_triangles()
+    for triangle in stone.data.loop_triangles:
+        corners = [stone.data.vertices[i].co for i in triangle.vertices]
+        normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
+        if normal.y * face < .15:
+            continue
+        shape = clipped(outline, [(p.x, p.z) for p in corners])
+        if not shape:
+            continue
+        start = len(verts)
+        for x, z in shape:
+            y = corners[0].y - ((x - corners[0].x) * normal.x + (z - corners[0].z) * normal.z) / normal.y
+            verts.append((x, y + face * .006, z))
+        order = list(range(start, len(verts)))
+        # The outline runs one way round seen from -y; turned about for the other side.
+        area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(shape, shape[1:] + shape[:1]))
+        faces.append(order if (area > 0) == (face < 0) else order[::-1])
     data = bpy.data.meshes.new(name)
-    data.from_pydata([tuple(v) for v in verts], [], [quad])
+    data.from_pydata(verts, [], faces)
     data.update()
     o = bpy.data.objects.new(name, data)
     STATE['scene'].collection.objects.link(o)
     return finish(o, name, material)
 
 
-def branch_mark(x, y, z, face, material, width=.038, size=1.):
+def branch_mark(stone, x, z, face, material, width=.038, size=1.):
     """A branch scratched on a stone's face, pointing west (-X): a stem with two short arms
-    turned back from its tip, as the road's marks have always been drawn. It lies flat on the
-    face, a few millimetres proud of it."""
-    tip = (x - .14 * size, y, z)
-    strip('branch_mark', (x + .14 * size, y, z), tip, width, face, material)
-    strip('branch_mark', tip, (tip[0] + .1 * size, y, z + .1 * size), width, face, material)
-    strip('branch_mark', tip, (tip[0] + .1 * size, y, z - .1 * size), width, face, material)
+    turned back from its tip, as the road's marks have always been drawn. It follows the
+    stone round where that turns."""
+    tip = (x - .14 * size, z)
+    strip('branch_mark', stone, (x + .14 * size, z), tip, width, face, material)
+    strip('branch_mark', stone, tip, (tip[0] + .1 * size, z + .1 * size), width, face, material)
+    strip('branch_mark', stone, tip, (tip[0] + .1 * size, z - .1 * size), width, face, material)
 
 
 def terrace_marker():
@@ -160,14 +204,13 @@ def terrace_marker():
     both its faces, pointing west along the terrace. Within the first pair's footprint, .92 by
     .4, and its heights, .85 and .66."""
     rng = random.Random(4207)
-    standing_stone('paired_pale_stone', -.29, 0, .42, .36, .85, rng, 'mark_lime', 'mark_lime_worn',
+    stone = standing_stone('paired_pale_stone', -.29, 0, .42, .36, .85, rng, 'mark_lime', 'mark_lime_worn',
                    'mark_lichen', lean=-.03)
     standing_stone('paired_pale_stone', .29, .01, .4, .34, .66, rng, 'mark_lime_worn', 'mark_lime',
                    'mark_lichen', lean=.04)
     # The first marks' place: centred .28 along the west stone at .55 high, on both faces.
-    # The faces narrow toward the top: at the mark's height they stand .167 out from the middle.
     for face in (-1, 1):
-        branch_mark(-.28, face * .174, .55, face, 'mark_cut')
+        branch_mark(stone, -.28, .55, face, 'mark_cut')
     for at, size in (((-.58, -.12, .04), (.1, .08, .07)), ((.56, .14, .03), (.08, .07, .06))):
         pebble(at, size, 'mark_lime_worn', rng)
     tufts([(-.5, .2), (.02, .2), (.5, -.18)], rng)
@@ -200,12 +243,14 @@ def spring_marker():
         bpy.ops.object.select_all(action='DESELECT')
         o.select_set(True)
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
-    # The dark stone stands behind the spring (+Y, the side away from the game's camera).
-    standing_stone('single_dark_stone', 0, .32, .55, .28, 1.03, rng, 'mark_basalt', 'mark_basalt_worn',
+    # The dark stone stands behind the spring (+Y). The game's loader turns x about, so the
+    # road's layout turns both props half round: the branch then points west and the water
+    # lies on the camera's side.
+    stone = standing_stone('single_dark_stone', 0, .32, .55, .28, 1.03, rng, 'mark_basalt', 'mark_basalt_worn',
                    'mark_lichen', lean=.02)
     # Scratched pale into the dark stone on both its faces, where the first marks were.
-    for face, y in ((-1, .32 - .136), (1, .32 + .136)):
-        branch_mark(-.01, y, .70, face, 'mark_cut_pale', .036, 1.2)
+    for face in (-1, 1):
+        branch_mark(stone, -.01, .70, face, 'mark_cut_pale', .036, 1.2)
     tufts([(-.42, .42), (.44, .4), (.52, -.5), (-.5, -.48), (.12, .55)], rng, .24)
 
 

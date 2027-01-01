@@ -26,11 +26,13 @@ SIZE = 64
 # the same physical silhouette; the filled icon adds water inside its dark rim.
 SPRITES = [
     ('net', 'net_folded', (1.4, -2.0, 4.5)),
-    ('bread', 'bread_bundle', (1.5, -3.0, 3.7)),
+    # From higher up, so the loaves and the knot read at slot size rather than a cloth rim.
+    ('bread', 'bread_bundle', (0.8, -2.2, 4.2)),
     ('empty-basket', 'basket_empty', (2.0, -3.0, 2.6)),
     ('bread-basket', 'bread_basket', (2.0, -3.0, 2.6)),
-    ('jug', 'jug', (1.2, -4.0, 2.0)),
-    ('water-jug', 'jug', (1.2, -4.0, 2.0)),
+    # From high enough to see into the mouth: dark when empty, water when filled.
+    ('jug', 'jug', (1.2, -3.0, 3.4)),
+    ('water-jug', 'jug', (1.2, -3.0, 3.4)),
     ('cart-handle', 'cart_handle', (1.5, -2.0, 4.2)),
     ('sewing-pouch', 'sewing_pouch', (1.4, -3.8, 2.5)),
     ('lashing-cord', 'lashing_cord', (1.4, -2.0, 4.3)),
@@ -107,9 +109,9 @@ def classic_edge(path):
         width, height = image.size
         pixels = np.array(image.pixels[:], dtype=np.float32).reshape(height, width, 4)
         solid = pixels[..., 3] >= .5
-        # Un-premultiply soft edges before making them opaque.
-        alpha = np.where(solid, np.maximum(pixels[..., 3], 1e-4), 1)[..., None]
-        pixels[..., :3] = np.where(solid[..., None], np.clip(pixels[..., :3] / alpha, 0, 1), 0)
+        # A soft edge keeps its own colour: the file holds it whole, not scaled by its alpha.
+        # Divided by that alpha again, edges came out as a rim of bright specks.
+        pixels[..., :3] = np.where(solid[..., None], pixels[..., :3], 0)
         pixels[..., 3] = solid
         grown = solid.copy()
         grown[1:, :] |= solid[:-1, :]
@@ -154,7 +156,7 @@ def run(names=None):
         settings = scene.render.image_settings
         settings.file_format = enum_value(settings, 'file_format', 'WEBP')
         settings.color_mode = enum_value(settings, 'color_mode', 'RGBA')
-        settings.quality = 96
+        settings.quality = 100
         scene.view_settings.view_transform = enum_value(scene.view_settings, 'view_transform', 'Standard')
         scene.world = bpy.data.worlds.new('Item sprite ambient')
         scene.world.use_nodes = True
@@ -177,12 +179,6 @@ def run(names=None):
             light.location = position
             light.rotation_euler = (-light.location).to_track_quat('-Z', 'Y').to_euler()
 
-        outline = bpy.data.materials.new('Item sprite dark edge')
-        outline.use_nodes = True
-        shader = next(node for node in outline.node_tree.nodes if node.type == 'BSDF_PRINCIPLED')
-        shader.inputs['Base Color'].default_value = (.018, .016, .012, 1)
-        shader.inputs['Roughness'].default_value = 1
-
         for index, (name, model, view) in enumerate(SPRITES):
             if names and name not in names:
                 continue
@@ -191,7 +187,8 @@ def run(names=None):
             bpy.ops.import_scene.gltf(filepath=str(source))
             imported = set(scene.objects) - before
             meshes = [obj for obj in imported if obj.type == 'MESH']
-            water = filled_jug_surface(meshes) if name == 'water-jug' else None
+            if name == 'water-jug':
+                filled_jug_surface(meshes)
             points = [obj.matrix_world @ vertex.co for obj in meshes for vertex in obj.data.vertices]
             minimum = Vector(tuple(min(point[i] for point in points) for i in range(3)))
             maximum = Vector(tuple(max(point[i] for point in points) for i in range(3)))
@@ -214,35 +211,15 @@ def run(names=None):
             camera.rotation_euler = rotation.to_euler()
             camera_data.ortho_scale = max(x1 - x0, y1 - y0) * 1.16
 
-            rims = []
-            for obj in meshes:
-                rim = obj.copy()
-                rim.data = obj.data.copy()
-                if water:
-                    # The enlarged silhouette's closed cap would cover the
-                    # water. Keep its side rim while opening only that cap.
-                    vertices = [tuple(v.co) for v in obj.data.vertices]
-                    faces = [tuple(p.vertices) for p in obj.data.polygons
-                             if obj.data.materials[p.material_index] != water]
-                    rim.data.clear_geometry()
-                    rim.data.from_pydata(vertices, [], faces)
-                    rim.data.update()
-                rim.name = name + ' silhouette edge'
-                scene.collection.objects.link(rim)
-                rim.parent = None
-                rim.matrix_world = Matrix.Translation(-direction * .075) @ Matrix.Scale(1.045, 4) @ obj.matrix_world
-                rim.data.materials.clear()
-                rim.data.materials.append(outline)
-                for face in rim.data.polygons:
-                    face.material_index = 0
-                rims.append(rim)
             scene.render.filepath = str(OUT / (name + '.webp'))
             bpy.ops.render.render(write_still=True, scene=scene.name)
+            # The one outline. A blackened, enlarged copy of the item stood behind it as well
+            # once, and came through its sides as black patches.
             classic_edge(OUT / (name + '.webp'))
             rendered.append({'id': name, 'model': model, 'bytes': (OUT / (name + '.webp')).stat().st_size,
                              'sourceSha256': hashlib.sha256(source.read_bytes()).hexdigest()})
             # Keep the full recipe workshop while only the current item renders.
-            for obj in [*imported, *rims]:
+            for obj in imported:
                 obj.hide_render = True
                 if obj.parent is None:
                     obj.location.x += index * 3

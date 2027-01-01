@@ -40,7 +40,10 @@ beforeAll(async () => {
   engine.getCaps().maxVertexUniformVectors = 1024;
   scene = new Scene(engine);
   library = new AssetLibrary(scene);
-  await library.load(['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart'], () => {});
+  await library.load(
+    ['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart', 'cart_handle'],
+    () => {},
+  );
 });
 afterAll(() => {
   library.dispose();
@@ -113,6 +116,11 @@ function wait(f: Fixture) {
 function moving(f: Fixture, gap: number) {
   const before = f.activity.position()!;
   f.tick(f.atGap(gap));
+  // Standing the wrong way about for it, he turns to his way first, and only then takes it.
+  for (let i = 0; i < 40 && f.actor.playback.clip === 'Idle'; i++) {
+    expect(f.activity.position()).toEqual(before);
+    f.tick(f.atGap(gap));
+  }
   expect(distance(before, f.activity.position()!)).toBeGreaterThan(0);
   expect(f.actor.playback.clip).toBe('Walk');
 }
@@ -295,7 +303,8 @@ it('makes the same physical wait/restart decisions with reduced motion and holds
     normal = fixture(state),
     reduced = fixture(state, true);
   try {
-    for (const gap of [4.9, 5, 4.99, 4.5, 4.49, 4.99, 5]) {
+    const goesOn = Array.from({ length: 14 }, () => 4.49);
+    for (const gap of [4.9, 5, 4.99, 4.5, ...goesOn, 4.99, 5]) {
       normal.tick(normal.atGap(gap));
       reduced.tick(reduced.atGap(gap));
       expect(reduced.activity.position()).toEqual(normal.activity.position());
@@ -380,8 +389,26 @@ it('keeps Road Neri’s outer limit, restart band and explicit approach stop', (
     road.tick(0.05, { x: before.x + 4.99, z: before.z });
     expect(road.position()).toEqual(before);
     expect(actor.playback.clip).toBe('Idle');
-    road.tick(0.05, { x: before.x + 4.49, z: before.z });
-    expect(distance(road.position()!, before)).toBeGreaterThan(0);
+    // Caught up with, he turns to his way before he takes it, and never walks against it: he
+    // set off at once, sideways or backward until he had come round.
+    // The way goes east and south from here; the traveler is behind him.
+    const behind = (at: Point, gap: number) => ({
+      x: at.x - gap * Math.SQRT1_2,
+      z: at.z + gap * Math.SQRT1_2,
+    });
+    for (let i = 0; i < 40; i++) road.tick(0.05, behind(before, 4.6));
+    expect(road.position()).toEqual(before);
+    for (let i = 0, last = before; i < 20; i++) {
+      scene.incrementRenderId();
+      road.tick(0.05, behind(last, 4.49));
+      const now = road.position()!;
+      if (distance(now, last) > 0.001) {
+        const way = Math.PI + Math.atan2(now.x - last.x, now.z - last.z);
+        expect(Math.cos(way - actor.root.rotation.y), `frame ${i}`).toBeGreaterThan(0.75);
+      }
+      last = now;
+    }
+    expect(distance(road.position()!, before)).toBeGreaterThan(0.3);
     const after = road.position()!;
     road.tick(0.05, after, true);
     expect(road.position()).toEqual(after);

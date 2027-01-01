@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { modelVertices } from '../helpers/glb';
+import { modelParts, modelVertices } from '../helpers/glb';
 
 const doorway = modelVertices('doorway');
 const basalt = (v: (typeof doorway)[number]) => v.color[0] < 0.4 && v.color[2] > v.color[0] * 0.8;
@@ -33,6 +33,13 @@ describe('The doorway is a gateway dressed in basalt under a lintel of poles', (
     const ends = doorway.filter((v) => wood(v) && Math.abs(v.x) > 1.5);
     expect(ends.length).toBeGreaterThan(0);
     for (const v of ends) expect(v.y).toBeGreaterThan(2.2);
+  });
+
+  it('carries all that spans the opening in a part of its own, to put away with a cut wall', () => {
+    const parts = modelParts('doorway');
+    expect([...parts.keys()].sort()).toEqual(['doorway', 'doorway_head']);
+    for (const v of parts.get('doorway_head')!) expect(v.y).toBeGreaterThan(2.3);
+    expect(parts.get('doorway')!.every((v) => Math.abs(v.x) >= 0.7 - 1e-6)).toBe(true);
   });
 
   it('is built by the walls kit', () => {

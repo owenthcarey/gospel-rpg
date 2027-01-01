@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
@@ -9,6 +9,7 @@ import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { World } from '../../src/scene/world';
 import { WalkGrid } from '../../src/game/pathfinding';
+import { RUN_SPEED, WALK_ROUND, footfalls } from '../../src/game/run';
 import { newGame } from '../../src/game/types';
 import { ACTOR_ASSETS } from '../../src/content/assets';
 import type { ActorClip } from '../../src/content/assets';
@@ -64,7 +65,49 @@ function trace(actor: Actor, clip: ActorClip, steps = 12) {
 }
 const range = (values: number[]) => Math.max(...values) - Math.min(...values);
 
-it('keeps walking and carrying cadence proportional to actual movement', () => {
+/**
+ * The walk was played in plain proportion to the traveler's own brisk pace, so a neighbor out for
+ * a stroll took four seconds over a stride, legs in slow motion and feet sliding under them.
+ */
+it('takes strides that match the ground at a stroll, and springs from step to step at a run', () => {
+  for (const name of ['villager', 'hannah', 'simon', 'jesus', 'traveler'] as const) {
+    const actor = new Actor(library.instantiate(name, 'stroll-' + name));
+    const facing = Matrix.Invert(actor.root.computeWorldMatrix(true));
+    /** Meters walked in one round of the clip, from how long that takes at this speed. */
+    const covers = (speed: number) => {
+      actor.setStrideSpeed(speed);
+      actor.setClip('Idle');
+      actor.sample('Walk', 0);
+      const { from, to } = actor.model.animations.find((g) => /Walk$/.test(g.name))!;
+      const first = actor.playback.frame;
+      actor.sample('Walk', 0.02);
+      const rounds = (actor.playback.frame - first) / (to - from);
+      return (speed * 0.02) / rounds;
+    };
+    // How far one foot reaches from its foremost to its hindmost, along the way he goes.
+    const reach = range(
+      Array.from({ length: 24 }, (_, i) => {
+        actor.sampleAt('Walk', i / 24);
+        const foot = posedLowerVertices(actor.root).filter(
+          (p) => Vector3.TransformCoordinates(p, facing).x > 0,
+        );
+        return centre(foot.map((p) => Vector3.TransformCoordinates(p, facing))).z;
+      }),
+    );
+    expect(reach, name).toBeGreaterThan(0.4);
+    for (const speed of [0.4, 0.66, 1, 1.3]) {
+      expect(covers(speed), `${name} at ${speed}`).toBeGreaterThan(reach * 1.6);
+      expect(covers(speed), `${name} at ${speed}`).toBeLessThan(reach * 2.6);
+    }
+    // The traveler's own pace is as it was drawn, and nobody hurrying takes slower strides.
+    expect(covers(3.25), name).toBeCloseTo(2.7, 1);
+    const rates = [0.5, 1, 1.35, 1.65, 2, 2.6, 3.25, 5].map((speed) => speed / covers(speed));
+    for (let i = 1; i < rates.length; i++) expect(rates[i]!).toBeGreaterThan(rates[i - 1]!);
+    actor.dispose();
+  }
+});
+
+it('keeps walking and carrying at a pace set by actual movement', () => {
   for (const clip of ['Walk', 'Carry', 'MatCarry'] as const) {
     const actor = new Actor(library.instantiate('traveler', 'pace-' + clip));
     actor.setStrideSpeed(3.25);
@@ -72,15 +115,108 @@ it('keeps walking and carrying cadence proportional to actual movement', () => {
     const first = actor.playback.frame;
     actor.sample(clip, 0.1);
     const full = actor.playback.frame - first;
+    // At half the speed, more than half as many strides: they are shorter ones.
     actor.setStrideSpeed(1.625);
     actor.sample(clip, 0.1);
     const half = actor.playback.frame - first - full;
-    expect(half).toBeCloseTo(full / 2, 5);
+    expect(half).toBeGreaterThan(full / 2);
+    expect(half).toBeLessThan(full);
     actor.setStrideSpeed(0);
     const stopped = actor.playback.frame;
     actor.sample(clip, 0.1);
     expect(actor.playback.frame).toBe(stopped);
     actor.dispose();
+  }
+});
+
+/**
+ * Greeted from behind, a neighbor went a tenth of the way round in his first frame, both feet
+ * turning under him like a figure on a stand.
+ */
+it('comes round to someone behind without a jerk, one foot after the other', () => {
+  for (const name of ['villager', 'hannah', 'simon', 'traveler'] as const) {
+    const actor = new Actor(library.instantiate(name, 'round-' + name), true);
+    const soles = () => {
+      const into = Matrix.Invert(actor.root.computeWorldMatrix(true));
+      const feet = posedLowerVertices(actor.root).map((p) => Vector3.TransformCoordinates(p, into));
+      return [-1, 1].map((side) =>
+        Math.min(...feet.filter((p) => p.x * side > 0.01).map((p) => p.y)),
+      );
+    };
+    actor.sample('Idle', 0.5);
+    const stood = soles();
+    const from = actor.root.rotation.y;
+    const lifted = [0, 0];
+    let was = 0,
+      took = 0;
+    for (let i = 0; i < 90; i++) {
+      const before = actor.root.rotation.y;
+      // Behind him and a little to one side.
+      actor.turnTo({ x: 0.4, z: 3 }, 1 / 60, 5);
+      actor.sample('Idle', 1 / 60);
+      const rate = Math.abs(actor.root.rotation.y - before) * 60;
+      expect(rate - was, `${name}, frame ${i}`).toBeLessThan(0.6);
+      if (rate > 0.01) took = (i + 1) / 60;
+      was = rate;
+      const up = soles().map((y, side) => y - stood[side]!);
+      up.forEach((y, side) => (lifted[side] = Math.max(lifted[side]!, y)));
+      expect(Math.min(...up), `${name} keeps a foot down, frame ${i}`).toBeLessThan(0.01);
+    }
+    expect(Math.abs(actor.root.rotation.y - from), name).toBeGreaterThan(2);
+    expect(took, name).toBeGreaterThan(0.6);
+    expect(took, name).toBeLessThan(1.4);
+    for (const y of lifted) expect(y, name).toBeGreaterThan(0.02);
+    // Come round, he stands on both as he did.
+    soles().forEach((y, side) => expect(y, name).toBeCloseTo(stood[side]!, 2));
+    actor.dispose();
+  }
+});
+
+it('sounds a step as each foot lands, strolling, walking and running, moving or held still', () => {
+  const { world, actor, dispose } = actionWorld();
+  const legs = ['left', 'right'].map((side) => actor.model.socket('leg_' + side));
+  const spread = () => {
+    actor.root.computeWorldMatrix(true);
+    const [left, right] = legs.map((leg) => {
+      leg.computeWorldMatrix(true);
+      return leg.getAbsolutePosition().z;
+    });
+    return Math.abs(left! - right!);
+  };
+  try {
+    actor.cancelAction();
+    let landed = 0;
+    world.callbacks.stepped = () => landed++;
+    const counted: number[] = [];
+    for (const speed of [1.35, 3.25, 3.25 * RUN_SPEED]) {
+      world.poseTraveler(false, 1, 0);
+      const at: number[] = [];
+      let widest = 0;
+      landed = 0;
+      for (let i = 0; i < 20 * 120; i++) {
+        const before = landed;
+        world.poseTraveler(true, 1 / 120, speed);
+        const reach = spread();
+        // The first steps blend out of standing.
+        if (i > 120) widest = Math.max(widest, reach);
+        if (i > 120 && landed > before) at.push(reach);
+      }
+      for (const reach of at) expect(reach / widest, `${speed} m/s`).toBeGreaterThan(0.95);
+      counted.push(landed);
+      // With motion held still the ground is still walked, and heard to be.
+      world.reducedMotion = true;
+      world.poseTraveler(false, 1, 0);
+      landed = 0;
+      for (let i = 0; i < 20 * 120; i++) world.poseTraveler(true, 1 / 120, speed);
+      expect(landed).toBe(counted.at(-1));
+      world.reducedMotion = false;
+    }
+    // Twice in a round of the walk, however fast that goes round.
+    expect(counted).toEqual([40, 48, 82]);
+    expect(actor.clipDuration('Walk')).toBeCloseTo(WALK_ROUND, 5);
+    expect(actor.clipDuration('Carry')).toBeCloseTo(WALK_ROUND, 5);
+  } finally {
+    dispose();
   }
 });
 
@@ -296,6 +432,27 @@ it.each(['stationary', 'blocked', 'paused', 'seated'] as const)(
   },
 );
 
+it('is heard to walk round to a bench, sit as the seat is reached, and walk back', () => {
+  const { world, actor, dispose } = actionWorld();
+  try {
+    const heard: string[] = [];
+    world.callbacks.stepped = () => heard.push(actor.playback.clip);
+    world.callbacks.seated = () => heard.push('seated');
+    world.destinations = [{ id: 'bench', x: 0.3, z: 3 }];
+    expect(world.performInteraction('Repair')).toBe(false);
+    expect(world.performInteraction('SitDown', 'bench')).toBe(true);
+    const { length } = world.seatedAction;
+    for (let i = 0; i < 60 * 20 && world.seatedAction; i++) world.simulate(1 / 60);
+    expect(world.seatedAction).toBeUndefined();
+    const steps = footfalls(length / BENCH_WALK_SPEED);
+    expect(steps).toBeGreaterThan(1);
+    const walk = Array<string>(steps).fill('Walk');
+    expect(heard).toEqual([...walk, 'seated', ...walk]);
+  } finally {
+    dispose();
+  }
+});
+
 /** Keep the same physical nose vertices as the traveler turns and the imported skin moves. */
 function trackFaceDirection(actor: Actor): () => Vector3 {
   actor.sampleAt('Idle', 0);
@@ -445,3 +602,83 @@ it.each(ACTOR_ASSETS)('%s walks with a bob and breathes at rest', (id) => {
   expect(range(idle.map((s) => s.floor)), 'planted feet').toBeLessThan(0.01);
   actor.root.dispose();
 });
+
+/**
+ * The body and head bones point up and the limbs down, so one sign turns them opposite ways.
+ * Written as though they matched, the bow arched backward with the face to the sky, the greeting
+ * leaned away, and stooping to pick something up leaned back as the hands reached forward. Bent
+ * at the waist, a skirt carried with the torso also swung its hem out behind and bared the legs.
+ */
+it('bows, greets and stoops toward what is in front, the skirt hanging from the waist', () => {
+  const actor = new Actor(library.instantiate('traveler', 'lean'));
+  const at = (clip: ActorClip, phase: number, joint: string) => {
+    actor.sampleAt(clip, phase);
+    return centre(posedVertices(actor.root, joint));
+  };
+  // The traveler's front, as the hands reach toward something to pick up.
+  const hand = at('PickUp', 0.5, 'forearm_right').subtract(at('PickUp', 0, 'forearm_right'));
+  const front = new Vector3(hand.x, 0, hand.z).normalize();
+  // Measured from standing upright, as the bow begins; some clips hold their lean throughout.
+  const lean = (clip: ActorClip, phase: number, joint = 'head') =>
+    Vector3.Dot(at(clip, phase, joint).subtract(at('Bow', 0, joint)), front);
+  expect(lean('Bow', 0.5)).toBeGreaterThan(0.3);
+  expect(lean('Greet', 0.35)).toBeGreaterThan(0.05);
+  for (const clip of ['PickUp', 'PutDown', 'Repair'] as const)
+    expect(lean(clip, 0.5), clip).toBeGreaterThan(0.15);
+  for (const clip of ['Use', 'Kneel', 'Listen'] as const)
+    expect(lean(clip, 0.5), clip).toBeGreaterThan(0.02);
+  // A walker leans a touch into the stride, never back from it.
+  for (const phase of [0, 0.25, 0.5, 0.75]) expect(lean('Walk', phase)).toBeGreaterThan(0.01);
+  // A thinking head drops its chin to the hand; a cheering one lifts to look up.
+  expect(lean('Think', 0.5)).toBeGreaterThan(0.005);
+  expect(lean('Cheer', 0.4)).toBeLessThan(-0.005);
+  // Through the deepest of the bow the hem stays about where it hung.
+  expect(Math.abs(lean('Bow', 0.5, 'seat_hem'))).toBeLessThan(0.08);
+  // And as a hauler leans back on a rope, it hangs over the sandals rather than lifting off them.
+  expect(Math.abs(lean('Haul', 0.25, 'seat_hem'))).toBeLessThan(0.04);
+  actor.dispose();
+});
+
+/**
+ * Everyone seated or kneeling was as still as the bench: the company at the courtyard table, those
+ * resting by the road, and all four in the boats through scene after scene.
+ */
+it('has those who sit and kneel breathe and look about, and never drift from the pose', () => {
+  for (const [name, clip] of [
+    ['villager', 'BenchSit'],
+    ['jesus', 'Sit'],
+    ['simon', 'Kneel'],
+  ] as const) {
+    const actor = new Actor(library.instantiate(name, 'breathing-' + clip), true);
+    actor.setClip(clip);
+    actor.settle();
+    const at = (joint: 'head' | 'foot') =>
+      centre(joint === 'head' ? posedVertices(actor.root, 'head') : posedLowerVertices(actor.root));
+    actor.sample(clip, 0, true);
+    const drawn = at('head'),
+      feet = at('foot');
+    let furthest = 0,
+      last = drawn;
+    for (let i = 0; i < 60 * 30; i++) {
+      actor.sample(clip, 1 / 60);
+      const now = at('head');
+      furthest = Math.max(furthest, Vector3.Distance(now, drawn));
+      expect(Vector3.Distance(now, last)).toBeLessThan(0.002);
+      expect(Vector3.Distance(at('foot'), feet)).toBeLessThan(0.01);
+      last = now;
+    }
+    expect(furthest, clip).toBeGreaterThan(0.004);
+    expect(furthest, clip).toBeLessThan(0.03);
+    // With motion reduced they hold the pose itself.
+    actor.sample(clip, 0.5, true);
+    expect(Vector3.Distance(at('head'), drawn)).toBeLessThan(1e-6);
+    // Nobody is seen to breathe on his bier.
+    actor.setClip('Recline');
+    actor.settle();
+    actor.sample('Recline', 0.4);
+    const lies = at('head');
+    actor.sample('Recline', 0.4);
+    expect(Vector3.Distance(at('head'), lies)).toBeLessThan(1e-6);
+    actor.dispose();
+  }
+}, 60_000);

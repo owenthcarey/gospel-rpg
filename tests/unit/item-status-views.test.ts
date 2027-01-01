@@ -34,8 +34,12 @@ const commands = (html: string) =>
 describe('earned supplies stay consistent across reading views', () => {
   it.each([
     ['v6-carrying-pouch.json', 'ruth', 'Return the pouch to Ruth'],
-    ['v5-carrying-water.json', 'courtyard-table', 'Set what you carry'],
-    ['v8-supply-on-the-road.json', 'rest-shade', 'Place what you carry'],
+    ['v5-carrying-water.json', 'courtyard-table', 'Set the filled jug on the courtyard table.'],
+    [
+      'v8-supply-on-the-road.json',
+      'rest-shade',
+      'Place the folding reed screen at the olive shade.',
+    ],
   ])(
     'keeps the carried item’s next stop when tracking another story for %s',
     (file, target, text) => {
@@ -48,6 +52,20 @@ describe('earned supplies stay consistent across reading views', () => {
       expect(state).toEqual(before);
     },
   );
+
+  // The journal's overview and recap offered only the way back, so Ruth's pouch read as a thing
+  // to put down while its own story asked for it to be carried to her.
+  it('leads every reading view with where the carried thing is going', () => {
+    const state = fixture('v6-carrying-pouch.json');
+    for (const view of [carriedView(state), journeyOverview(state), recap(state)]) {
+      expect(nextTarget(view)).toBe('ruth');
+      expect(view).toContain('Return the pouch to Ruth in the courtyard.');
+      expect(view.indexOf('Find the next stop')).toBeLessThan(
+        view.indexOf('Find the return point'),
+      );
+      expect(returnTarget(view)).toBe('sewing-rest');
+    }
+  });
 
   it('offers only the return point when the carried item’s story is complete', () => {
     const state = fixture('v8-supply-on-the-road.json');
@@ -73,18 +91,46 @@ describe('earned supplies stay consistent across reading views', () => {
       const headings = [
         satchel.match(/<span class="eyebrow">([^<]+)<\/span>/)![1]!.toLowerCase(),
         overview.match(/<aside class="overview-notice"><h4>([^<]+)<\/h4>/)![1]!.toLowerCase(),
-        journey.match(/<article><h4>([^<]+)<\/h4><p>To free your hands,/)![1]!.toLowerCase(),
+        journey
+          .match(
+            /<article><h4>([^<]+)<\/h4>(?:(?!<\/article>)[^])*?(?:To free your hands,|Once ashore,)/,
+          )![1]!
+          .toLowerCase(),
       ];
       expect(headings).toEqual(Array(3).fill(status!.toLowerCase()));
       // Its name heads the satchel's card as a title, and runs on lowercase in the sentences.
       expect(satchel).toContain('<h3>Folding reed screen</h3>');
       for (const view of [satchel, overview, journey]) {
-        expect(view).toContain('return the folding reed screen to the farm supplies rack.');
+        expect(view).toContain(
+          region === 'galilee-water'
+            ? 'Once ashore, return the folding reed screen to the farm supplies rack.'
+            : 'To free your hands, return the folding reed screen to the farm supplies rack.',
+        );
         expect(returnTarget(view)).toBe('rest-supplies');
       }
       expect(state).toEqual(before);
     },
   );
+
+  it.each([
+    ['v5-carrying-water.json', 'In your hands: Filled jug. Set the filled jug on the courtyard'],
+    [
+      'v9-afloat-with-supply.json',
+      'Stowed aboard: Folding reed screen. Place the folding reed screen at',
+    ],
+  ])('tells the title card what is held and where it goes for %s', (file, words) => {
+    expect(recap(fixture(file), true)).toContain(words);
+  });
+
+  it('keeps a memory’s reference beside it in both recaps', () => {
+    const state = fixture('v9-storm-waking.json');
+    for (const compact of [true, false])
+      expect(recap(state, compact)).toMatch(
+        /already filled\.<\/p><span class="reference-tag">Scripture · WEB · Mark 4:37<\/span>/,
+      );
+    // A traveler's own memory is nobody's scripture and carries no such line.
+    expect(recap(fixture('v5-carrying-water.json'))).not.toContain('reference-tag');
+  });
 
   it('locates the placed mat at its authored site while the alternative keeps relocation blocked', () => {
     const state = fixture('v8-resting-place-unfinished.json');
@@ -100,8 +146,9 @@ describe('earned supplies stay consistent across reading views', () => {
         expect(workStatus(work, supply)).toBe(inspectionStatus(inspection, supply));
       if (site === 'shade') expect(inspectionStatus(inspection, 'mat')).toBe('Placed here');
       else {
-        expect(inspectionStatus(inspection, 'mat')).toContain(selectedTitle);
-        expect(inspectionStatus(inspection, 'mat')).not.toBe('At the rack');
+        // Beside "At the rack" it read "Placed at: The olive shade", capital and all.
+        expect(selectedTitle).toBe('The olive shade');
+        expect(inspectionStatus(inspection, 'mat')).toBe('At the olive shade');
         expect(
           commands(work).some(({ id, disabled }) => id === 'shelter-choose-breeze' && !disabled),
         ).toBe(false);
@@ -144,7 +191,7 @@ describe('context held names follow earned item state', () => {
       const emptyLocal = at(empty, 'water-point');
       const emptyBefore = structuredClone(emptyLocal);
       const emptyBody = contextView('water-point', emptyLocal)!.body;
-      expect(heldName(emptyBody)).toBe('empty jug');
+      expect(heldName(emptyBody)).toBe('Empty jug');
       expect(emptyBody).toContain('data-action="campaign-action" data-value="fill-jug"');
       expect(actionAllowed(emptyLocal, 'fill-jug')).toBe(true);
       expect(emptyLocal).toEqual(emptyBefore);
@@ -154,7 +201,7 @@ describe('context held names follow earned item state', () => {
       expect(filled.campaign.table).toEqual(preparing.campaign.table);
       const filledBefore = structuredClone(filled);
       const filledBody = contextView('water-point', filled)!.body;
-      expect(heldName(filledBody)).toBe('filled jug');
+      expect(heldName(filledBody)).toBe('Filled jug');
       expect(filledBody).not.toContain('data-action="campaign-action" data-value="fill-jug"');
       expect(actionAllowed(filled, 'fill-jug')).toBe(false);
       expect(carriedView(filled)).toContain('<h3>Filled jug</h3>');
@@ -164,7 +211,7 @@ describe('context held names follow earned item state', () => {
       const tableLocal = at(filled, location + '-table');
       const tableBefore = structuredClone(tableLocal);
       const tableBody = contextView(location + '-table', tableLocal)!.body;
-      expect(heldName(tableBody)).toBe('filled jug');
+      expect(heldName(tableBody)).toBe('Filled jug');
       expect(tableBody).toContain(
         'data-action="campaign-action" data-value="place-water-' + location + '"',
       );
@@ -199,7 +246,7 @@ describe('context held names follow earned item state', () => {
       expect(returned).toEqual(returnedBefore);
       const borrowedAgain = action(returned, 'take-jug');
       expect(borrowedAgain.campaign.carrying).toBe('empty-jug');
-      expect(heldName(contextView('jug-shelf', borrowedAgain)!.body)).toBe('empty jug');
+      expect(heldName(contextView('jug-shelf', borrowedAgain)!.body)).toBe('Empty jug');
     },
   );
 

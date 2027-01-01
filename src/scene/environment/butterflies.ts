@@ -43,10 +43,15 @@ export function butterflyHomes(
   return homes;
 }
 
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
 const smooth = (t: number) => {
-  const c = Math.max(0, Math.min(1, t));
+  const c = clamp(t);
   return c * c * (3 - 2 * c);
 };
+
+/** The share of a cycle it has flown when it starts down, and the share it takes to land. */
+const LANDS = 0.58;
+const EASES = 0.12;
 
 export interface ButterflyPose {
   /** Offset from its flower, and height above the ground there. */
@@ -71,14 +76,30 @@ export function butterflyPose(i: number, time: number, still = false): Butterfly
   const cycle = 13 + ((i * 37) % 7);
   const turn = (time + i * 4.1) / cycle;
   const phase = turn - Math.floor(turn);
-  // It sits for the last part of each cycle, easing down onto the flower and up off it.
-  const settled = smooth((phase - 0.7) / 0.06) - smooth((phase - 0.94) / 0.06);
-  // The wandering stops while it sits, so it leaves the way it was heading.
-  const t = (Math.floor(turn) * 0.7 + Math.min(phase, 0.7)) * cycle;
-  const fx = 0.9 * Math.sin(t * 0.83 + a) + 0.45 * Math.sin(t * 2.1 + 2 * a);
-  const fz = 0.9 * Math.cos(t * 0.71 + 1.7 * a) + 0.45 * Math.sin(t * 1.9 + a);
-  const vx = 0.9 * 0.83 * Math.cos(t * 0.83 + a) + 0.45 * 2.1 * Math.cos(t * 2.1 + 2 * a);
-  const vz = -0.9 * 0.71 * Math.sin(t * 0.71 + 1.7 * a) + 0.45 * 1.9 * Math.cos(t * 1.9 + a);
+  // It sits for a while in each cycle, easing down onto the flower and up off it.
+  const down = clamp((phase - LANDS) / EASES),
+    up = clamp((phase - 1 + EASES) / EASES);
+  const settled = smooth(down) - smooth(up);
+  // Its wandering slows to nothing as it comes down, and takes up again as it leaves.
+  const goes = 1 - down + up,
+    wandered = Math.min(phase, LANDS) + EASES * (down - (down * down) / 2 + (up * up) / 2);
+  const t = (Math.floor(turn) * (LANDS + EASES) + wandered) * cycle;
+  // It rounds its flower, this way or that, and flutters to either side of that as it goes: less
+  // quickly than it goes round, so that it is never left hanging and whipped about.
+  const spin = i % 2 ? -0.83 : 0.83,
+    round = spin * t + a;
+  const fx = 0.95 * Math.sin(round) + 0.22 * Math.sin(t * 2.1 + 2 * a);
+  const fz = 0.95 * Math.cos(round) + 0.22 * Math.sin(t * 1.9 + a);
+  const vx = 0.95 * spin * Math.cos(round) + 0.22 * 2.1 * Math.cos(t * 2.1 + 2 * a);
+  const vz = -0.95 * spin * Math.sin(round) + 0.22 * 1.9 * Math.cos(t * 1.9 + a);
+  // Flying it faces the way it goes, down to the flower and up from it included. Sitting, it
+  // shuffles round from the one to the other.
+  const home = (6 * (up * (1 - up) - down * (1 - down))) / (EASES * cycle),
+    sits = down === 1 && up === 0;
+  const about = clamp((phase - LANDS - EASES * 1.4) / (1 - LANDS - EASES * 2.8));
+  const heading = sits
+    ? Math.atan2(-fx, -fz) + Math.PI * smooth(about)
+    : Math.atan2(vx * goes * (1 - settled) + fx * home, vz * goes * (1 - settled) + fz * home);
   const aloft = 0.6 + 0.22 * Math.sin(t * 1.3 + a) + 0.07 * Math.sin(time * 11 + a);
   const beat = 0.75 + 0.7 * Math.sin(time * 28 + i * 1.3);
   const bask = 0.85 + 0.5 * Math.sin(time * 2.2 + i);
@@ -86,7 +107,7 @@ export function butterflyPose(i: number, time: number, still = false): Butterfly
     dx: fx * (1 - settled),
     dz: fz * (1 - settled),
     height: aloft + (PERCH - aloft) * settled,
-    heading: Math.atan2(vx, vz),
+    heading,
     lift: beat + (bask - beat) * settled,
     settled,
   };

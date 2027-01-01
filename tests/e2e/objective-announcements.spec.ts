@@ -11,7 +11,7 @@ test('objectives announce changed guidance without repeating it during travel an
 }) => {
   await ready(page);
   const announcer = page.locator('#announcer');
-  await expect(announcer).toHaveText('Speak with Simon');
+  await expect(announcer).toHaveText('Speak with Simon.');
   await expect(announcer).toHaveAttribute('aria-live', 'polite');
   await announcer.evaluate((element) => {
     const node = element as ObjectiveAnnouncer;
@@ -30,14 +30,14 @@ test('objectives announce changed guidance without repeating it during travel an
     await page.getByRole('button', { name: 'Leave conversation', exact: true }).click();
     await visit(page, 'simon');
     await expect(page.locator('.dialogue-main h2')).toHaveText('Simon');
-    await expect(announcer).toHaveText('Speak with Simon');
+    await expect(announcer).toHaveText('Speak with Simon.');
     expect(await announcements()).toEqual([]);
 
     await choice(page, 'Of course');
     await choice(page, 'I’ll bring the net');
     await settled(page);
-    await expect(announcer).toHaveText('Collect the mended net');
-    expect(await announcements()).toEqual(['Collect the mended net']);
+    await expect(announcer).toHaveText('Collect the mended net.');
+    expect(await announcements()).toEqual(['Collect the mended net.']);
   } finally {
     await announcer.evaluate((element) => {
       const node = element as ObjectiveAnnouncer;

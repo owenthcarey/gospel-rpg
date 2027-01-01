@@ -1,6 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const ci = Boolean(process.env.CI);
+const launchOptions = {
+  args: [
+    '--enable-unsafe-swiftshader',
+    // Reproduce GitHub's software WebGL renderer on a GPU-equipped host.
+    ...(process.env.PLAYWRIGHT_SWIFTSHADER === '1' ? ['--use-angle=swiftshader'] : []),
+  ],
+};
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -20,22 +27,26 @@ export default defineConfig({
   use: {
     channel: 'chromium',
     baseURL: 'http://127.0.0.1:4173',
+    // The built site keeps itself for offline play (sw.js). These journeys test the game as the
+    // network serves it, and stand in for the network with page.route, which a worker would
+    // answer before; tests/e2e/offline.spec.ts lets the worker in.
+    serviceWorkers: 'block',
     trace: { mode: 'retain-on-failure', screenshots: false, snapshots: true, sources: true },
     screenshot: 'only-on-failure',
     actionTimeout: ci ? 60_000 : 20_000,
     navigationTimeout: 60_000,
-    launchOptions: {
-      args: [
-        '--enable-unsafe-swiftshader',
-        // Reproduce GitHub's software WebGL renderer on a GPU-equipped host.
-        ...(process.env.PLAYWRIGHT_SWIFTSHADER === '1' ? ['--use-angle=swiftshader'] : []),
-      ],
-    },
+    launchOptions,
   },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        // Playwright hides every scrollbar. The game's own take twelve pixels from a window on a
+        // desktop, which is room its layout has to do without.
+        launchOptions: { ...launchOptions, ignoreDefaultArgs: ['--hide-scrollbars'] },
+      },
     },
     {
       name: 'mobile-chromium',

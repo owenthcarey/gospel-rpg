@@ -18,6 +18,37 @@ export function angleDelta(from: number, to: number): number {
 export function turnToward(from: number, to: number, dt: number, rate = 12): number {
   return from + angleDelta(from, to) * (1 - Math.exp(-Math.max(0, dt) * rate));
 }
+/** How a body brings itself round where it stands. */
+export interface Turning {
+  /** Radians per second at the most. */
+  pace: number;
+  /** Seconds it takes to come to that pace. */
+  gathers: number;
+  /** How sharply it slows for the last of the way: its pace there for each radian left. */
+  slows: number;
+}
+/**
+ * Someone standing, person or animal, brought round toward a heading: setting off into the turn
+ * and easing out of it. `spin` is what the last such step gave, in radians per second.
+ */
+export function comeRound(
+  from: number,
+  spin: number,
+  to: number,
+  dt: number,
+  { pace, gathers, slows }: Turning,
+): { heading: number; spin: number } {
+  const left = angleDelta(from, to),
+    way = Math.sign(left),
+    far = Math.abs(left);
+  const now = Math.min(
+    pace,
+    Math.max(spin * way, 0) + (pace * Math.max(dt, 0)) / gathers,
+    Math.max(far * slows, 0.4),
+  );
+  if (far <= now * dt) return { heading: from + left, spin: 0 };
+  return { heading: from + way * now * dt, spin: way * now };
+}
 export function ease(t: number): number {
   const p = Math.max(0, Math.min(1, t));
   return p * p * (3 - 2 * p);
@@ -37,10 +68,14 @@ export function compositionArea(width: number, height: number, panel?: ReadingRe
     { ...full, bottom: Math.min(full.bottom, panel.top - margin) },
     { ...full, left: Math.max(full.left, panel.right + margin) },
   ].filter((r) => r.right - r.left > 80 && r.bottom - r.top > 80);
+  // What is framed is as tall as it is wide, so the shorter side says how near the camera comes.
+  // By its square pixels the long strip over a talk won, and two people stood half as tall there.
+  const wide = (r: ScreenRect) => r.right - r.left,
+    tall = (r: ScreenRect) => r.bottom - r.top,
+    room = (r: ScreenRect) => Math.min(wide(r), tall(r));
   const area =
-    candidates.sort(
-      (a, b) => (b.right - b.left) * (b.bottom - b.top) - (a.right - a.left) * (a.bottom - a.top),
-    )[0] ?? full;
+    candidates.sort((a, b) => room(b) - room(a) || wide(b) * tall(b) - wide(a) * tall(a))[0] ??
+    full;
   // A chatbox across most of the area's foot crops whatever stands in front, so the subject
   // sits above it while that still leaves a fair share of the screen.
   const chat = panel.chatbox;

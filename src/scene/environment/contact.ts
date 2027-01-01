@@ -63,6 +63,11 @@ export class ContactShadows {
   remove(node: TransformNode): void {
     this.casters = this.casters.filter((c) => c.node !== node);
   }
+  /** Someone lying down casts no blob of their own: what they lie on casts one its length. */
+  upright(node: TransformNode, standing: boolean): void {
+    if (standing) this.add(node);
+    else if (this.casters.some((c) => c.node === node)) this.remove(node);
+  }
   /** Softer blobs beside real shadow maps; fuller blobs where there are none. */
   setStrength(value: number): void {
     this.strength = value;

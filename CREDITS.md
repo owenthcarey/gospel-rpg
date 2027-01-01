@@ -13,7 +13,7 @@ The narrated episode quotes Luke 5:1–11 from the public-domain [World English 
 
 ## Fonts
 
-The classic interface uses **Way Pixel**, an original proportional bitmap face drawn for this project. Its glyphs are pixel grids in `tools/fonts/build_pixel_font.py`, which compiles the regular and derived bold WOFF2 files in `src/ui/fonts/` with fontTools (`uv run --with fonttools --with brotli python3 tools/fonts/build_pixel_font.py`). It is not derived from any existing game font. Scripture uses Alegreya from a pinned [Fontsource](https://fontsource.org) package. Only the Latin subset and the weights listed are imported as WOFF2 (`src/ui/fonts.css`); Vite self-hosts the files in the build, so no font is requested from another origin at runtime.
+The classic interface uses **Way Pixel**, an original proportional bitmap face drawn for this project. Its glyphs are pixel grids in `tools/fonts/build_pixel_font.py`, which compiles the regular and derived bold WOFF2 files in `src/ui/fonts/` with Python and Node alone (`python3 tools/fonts/build_pixel_font.py`). It is not derived from any existing game font. Scripture uses Alegreya from a pinned [Fontsource](https://fontsource.org) package. Only the Latin subset and the weights listed are imported as WOFF2 (`src/ui/fonts.css`); Vite self-hosts the files in the build, so no font is requested from another origin at runtime.
 
 | Typeface | Package                      | Weights used              | License     | Copyright                                              |
 | -------- | ---------------------------- | ------------------------- | ----------- | ------------------------------------------------------ |

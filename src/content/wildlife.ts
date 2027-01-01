@@ -1,8 +1,12 @@
+import type { Obstacle } from '../game/pathfinding';
 import type { Point } from '../game/types';
-import type { CreatureTraits } from '../game/wildlife';
+import type { Body, CreatureTraits } from '../game/wildlife';
 import type { CreatureAsset } from './assets';
 import type { ExplorationRegion } from '../game/campaign/types';
 import { shoreline } from './region';
+import { shoreDetails } from './shore-details';
+import { lakeLayouts } from './lake/layouts';
+import { SHORE_WATER } from './lake/coast';
 
 /**
  * The animals of an ordinary Galilean morning: hens about the doorways, goats and sheep on
@@ -21,17 +25,30 @@ export interface CreaturePlacement extends Point {
   heading?: number;
 }
 
+/**
+ * The jars standing about, as solid things of their own size. One against a house closes no
+ * ground beyond the house's own to the traveler, and a hen could stand with its head in it.
+ */
+export const standingJars = (
+  pieces: readonly { asset: string; x: number; z: number; y?: number; scale?: number }[],
+): Obstacle[] =>
+  pieces
+    .filter((piece) => piece.asset === 'amphora' && !piece.y)
+    .map(({ x, z, scale = 1 }) => ({ x, z, width: 0.62 * scale, depth: 0.62 * scale }));
+
 /** How each kind moves and how it sits on the ground. */
 export const CREATURE_KINDS: Readonly<
   Record<
     CreatureAsset,
-    Pick<CreatureTraits, 'speed' | 'shy' | 'appetite' | 'patience'> & {
+    Pick<CreatureTraits, 'speed' | 'shy' | 'appetite' | 'patience' | 'turn'> & {
       /** Meters covered by one Walk cycle at full size, so hooves do not slide. */
       stride: number;
       /** Blob shadow radius and its stretch along the body; the radius also keeps animals apart. */
       shadow: readonly [radius: number, length: number];
       /** Meters from the ground to the middle of the body at full size. */
       middle: number;
+      /** Meters from its middle to its nose at the furthest, to its tail, and to its flank. */
+      body?: Body;
       /** Lives on open water rather than on the walk grid, and casts no ground shadow. */
       swims?: true;
       /** Takes to the traveler and trots along behind for a while. */
@@ -46,10 +63,36 @@ export const CREATURE_KINDS: Readonly<
     }
   >
 > = {
-  goat: { speed: 0.75, shy: 0.9, appetite: 0.4, stride: 0.72, shadow: [0.3, 1.5], middle: 0.45 },
-  sheep: { speed: 0.6, shy: 0.9, appetite: 0.55, stride: 0.62, shadow: [0.34, 1.4], middle: 0.45 },
+  goat: {
+    speed: 0.75,
+    turn: 2.8,
+    shy: 0.9,
+    appetite: 0.4,
+    stride: 0.72,
+    shadow: [0.3, 1.5],
+    middle: 0.45,
+    body: { front: 0.7, back: 0.4, side: 0.18 },
+  },
+  sheep: {
+    speed: 0.6,
+    turn: 2.4,
+    shy: 0.9,
+    appetite: 0.55,
+    stride: 0.62,
+    shadow: [0.34, 1.4],
+    middle: 0.45,
+    body: { front: 0.64, back: 0.45, side: 0.19 },
+  },
   donkey: { speed: 0.6, shy: 0, appetite: 0.45, stride: 0.95, shadow: [0.44, 1.7], middle: 0.7 },
-  hen: { speed: 0.55, shy: 0.8, appetite: 0.6, stride: 0.2, shadow: [0.17, 1.2], middle: 0.16 },
+  hen: {
+    speed: 0.55,
+    shy: 0.8,
+    appetite: 0.6,
+    stride: 0.2,
+    shadow: [0.17, 1.2],
+    middle: 0.16,
+    body: { front: 0.3, back: 0.24, side: 0.1 },
+  },
   duck: {
     speed: 0.45,
     shy: 0,
@@ -61,11 +104,13 @@ export const CREATURE_KINDS: Readonly<
   },
   dog: {
     speed: 1,
+    turn: 4,
     shy: 0,
     appetite: 0.35,
     stride: 0.55,
     shadow: [0.27, 1.6],
     middle: 0.34,
+    body: { front: 0.6, back: 0.4, side: 0.13 },
     follows: true,
   },
   gull: {
@@ -86,6 +131,7 @@ export const CREATURE_KINDS: Readonly<
     stride: 0.34,
     shadow: [0.2, 1.7],
     middle: 0.24,
+    body: { front: 0.4, back: 0.39, side: 0.14 },
     settle: 0.5,
   },
 };
@@ -118,7 +164,8 @@ export const CREATURE_CALLS: Readonly<
 > = {
   goat: { calls: ['Maa!'] },
   sheep: { calls: ['Baa!'] },
-  donkey: { calls: ['Hee-haw!'] },
+  // A rubbed nose gets a soft blow through it, not the bray it gives the whole field.
+  donkey: { calls: ['Hee-haw!'], answer: 'Hrrmf.' },
   hen: { calls: ['Cluck.', 'Cluck cluck.'], alarm: 'Bwark!' },
   duck: { calls: ['Quack!'] },
   dog: { calls: ['Woof!'] },
@@ -130,23 +177,33 @@ export interface Water {
   open: (p: Point) => boolean;
   level: number;
 }
-/** South of a lake landing, clear of the pier, the moored boat and the reeds on the bank. */
-const landingWater: Water = {
-  level: -0.12,
-  open: (p) => p.z < -10.8 && p.z > -15.5 && Math.abs(p.x) > 3.2 && Math.abs(p.x) < 13.5,
+/** South of a lake landing, clear of the pier, the moored boat and the beds of reeds. */
+const landingWater = (region: 'reed-landing' | 'sheltered-cove'): Water => {
+  const beds = lakeLayouts[region].decor.filter((d) => d.asset === 'reed_bank');
+  return {
+    level: SHORE_WATER,
+    open: (p) =>
+      p.z < -10.8 &&
+      p.z > -15.5 &&
+      Math.abs(p.x) > 3.2 &&
+      Math.abs(p.x) < 13.5 &&
+      beds.every((bed) => Math.hypot(p.x - bed.x, p.z - bed.z) > 1.5),
+  };
 };
+const shoreReeds = shoreDetails().filter((d) => d.asset === 'reeds');
 export const waters: Readonly<Partial<Record<ExplorationRegion, Water>>> = {
   capernaum: {
     level: -0.18,
-    // Off the bank, and away from the jetty, the hulls and the fishing spot.
+    // Off the bank, and away from the jetty, the hulls, the fishing spot and the reeds.
     open: (p) =>
       p.x > shoreline(p.z) + 1.6 &&
       p.x < 19 &&
       Math.abs(p.z) < 19 &&
-      !(p.x < 17.5 && p.z > -7 && p.z < 9),
+      !(p.x < 17.5 && p.z > -7 && p.z < 9) &&
+      shoreReeds.every((reed) => Math.hypot(p.x - reed.x, p.z - reed.z) > 1),
   },
-  'reed-landing': landingWater,
-  'sheltered-cove': landingWater,
+  'reed-landing': landingWater('reed-landing'),
+  'sheltered-cove': landingWater('sheltered-cove'),
 };
 
 const flock = (
@@ -201,7 +258,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ]),
     ],
     'capernaum-lanes': [
-      ...flock('lane-hen', 'hen', { x: -8, z: -11 }, 2.4, [
+      ...flock('lane-hen', 'hen', { x: -10, z: -11 }, 2, [
         [0, 0],
         [1, 0.8],
         [-1.1, 0.4],
@@ -275,7 +332,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ...flock('reed-duck', 'duck', { x: -7, z: -12.6 }, 1.7, [
         [0, 0],
         [1.1, -0.6],
-        [-0.9, 0.5],
+        [-1.3, -0.5],
       ]),
       { id: 'reed-gull', asset: 'gull', x: 2, z: -13, roam: 8 },
     ],

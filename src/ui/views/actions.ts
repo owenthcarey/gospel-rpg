@@ -1,5 +1,5 @@
 import type { GameState } from '../../game/types';
-import { activeInteractables } from '../../content/region';
+import { activeInteractables, inSentence, menuName, namesAction } from '../../content/region';
 import { practicalActions } from '../../content/practical';
 import { distance } from '../../game/pathfinding';
 import type { HeldItem } from '../../game/campaign/types';
@@ -35,13 +35,16 @@ export function nearbyActions(s: GameState): string {
     );
   if (!choices.length) return '';
   const moreTargets = [...new Map(choices.slice(3).map((a) => [a.target, a.place])).values()];
-  return `<span class="eyebrow">WITHIN REACH</span><div class="nearby-choices">${choices
-    .slice(0, 3)
+  const shown = choices.slice(0, 3);
+  // Neighboring choices that wait for the same thing say so once, beneath the last of them.
+  const reason = (i: number): number =>
+    shown[i + 1]?.blocker === shown[i]!.blocker ? reason(i + 1) : i;
+  return `<span class="eyebrow">WITHIN REACH</span><div class="nearby-choices">${shown
     .map(
-      (a) =>
-        `<div><button data-action="quick-action" data-value="${a.id}" data-target="${a.target}" class="secondary-button" ${a.blocker ? `disabled aria-describedby="block-${a.id}"` : ''}>${esc(a.label)}<small>${esc(a.place.name)}</small></button>${a.blocker ? `<p id="block-${a.id}">${esc(a.blocker)}</p>` : ''}</div>`,
+      (a, i) =>
+        `<div><button data-action="quick-action" data-value="${a.id}" data-target="${a.target}" class="secondary-button" ${a.blocker ? `disabled aria-describedby="block-${shown[reason(i)]!.id}"` : ''}>${esc(a.label)}<small>${esc(namesAction(a.place.name) ? a.place.name : menuName(a.place.name))}</small></button>${a.blocker && reason(i) === i ? `<p id="block-${a.id}">${esc(a.blocker)}</p>` : ''}</div>`,
     )
     .join(
       '',
-    )}</div>${moreTargets.length ? `<div class="nearby-more-actions">${moreTargets.map((p) => `<button data-action="navigate" data-value="${p.id}" data-target="${p.id}" class="text-button"><span>More actions at ${esc(p.name)}</span>${icon('arrow')}</button>`).join('')}</div>` : ''}`;
+    )}</div>${moreTargets.length ? `<div class="nearby-more-actions">${moreTargets.map((p) => `<button data-action="navigate" data-value="${p.id}" data-target="${p.id}" class="text-button"><span>More actions at ${esc(inSentence(p.name))}</span>${icon('arrow')}</button>`).join('')}</div>` : ''}`;
 }

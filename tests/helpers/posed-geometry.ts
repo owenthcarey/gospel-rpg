@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import membership from '../fixtures/villager-foot-membership.json';
+import { ARTICULATED_SKIN_VERTICES } from '../../src/scene/actors/foot-geometry';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
@@ -18,7 +19,11 @@ export function authoredFootMembership(mesh: AbstractMesh): typeof membership | 
     bones = skeleton?.bones ?? [],
     feet = bones.filter((bone) => /^foot_(left|right)$/.test(semanticJoint(bone.name)));
   if (!feet.length) return;
-  assert.equal(mesh.getTotalVertices(), 3112, 'pinned articulated skin vertex domain');
+  assert.equal(
+    mesh.getTotalVertices(),
+    ARTICULATED_SKIN_VERTICES,
+    'pinned articulated skin vertex domain',
+  );
   assert.equal(bones.length, 16, 'complete articulated bone palette');
   assert.equal(feet.length, 2, 'complete unique foot pair');
   assert.equal(mesh.numBoneInfluencers, 4);
@@ -26,11 +31,11 @@ export function authoredFootMembership(mesh: AbstractMesh): typeof membership | 
   assert.ok(!mesh.morphTargetManager);
   const indices = mesh.getVerticesData('matricesIndices')!,
     weights = mesh.getVerticesData('matricesWeights')!;
-  assert.equal(indices?.length, 3112 * 4);
-  assert.equal(weights?.length, 3112 * 4);
+  assert.equal(indices?.length, ARTICULATED_SKIN_VERTICES * 4);
+  assert.equal(weights?.length, ARTICULATED_SKIN_VERTICES * 4);
   const lower = { left: [] as number[], right: [] as number[] },
     foot = { left: [] as number[], right: [] as number[] };
-  for (let vertex = 0; vertex < 3112; vertex++) {
+  for (let vertex = 0; vertex < ARTICULATED_SKIN_VERTICES; vertex++) {
     for (let slot = 0; slot < 4; slot++) {
       const joint = indices[vertex * 4 + slot]!;
       assert.ok(Number.isInteger(joint) && joint >= 0 && joint < 16);

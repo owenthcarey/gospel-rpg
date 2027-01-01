@@ -1,8 +1,15 @@
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import '@babylonjs/core/Meshes/thinInstanceMesh';
 import type { Point } from '../../game/types';
 import { GROUND_COVER, type AssetId } from '../../content/assets';
+import { LAKE_BEACH, coastDistance } from '../../content/lake/coast';
+import { SAND_REACH, isLand, shoreline } from '../../content/region';
+import { pathDistance } from '../../content/terrain';
+import { villageWays } from '../../content/ways';
 import type { AssetLibrary } from '../assets';
 import { fbm } from '../presentation/ground';
 
@@ -18,6 +25,8 @@ export interface CoverOptions {
   seed?: number;
   /** Relative density; 1 is a lush field. */
   density?: number;
+  /** What the plants stand on, where the ground itself moves. */
+  parent?: TransformNode;
 }
 const WEIGHTS: Record<(typeof GROUND_COVER)[number], number> = {
   grass_tuft: 1,
@@ -25,7 +34,57 @@ const WEIGHTS: Record<(typeof GROUND_COVER)[number], number> = {
   shrub: 0.06,
   pebbles: 0.08,
 };
+/**
+ * The throw of a region's scatter where the one its name gives would leave broad ground bare, as
+ * it did a third of the lanes' grass; they are trodden, and a little sparser than open country.
+ */
+const THROWS: Record<string, { seed: number; density: number }> = {
+  'capernaum-lanes': { seed: 7, density: 0.7 },
+  'galilee-water': { seed: 35, density: 1 },
+};
+export const regionScatter = (region: string): { seed: number; density: number } =>
+  THROWS[region] ?? { seed: region.length, density: 1 };
+/** Capernaum's own scatter, up the hillside and along the shore, off its roads to where they end. */
+export function villageScatter(
+  height: (p: Point) => number,
+  walkable: (p: Point) => boolean,
+): CoverOptions {
+  const ways = villageWays();
+  return {
+    center: { x: -14, z: 3 },
+    radius: 30,
+    seed: 3,
+    height,
+    pathDistance: (p) => pathDistance(p, ways),
+    allowed: (p) =>
+      p.x < shoreline(p.z) - SAND_REACH &&
+      p.x > -44 &&
+      p.z > -36 &&
+      p.z < 42 &&
+      (!isLand(p) || walkable(p)),
+  };
+}
+/** How near a plant comes to what stands on the crossing's banks and its islets. */
+const BANK_ROOM: Partial<Record<AssetId, number>> = {
+  house: 3.4,
+  farm_shelter: 2.6,
+  cove_headland: 2.2,
+  split_rock: 1,
+  rock: 1,
+};
+/** Whether a plant has room on the land about the crossing: inland of the sand, clear of things. */
+export const bankGrows = (
+  p: Point,
+  decor: readonly (Point & { asset: AssetId; scale?: number })[],
+) =>
+  coastDistance('galilee-water', p)! < -LAKE_BEACH - 0.2 &&
+  !decor.some(
+    ({ asset, x, z, scale = 1 }) =>
+      Math.hypot(p.x - x, p.z - z) < (BANK_ROOM[asset] ?? 0.6) * scale,
+  );
 const CAPS = { high: 2600, low: 420 };
+/** Plants big enough to point at answer Examine; tufts and pebbles are the ground itself. */
+const EXAMINED: ReadonlySet<string> = new Set(['shrub', 'flowers']);
 
 function hash(x: number, z: number, seed: number): number {
   const n = Math.sin(x * 127.1 + z * 311.7 + seed * 74.7) * 43758.5453;
@@ -127,11 +186,52 @@ export function scatter(
 }
 
 /**
+ * An undrawn box around every copy of a scattered plant. A shrub is a spray of leaves and a
+ * clump of flowers is stalks, so a right-click on the plant itself passed between them; the
+ * box answers Examine for the whole plant. It takes no ordinary click and is never drawn, and
+ * it is tested copy by copy on a right-click alone.
+ */
+function clickboxes(
+  plant: Mesh,
+  id: AssetId,
+  matrices: readonly Matrix[],
+): { box: Mesh; middles: Vector3[] } {
+  // One plant's own extent: the mesh's bounds have grown to hold every copy.
+  const positions = plant.getVerticesData(VertexBuffer.PositionKind)!;
+  const minimum = new Vector3(Infinity, Infinity, Infinity),
+    maximum = new Vector3(-Infinity, -Infinity, -Infinity);
+  for (let i = 0; i < positions.length; i += 3) {
+    const vertex = Vector3.FromArray(positions, i);
+    minimum.minimizeInPlace(vertex);
+    maximum.maximizeInPlace(vertex);
+  }
+  const size = maximum.subtract(minimum);
+  const box = CreateBox(
+    plant.name + '-clickbox',
+    { width: size.x, height: size.y, depth: size.z },
+    plant.getScene(),
+  );
+  const middle = minimum.add(maximum).scale(0.5);
+  box.bakeTransformIntoVertices(Matrix.Translation(middle.x, middle.y, middle.z));
+  const buffer = new Float32Array(matrices.length * 16);
+  matrices.forEach((m, i) => m.copyToArray(buffer, i * 16));
+  box.thinInstanceSetBuffer('matrix', buffer, 16, true);
+  box.thinInstanceEnablePicking = true;
+  box.thinInstanceRefreshBoundingInfo(false);
+  box.visibility = 0;
+  box.isPickable = false;
+  box.metadata = { examine: id, placement: plant.metadata?.placement, clickbox: true };
+  return { box, middles: matrices.map((m) => Vector3.TransformCoordinates(middle, m)) };
+}
+
+/**
  * Ground cover drawn with one thin-instanced mesh per kind. Unpickable, never a navigation
- * obstacle, and rebuilt when quality changes.
+ * obstacle, and rebuilt when quality changes. Its shrubs and flowers answer Examine.
  */
 export class GroundCover {
   private meshes: Mesh[] = [];
+  private boxes: Mesh[] = [];
+  private plants = new Map<string, Vector3[]>();
   constructor(
     private library: AssetLibrary,
     private options: CoverOptions,
@@ -143,14 +243,39 @@ export class GroundCover {
       const matrices = placements[id];
       if (!matrices.length) continue;
       const mesh = scatter(this.library, id, 'ground-cover', matrices);
-      if (mesh) this.meshes.push(mesh);
+      if (!mesh) continue;
+      this.meshes.push(mesh);
+      if (this.options.parent) mesh.parent = this.options.parent;
+      if (!EXAMINED.has(id)) continue;
+      const { box, middles } = clickboxes(mesh, id, matrices);
+      this.boxes.push(box);
+      if (this.options.parent) box.parent = this.options.parent;
+      this.plants.set(id, middles);
     }
+  }
+  /**
+   * The middle of the shrub or flower clump nearest a point, passing over any a butterfly
+   * from one of the `clear` flowers might wander in front of.
+   */
+  nearest(id: 'shrub' | 'flowers', to: Point, clear: readonly Point[] = []): Vector3 | undefined {
+    let best: Vector3 | undefined;
+    let least = Infinity;
+    for (const at of this.plants.get(id) ?? []) {
+      const d = Math.hypot(at.x - to.x, at.z - to.z);
+      if (d >= least || clear.some((p) => Math.hypot(at.x - p.x, at.z - p.z) < 2.5)) continue;
+      least = d;
+      best = at;
+    }
+    return best;
   }
   get instances(): number {
     return this.meshes.reduce((n, m) => n + m.thinInstanceCount, 0);
   }
   dispose(): void {
     for (const mesh of this.meshes) mesh.dispose(false, false);
+    for (const box of this.boxes) box.dispose();
     this.meshes = [];
+    this.boxes = [];
+    this.plants.clear();
   }
 }

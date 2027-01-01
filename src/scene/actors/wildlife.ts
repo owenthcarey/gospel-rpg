@@ -1,4 +1,6 @@
 import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
+import type { Observer } from '@babylonjs/core/Misc/observable';
+import type { Scene } from '@babylonjs/core/scene';
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { CreatureAsset, CreatureClip } from '../../content/assets';
@@ -10,14 +12,18 @@ import {
   type Water,
 } from '../../content/wildlife';
 import type { ExplorationRegion } from '../../game/campaign/types';
+import type { Obstacle } from '../../game/pathfinding';
+import { angleDelta } from '../../game/presence';
 import type { Point, Settings } from '../../game/types';
 import {
   CALL,
   callAt,
   callLevel,
   clearWalk,
+  givesWay,
   keepApart,
   roundAbout,
+  standOff,
   newCompanion,
   newCreature,
   newFlight,
@@ -25,6 +31,7 @@ import {
   stepCompanion,
   stepCreature,
   stepFlight,
+  strides,
   type Companion,
   type Flight,
   type CreatureState,
@@ -57,12 +64,16 @@ interface Creature {
   /** Every other animal on the ground: where it is now and how near it may be come. */
   neighbours: () => (Point & { gap: number })[];
   ground: (x: number, z: number) => number;
+  /** How far it is drawn from its place, to keep its nose and tail out of the walls. */
+  off: Point;
   /** Seconds it will still stand quietly for the traveler's hand. */
   calm: number;
   /** A dog's interest in the traveler. */
   companion?: Companion;
   /** A gull's height and lean. */
   flight?: Flight;
+  /** Meters across at its own size, wings spread: what a near camera would blow up. */
+  span: number;
   /** A word it was moved to say just now, and the clock time it stays up until. */
   said?: { text: string; until: number };
   /** How many times it has taken fright, which tells one alarm from the next. */
@@ -80,14 +91,37 @@ let visits = 0;
 /** How much ground an animal's body takes up, as a radius. */
 const room = (c: Pick<Creature, 'placement'>): number =>
   CREATURE_KINDS[c.placement.asset].shadow[0] * (c.placement.scale ?? 1) * 1.3;
+/** Meters across a standing person, robe and all. */
+const PERSON = 0.8;
+
+/**
+ * The most of the view's shorter side a bird in flight may span. A gull at the usual distance
+ * spans about 4%, and keeps its size; a camera brought low over a landing would otherwise meet
+ * one wing to wing, at nearly a third of the view.
+ */
+export const FLIGHT_SPAN = 0.06;
+/**
+ * How far to draw a bird in flight below its own size so it spans no more than FLIGHT_SPAN of
+ * the view: 1 when it is already that small, less the nearer it passes. `focal` is the
+ * camera's focal length in pixels.
+ */
+export function flightScale(span: number, depth: number, focal: number, shorter: number): number {
+  if (!(span > 0) || !(focal > 0)) return 1;
+  return Math.min(1, (FLIGHT_SPAN * shorter * Math.max(0, depth)) / (focal * span));
+}
 
 export class WildlifeActivity {
   private creatures: Creature[] = [];
   /** Each animal's meshes, so asking whose a mesh is costs one lookup. */
   private meshes = new Map<unknown, Creature>();
   private still = false;
+  private framing?: { scene: Scene; observer: Observer<Scene> };
   /** Seconds the animals have been about, which times their calls. */
   private clock = 0;
+  /** Where people are standing as this step is taken. */
+  private people: readonly Point[] = [];
+  /** Everything an animal must not have its head in, people included, as this step is taken. */
+  private things: readonly Obstacle[] = [];
   private readonly visit = ++visits;
   constructor(
     library: AssetLibrary,
@@ -98,7 +132,12 @@ export class WildlifeActivity {
     water?: Water,
     /** A way round obstacles for an animal that follows; empty when there is none. */
     private route: (from: Point, to: Point) => Point[] = () => [],
+    /** The solid things about the region, as they stand now. */
+    private solids: () => readonly Obstacle[] = () => [],
+    /** Everyone about but the traveler, wherever they are now. */
+    private folk: () => readonly Point[] = () => [],
   ) {
+    this.lookRound();
     for (const placement of regionWildlife(region)) {
       const kind = CREATURE_KINDS[placement.asset];
       if (kind.swims && !water) continue;
@@ -112,10 +151,16 @@ export class WildlifeActivity {
         appetite: kind.appetite,
         grazeTime: 4,
         ...(kind.patience ? { patience: kind.patience } : {}),
+        ...(kind.turn ? { turn: kind.turn } : {}),
       };
       const state = newCreature(placement.id, traits);
       if (placement.heading !== undefined) state.heading = placement.heading;
       const model = library.instantiate(placement.asset, 'wildlife-' + placement.id);
+      let span = 0;
+      if (kind.flies) {
+        const { min, max } = model.root.getHierarchyBoundingVectors(true);
+        span = Math.max(max.x - min.x, max.y - min.y, max.z - min.z);
+      }
       model.root.scaling.setAll(scale);
       const clips = new Map<CreatureClip, AnimationGroup>();
       for (const group of model.animations)
@@ -135,15 +180,17 @@ export class WildlifeActivity {
         open: walkable,
         neighbours: () => [],
         ground: kind.swims ? () => water!.level : ground,
+        off: { x: 0, z: 0 },
         calm: 0,
         frights: 0,
+        span: span * scale,
         ...(kind.follows ? { companion: newCompanion() } : {}),
         ...(kind.flies ? { flight: newFlight(state) } : {}),
       };
       if (creature.flight) creature.ground = () => creature.flight!.height;
       // Asked many times a frame, so the list is made once and reads where each one is now.
       let neighbours: (Point & { gap: number })[] | undefined;
-      creature.neighbours = () =>
+      const animals = () =>
         (neighbours ??= this.creatures
           // A bird overhead is in nobody's way.
           .filter((other) => other !== creature && !other.flight)
@@ -156,6 +203,7 @@ export class WildlifeActivity {
             },
             gap: room(creature) + room(other),
           })));
+      creature.neighbours = () => [...animals(), ...this.peopleRound(creature)];
       creature.open = kind.swims ? water!.open : walkable;
       creature.walkable = keepApart(creature.open, () => creature.state, creature.neighbours);
       // Each animal starts somewhere different in its idle loop.
@@ -170,6 +218,45 @@ export class WildlifeActivity {
       if (!kind.swims && !kind.flies) shadow?.(model.root, kind.shadow[0] * scale, kind.shadow[1]);
       this.pose(creature, 0);
     }
+    const flier = this.creatures.find((c) => c.flight);
+    if (flier) {
+      const scene = flier.model.root.getScene();
+      // Posed for the view each frame draws, as the flock is, so it holds while the world waits.
+      this.framing = {
+        scene,
+        observer: scene.onBeforeRenderObservable.add(() => this.keepFlightSmall(scene)),
+      };
+    }
+  }
+  private keepFlightSmall(scene: Scene): void {
+    const camera = scene.activeCamera;
+    if (!camera) return;
+    const view = camera.getViewMatrix().m;
+    const projection = camera.getProjectionMatrix().m;
+    const engine = scene.getEngine();
+    const width = engine.getRenderWidth(true),
+      height = engine.getRenderHeight(true);
+    const focal = (height * Math.abs(projection[5]!)) / 2;
+    const sign = scene.useRightHandedSystem ? -1 : 1;
+    for (const c of this.creatures) {
+      if (!c.flight) continue;
+      const { x, y, z } = c.model.root.position;
+      const depth = (x * view[2]! + y * view[6]! + z * view[10]! + view[14]!) * sign;
+      c.model.root.scaling.setAll(
+        (c.placement.scale ?? 1) * flightScale(c.span, depth, focal, Math.min(width, height)),
+      );
+    }
+  }
+  private lookRound(): void {
+    this.people = this.folk();
+    this.things = [
+      ...this.solids(),
+      ...this.people.map(({ x, z }) => ({ x, z, width: PERSON, depth: PERSON })),
+    ];
+  }
+  /** Everyone standing about, and how near this animal's middle may come to them. */
+  private peopleRound(c: Creature): (Point & { gap: number })[] {
+    return this.people.map(({ x, z }) => ({ x, z, gap: room(c) + PERSON / 2 }));
   }
   get count(): number {
     return this.creatures.length;
@@ -189,7 +276,8 @@ export class WildlifeActivity {
           (other.placement.roam === 0 ||
             Math.hypot(other.state.x - from.x, other.state.z - from.z) < NEARBY),
       )
-      .map((other) => ({ x: other.state.x, z: other.state.z, gap: room(c) + room(other) }));
+      .map((other) => ({ x: other.state.x, z: other.state.z, gap: room(c) + room(other) }))
+      .concat(this.peopleRound(c));
     // Checked along the line alone, and as finely as a step is taken: the way past a
     // tethered animal may be no wider than a dog, and a coarser look would miss a wall's corner.
     return standing.length
@@ -248,6 +336,8 @@ export class WildlifeActivity {
       // when it was let go: it is given none, and moves on as soon as the hold is over.
       time: c.companion ? 0 : seconds,
       target: undefined,
+      spin: 0,
+      pace: 0,
       startled: false,
     };
   }
@@ -356,6 +446,7 @@ export class WildlifeActivity {
     // A held animal still gives voice: a word over its head is not motion.
     if (dt > 0) this.clock += dt;
     if (this.still) return;
+    this.lookRound();
     for (const c of this.creatures) {
       const before = c.state;
       c.calm = Math.max(0, c.calm - dt);
@@ -383,13 +474,46 @@ export class WildlifeActivity {
         c.companion = next.companion;
       } else c.state = stepCreature(before, c.traits, dt, c.walkable, near);
       if (c.state.startled && !before.startled) c.frights++;
-      const moved = Math.hypot(c.state.x - before.x, c.state.z - before.z);
+      // Turning where it stands, it steps round: its feet cover the ground under half its length.
+      const round = c.flight ? 0 : Math.abs(angleDelta(before.heading, c.state.heading));
+      const reach = (CREATURE_KINDS[c.placement.asset].body?.front ?? 0) / 2;
+      const moved =
+        Math.hypot(c.state.x - before.x, c.state.z - before.z) +
+        round * reach * (c.placement.scale ?? 1);
       this.pose(c, dt, moved);
     }
   }
+  /**
+   * Ease an animal off whatever it would otherwise have its head or tail in. One that never
+   * leaves its place was put there with care, its nose over a trough or its back to an oven.
+   */
+  private giveRoom(c: Creature, dt: number): void {
+    const { body } = CREATURE_KINDS[c.placement.asset];
+    if (!body || c.placement.roam === 0) return;
+    const scale = c.placement.scale ?? 1;
+    const wanted = standOff(
+      c.state,
+      c.state.heading,
+      { front: body.front * scale, back: body.back * scale, side: body.side * scale },
+      this.things,
+      c.off,
+    );
+    const dx = wanted.x - c.off.x,
+      dz = wanted.z - c.off.z;
+    const far = Math.hypot(dx, dz);
+    // Set out, or held still, it stands clear at once.
+    const most = givesWay(c.state, body.front * scale) * dt;
+    const share = dt > 0 && far > most ? most / far : 1;
+    c.off = { x: c.off.x + dx * share, z: c.off.z + dz * share };
+  }
   private pose(c: Creature, dt: number, moved = 0): void {
-    const { state, model } = c;
-    model.root.position.set(state.x, c.ground(state.x, state.z), state.z);
+    const { state, model, off } = c;
+    this.giveRoom(c, dt);
+    // Edging off something, it steps.
+    moved += Math.hypot(c.off.x - off.x, c.off.z - off.z);
+    const x = state.x + c.off.x,
+      z = state.z + c.off.z;
+    model.root.position.set(x, c.ground(x, z), z);
     // As Actor.face: the imported models look toward -Z at rest.
     model.root.rotation.y = Math.PI + state.heading;
     if (c.flight) model.root.rotation.z = c.flight.bank;
@@ -405,9 +529,9 @@ export class WildlifeActivity {
     const length = (group.to - group.from) / fps;
     if (this.still) c.elapsed = 0;
     else if (c.clip === 'Walk') {
-      // Legs keep time with the ground actually covered, so hooves do not skate.
+      // Legs keep time with the ground actually covered, so hooves do not skate at a walk.
       const stride = CREATURE_KINDS[c.placement.asset].stride * (c.placement.scale ?? 1);
-      c.elapsed += (moved / stride) * length;
+      if (dt > 0) c.elapsed += strides(moved / dt, stride) * dt * length;
     } else c.elapsed += dt;
     for (const other of c.clips.values()) if (other !== group && other.isStarted) other.stop();
     if (!group.isStarted) group.start(true).pause();
@@ -445,6 +569,8 @@ export class WildlifeActivity {
     c.blend = 0;
   }
   dispose(): void {
+    if (this.framing) this.framing.scene.onBeforeRenderObservable.remove(this.framing.observer);
+    this.framing = undefined;
     for (const c of this.creatures) {
       for (const group of c.clips.values()) group.stop();
       c.model.root.dispose();

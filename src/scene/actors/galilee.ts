@@ -4,7 +4,7 @@ import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { Scene } from '@babylonjs/core/scene';
-import type { GameState, Settings } from '../../game/types';
+import type { GameState, Point, Settings } from '../../game/types';
 import type { ExplorationRegion } from '../../game/campaign/types';
 import type { AssetLibrary, Model } from '../assets';
 import type { AssetId } from '../../content/assets';
@@ -12,7 +12,16 @@ import { groundHeight } from '../../content/campaign/layouts';
 import { CHANNEL_IDS, REST_SITES, REST_SUPPLIES } from '../../game/galilee/types';
 import { channelPosition, ports, traceWater } from '../../game/galilee/channel';
 import { REST_LAYOUTS, supplyPosition } from '../../game/galilee/arrangement';
-import { Actor } from './actor';
+import { Actor, ownMoment } from './actor';
+import { TakesPlace, coming, type Place } from './takes-place';
+
+/** To the spring's basins from the north, by the road and round behind them. */
+const DOWN_THE_ROAD = [
+  { x: 0.2, z: 10 },
+  { x: 0.2, z: -2 },
+  { x: 5, z: -2.9 },
+  { x: 10.4, z: -3 },
+];
 
 /** Saved geometry arrangements and decorative company are rebuilt at every checkpoint. */
 export class GalileeActivity {
@@ -21,6 +30,9 @@ export class GalileeActivity {
   private previews: Mesh[] = [];
   private sockets = new Map<string, Mesh>();
   private company: Actor[] = [];
+  private places: TakesPlace[] = [];
+  /** Whether the work here was finished when last looked at, once it has been. */
+  private finished?: boolean;
   private still = false;
   private elapsed = 0;
   private material: StandardMaterial;
@@ -32,9 +44,11 @@ export class GalileeActivity {
     private scene: Scene,
     private region: ExplorationRegion,
   ) {
+    // Lit by the sun and sky, as the lake's shallows are; a stronger glow of its own made the
+    // channel a flat, near-white cyan beside the basin it fills.
     this.material = new StandardMaterial('galilee-water', scene);
-    this.material.diffuseColor = Color3.FromHexString('#4a9fa5');
-    this.material.emissiveColor = Color3.FromHexString('#234f56');
+    this.material.diffuseColor = Color3.FromHexString('#3f7f8c');
+    this.material.emissiveColor = Color3.FromHexString('#0d1d21');
     this.material.specularColor = Color3.Black();
     if (region === 'galilean-road') {
       for (const id of CHANNEL_IDS) {
@@ -61,9 +75,11 @@ export class GalileeActivity {
       this.prop('inlet-stones', 'rock', 3, -7, 'spring-source').root.scaling.setAll(0.32);
       this.prop('silt', 'rock', 4, -7, 'channel-entry').root.scaling.set(0.4, 0.07, 0.34);
       const actor = new Actor(library.instantiate('villager', 'galilee-water-traveler'), true);
-      actor.pose('Kneel');
       actor.root.setEnabled(false);
       this.company.push(actor);
+      this.places.push(
+        new TakesPlace(actor, { x: 9.3, z: -5, rotation: Math.PI / 2 }, 'Kneel', this.ground),
+      );
     }
     if (region === 'roadside-farm') {
       this.sweptRing = this.earth('galilee-swept-ring', '#cbb586');
@@ -118,9 +134,12 @@ export class GalileeActivity {
           library.instantiate('villager', 'galilee-resting-traveler-' + i),
           true,
         );
-        actor.pose('Sit');
+        actor.begins = ownMoment(i);
         actor.root.setEnabled(false);
         this.company.push(actor);
+        this.places.push(
+          new TakesPlace(actor, { x: -5, z: -5.1, rotation: 0 }, 'BenchSit', this.ground),
+        );
       }
     }
   }
@@ -185,11 +204,10 @@ export class GalileeActivity {
         model.root.position.y = groundHeight(this.region, model.root.position);
       }
       this.models.get('scoop')!.root.setEnabled(s.campaign.carrying !== 'channel-scoop');
-      const actor = this.company[0]!;
-      actor.root.setEnabled(g.spring.stage === 'complete');
-      const pos = { x: 9.3, z: flow.outlet === 'north' ? -5 : -9 };
-      actor.root.position.set(pos.x, groundHeight(this.region, pos), pos.z);
-      actor.root.rotation.y = Math.PI / 2;
+      const at = { x: 9.3, z: flow.outlet === 'north' ? -5 : -9, rotation: Math.PI / 2 };
+      this.gathers(g.spring.stage === 'complete', [
+        { place: at, way: [...DOWN_THE_ROAD, { x: 10.7, z: at.z }] },
+      ]);
       this.scene.metadata = {
         ...this.scene.metadata,
         galilee: { flow: g.spring.tested ? flow : null, turns: g.spring.turns },
@@ -214,31 +232,55 @@ export class GalileeActivity {
         }
         this.models.get(site + '-bench')!.root.setEnabled(true);
         if (here)
-          for (const [n, actor] of this.company.entries()) {
-            const point = { x: p.x + (n ? 0.4 : -0.4), z: p.z + 0.9 };
-            actor.root.position.set(point.x, groundHeight(this.region, point) + 0.02, point.z);
-            actor.root.rotation.y = 0;
-          }
+          this.gathers(
+            r.stage === 'complete',
+            this.company.map((_, n) => {
+              const x = p.x + (n ? 0.4 : -0.4);
+              // Seated on the bench as every neighbor on one is: skirt over the lap, not jutting.
+              return {
+                place: { x, z: p.z + 0.9, rotation: 0 },
+                way: [
+                  { x: n ? 0.6 : -0.6, z: n ? -13.4 : -12.4 },
+                  { x: p.x < 0 ? -1.2 : 5.6, z: -7.6 },
+                  { x, z: p.z - 1.2 },
+                ],
+              };
+            }),
+          );
       }
       for (const id of REST_SUPPLIES)
         this.models
           .get('stored-' + id)!
           .root.setEnabled(!r.placed.includes(id) && s.campaign.carrying !== 'rest-' + id);
-      for (const actor of this.company) actor.root.setEnabled(r.stage === 'complete');
+      if (!r.site) this.gathers(false, []);
       this.scene.metadata = {
         ...this.scene.metadata,
         galilee: { site: r.site, placed: r.placed, screen: r.screen, stage: r.stage },
       };
     }
   }
+  private ground = (at: Point): number => groundHeight(this.region, at);
+  /** Those whom finished work has brought: on their way if it is finished just now. */
+  private gathers(finished: boolean, to: { place: Place; way: Point[] }[]): void {
+    for (const [i, { place, way }] of to.entries()) {
+      const taken = this.places[i]!;
+      if (finished && this.finished === false && !this.still) taken.comes(way, 0, place);
+      else if (!taken.going) taken.settled(place);
+    }
+    this.finished = finished;
+    for (const actor of this.company) actor.root.setEnabled(finished);
+  }
+  /** Whoever goes by that name, if they are still on their way here. */
+  coming(name: string | undefined): TakesPlace | undefined {
+    return coming(this.company, this.places, name);
+  }
   settings(s: Settings): void {
     this.still = s.reducedMotion;
   }
   tick(dt: number): void {
     this.elapsed += dt;
-    for (const actor of this.company)
-      if (actor.root.isEnabled())
-        actor.sample(this.region === 'galilean-road' ? 'Kneel' : 'Sit', dt, this.still);
+    for (const [i, actor] of this.company.entries())
+      if (actor.root.isEnabled()) this.places[i]!.tick(dt, this.still);
     this.material.alpha = this.still ? 1 : 0.92 + Math.sin(this.elapsed * 0.7) * 0.05;
   }
 }

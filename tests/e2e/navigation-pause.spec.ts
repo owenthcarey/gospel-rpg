@@ -127,7 +127,7 @@ test('an interrupted saved route waits for deliberate Resume after graphics rest
       info.outputPath('saved-route-interruption.json'),
       JSON.stringify({ active, paused, initial, interrupted, held }, null, 2),
     );
-    expect(paused.text).toBe('Olive grove · Your destination is in this region.');
+    expect(paused.text).toBe('Olive grove\u00a0· It is close by.');
     expect(paused.flagVisible).toBe(false);
     expect(paused.resumeVisible).toBe(true);
     expect(paused.resumeDisabled).toBe(true);

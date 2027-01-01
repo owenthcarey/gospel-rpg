@@ -1,5 +1,6 @@
 import type { GameState, Point } from '../types';
 import type { ActorClip } from '../../content/assets';
+import { thereAndBack } from '../rounds';
 export interface VillageStation {
   id: string;
   region: string;
@@ -8,6 +9,8 @@ export interface VillageStation {
   clip: ActorClip;
   period: number;
   route?: readonly Point[];
+  /** The way someone seated comes in by, for a traveler who is there as they do. */
+  comes?: readonly Point[];
   gate: 'always' | 'harbor' | 'roof' | 'table';
   low: boolean;
   actorId?: string;
@@ -53,7 +56,12 @@ export const VILLAGE_STATIONS: readonly VillageStation[] = [
     region: 'gathering-house',
     origin: { x: -4, z: 2 },
     facing: { x: 0, z: 2 },
-    clip: 'Sit',
+    clip: 'BenchSit',
+    comes: [
+      { x: 0, z: -5 },
+      { x: -2, z: -2 },
+      { x: -2.9, z: 1.2 },
+    ],
     period: 20,
     gate: 'roof',
     low: true,
@@ -64,7 +72,7 @@ export const VILLAGE_STATIONS: readonly VillageStation[] = [
     // Across the table from the neighbor on the near bench, well inside the far bench's ends.
     origin: { x: 6.5, z: 4.3 },
     facing: { x: 6.5, z: 3 },
-    clip: 'Sit',
+    clip: 'BenchSit',
     period: 21,
     gate: 'table',
     low: false,
@@ -90,18 +98,17 @@ export function stationPose(
   const phase = (time % station.period) / station.period;
   if (!still && station.route && phase > 0.55) {
     const a = station.route[0]!,
-      b = station.route[1]!,
-      t = (phase - 0.55) / 0.45;
-    const progress = t < 0.5 ? t * 2 : 2 - t * 2;
+      b = station.route[1]!;
+    const { far, homeward, walking } = thereAndBack((phase - 0.55) / 0.45);
     return {
-      position: { x: a.x + (b.x - a.x) * progress, z: a.z + (b.z - a.z) * progress },
-      facing: t < 0.5 ? b : a,
-      clip: 'Walk',
+      position: { x: a.x + (b.x - a.x) * far, z: a.z + (b.z - a.z) * far },
+      facing: homeward ? a : b,
+      clip: walking ? 'Walk' : 'Idle',
     };
   }
   return {
     position: station.origin,
     facing: station.facing,
-    clip: station.clip === 'Sit' || still || phase < 0.4 ? station.clip : 'Idle',
+    clip: station.clip === 'BenchSit' || still || phase < 0.4 ? station.clip : 'Idle',
   };
 }

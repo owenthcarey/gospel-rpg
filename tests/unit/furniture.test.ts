@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { modelVertices } from '../helpers/glb';
+import { sceneryExaminations } from '../../src/content/scenery-examine';
 
 const FIRST = [
   { id: 'worktable', width: 2, depth: 1.2, top: 0.91, planks: 4 },
   { id: 'bench', width: 2.4, depth: 0.55, top: 0.56, planks: 2 },
-  { id: 'stool', width: 0.55, depth: 0.55, top: 0.56, planks: 2 },
 ] as const;
 
-describe('Tables, benches and stools are planked on a frame, not slabs on posts', () => {
+describe('Tables and benches are planked on a frame, not slabs on posts', () => {
   it.each(FIRST)('keeps the first $id’s top, size and height', ({ id, width, depth, top }) => {
     const model = modelVertices(id);
     expect(Math.max(...model.map((v) => v.y))).toBeCloseTo(top, 3);
@@ -35,6 +35,24 @@ describe('Tables, benches and stools are planked on a frame, not slabs on posts'
       // below the top, and a stretcher sits .13 to .19 off the floor.
       expect(model.some((v) => Math.abs(v.y - (top - 0.16)) < 0.005)).toBe(true);
       expect(model.some((v) => v.y > 0.12 && v.y < 0.2)).toBe(true);
+    }
+  });
+
+  /** Examine says "A three-legged stool. It never wobbles", and it stood on four. */
+  it('stands the stool on the three legs its examine text gives it', () => {
+    expect(sceneryExaminations.stool!.text).toContain('three-legged');
+    const model = modelVertices('stool');
+    expect(Math.max(...model.map((v) => v.y))).toBeCloseTo(0.56, 2);
+    for (const v of model) expect(Math.hypot(v.x, v.z)).toBeLessThan(0.3);
+    const feet = model.filter((v) => v.y < 0.02);
+    const legs = new Set(
+      feet.map((v) => Math.round((Math.atan2(v.z, v.x) / (Math.PI * 2) + 1.25) * 3) % 3),
+    );
+    expect(legs.size).toBe(3);
+    // Each foot is a leg's own, close about one of three spots a third of a turn apart.
+    for (const v of feet) {
+      const turn = ((Math.atan2(v.z, v.x) / (Math.PI * 2) + 1.25) * 3) % 1;
+      expect(Math.min(turn, 1 - turn)).toBeLessThan(0.12);
     }
   });
 

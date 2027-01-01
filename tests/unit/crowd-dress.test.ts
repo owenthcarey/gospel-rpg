@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { WARDROBES, crowdDress, dressColors, dressPart } from '../../src/content/crowd-dress';
+import {
+  OWN_DRESSES,
+  WARDROBES,
+  crowdDress,
+  dressColors,
+  dressPart,
+  ownDress,
+} from '../../src/content/crowd-dress';
 import type { AssetId } from '../../src/content/assets';
 import { modelVertices } from '../helpers/glb';
 
@@ -50,6 +57,20 @@ describe('The dresses of the people in a crowd', () => {
     // The bearers' black hair, eyes and brows stay.
     const bearer = models.find((m) => m.asset === 'bearer')!;
     expect(bearer.vertices.filter((v, i) => v.y > 1.45 && bearer.parts[i]).length).toBe(0);
+  });
+
+  it('leave no part of a garment in its old dye', () => {
+    // A few vertices of the villager's robe were passed over, and showed as brown stains on
+    // everyone who wears another colour.
+    for (const { asset, vertices, wardrobe, parts } of models)
+      for (const [part, { from }] of Object.entries(wardrobe.parts)) {
+        const near = (c: readonly number[], k: 1 | 2) =>
+          Math.abs(c[k]! / c[0]! / (from[k] / from[0]) - 1) < 0.04;
+        const missed = vertices.filter(
+          (v, i) => !parts[i] && v.color[0] > 0.1 && near(v.color, 1) && near(v.color, 2),
+        );
+        expect(missed.length, `${asset} ${part}`).toBe(0);
+      }
   });
 
   it('recolour only those parts, keeping each vertex’s shading', () => {
@@ -102,9 +123,9 @@ describe('The dresses of the people in a crowd', () => {
       const numbered = crowd.map((name) => Number(/\d+$/.exec(name)?.[0] ?? NaN));
       for (let i = 1; i < crowd.length; i++)
         if (numbered[i] === numbered[i - 1]! + 1) expect(worn[i], crowd[i]).not.toBe(worn[i - 1]);
-      // A named person's model never wears that person's clothes in a crowd, nor a bearer the
-      // flax and linen that make him Jesus's double.
-      if (asset !== 'villager') expect(worn, asset).not.toContain(0);
+      // A named person's model never wears that person's clothes in a crowd (Ezra's included,
+      // for he is the villager as built), nor a bearer the flax and linen of Jesus's double.
+      expect(worn, asset).not.toContain(0);
     }
   });
 
@@ -119,6 +140,50 @@ describe('The dresses of the people in a crowd', () => {
     ] as const)
       expect(crowdDress(asset, name), name).toBeUndefined();
     const library = readFileSync('src/scene/assets.ts', 'utf8');
-    expect(library).toContain('if (!interactionId) this.dress(id, root, crowdDress(id, name));');
+    expect(library).toContain('this.dress(id, root, interactionId ?? crowdDress(id, name));');
+    for (const name of ['miriam', 'hannah', 'amos', 'ruth', 'villager'] as const)
+      expect(ownDress(name, name), name).toBeUndefined();
+  });
+});
+
+describe('People drawn on another’s model', () => {
+  it('wear their own clothes, recoloured from that model, and have their own portraits', () => {
+    for (const [person, { asset, dress }] of Object.entries(OWN_DRESSES)) {
+      const wardrobe = WARDROBES[asset]!;
+      expect(ownDress(asset, person), person).toBe(dress);
+      // Nobody else wears them: not the model's own person, nor anyone in a crowd.
+      for (const worn of wardrobe.dresses) expect(worn, person).not.toEqual(dress);
+      for (const [other, own] of Object.entries(OWN_DRESSES))
+        if (other !== person) expect(own.dress, person + ' and ' + other).not.toEqual(dress);
+      // Each of their dyed parts is a part the model has.
+      const vertices = modelVertices(asset);
+      for (const part of Object.keys(dress))
+        expect(
+          vertices.filter((v) => dressPart(wardrobe, v.color) === part).length,
+          person + ' ' + part,
+        ).toBeGreaterThan(300);
+      const bytes = readFileSync('public/assets/portraits/' + person + '.webp');
+      expect(bytes.toString('ascii', 8, 12), person).toBe('WEBP');
+    }
+    // The model's own person, and an unknown one, are left as drawn.
+    expect(ownDress('ruth', 'ruth')).toBeUndefined();
+    expect(ownDress('amos', 'tamar')).toBeUndefined();
+  });
+
+  it('are rendered in the dyes the game uses', () => {
+    // The portrait build reads the same dresses from this file; the test keeps them in step.
+    const recipe = Object.fromEntries(
+      Object.entries(OWN_DRESSES).map(([person, { asset, dress }]) => {
+        const wardrobe = WARDROBES[asset]!;
+        const parts = Object.fromEntries(
+          (Object.keys(dress) as (keyof typeof dress)[]).map((part) => {
+            const m = wardrobe.parts[part]!;
+            return [part, { from: m.from, green: m.green, blue: m.blue, to: dress[part] }];
+          }),
+        );
+        return [person, { asset, parts }];
+      }),
+    );
+    expect(JSON.parse(readFileSync('tools/blender/own_dresses.json', 'utf8'))).toEqual(recipe);
   });
 });

@@ -33,3 +33,29 @@ test('an open window redraws in place and only plays its entrance when it opens'
   await expect(page.locator('#overlay')).toHaveClass(/overlay-redrawn/);
   expect(await entrances(page)).toEqual([]);
 });
+
+/**
+ * One window opened in another's place took the dimming away with the old one and brought it in
+ * again with the new, so the world flashed bright between them.
+ */
+test('a window opened in another’s place keeps the world dim', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, newGame());
+  const title = page.locator('#overlay #panel-title');
+  const overlay = page.locator('#overlay');
+  await page.keyboard.press('j');
+  await expect(title).toHaveText('A traveler’s journal');
+  await expect(overlay).not.toHaveClass(/overlay-redrawn/);
+  await page.keyboard.press('m');
+  await expect(title).not.toHaveText('A traveler’s journal');
+  await expect(overlay).toHaveClass(/overlay-redrawn/);
+  expect(await entrances(page)).toEqual([]);
+  if (isMobile) return;
+  // The docked satchel leaves the world bright, so a window opened after it comes in as usual.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('i');
+  await expect(page.locator('#overlay .satchel-surface')).toBeVisible();
+  await page.keyboard.press('j');
+  await expect(title).toHaveText('A traveler’s journal');
+  await expect(overlay).not.toHaveClass(/overlay-redrawn/);
+});

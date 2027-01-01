@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
+import { Animation } from '@babylonjs/core/Animations/animation';
+import { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
+import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
 import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layouts';
@@ -10,8 +14,15 @@ import { CREATURE_CALLS, CREATURE_KINDS, regionWildlife, waters } from '../../sr
 import { smoothPath, stepPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import { newGame, type Point, type Settings } from '../../src/game/types';
-import { CALL, FLIGHT, begunCalls, callAt, type Companion } from '../../src/game/wildlife';
-import { WildlifeActivity } from '../../src/scene/actors/wildlife';
+import {
+  CALL,
+  FLIGHT,
+  begunCalls,
+  callAt,
+  type Companion,
+  type CreatureState,
+} from '../../src/game/wildlife';
+import { FLIGHT_SPAN, WildlifeActivity } from '../../src/scene/actors/wildlife';
 import type { AssetLibrary } from '../../src/scene/assets';
 
 describe('animals in the scene', () => {
@@ -212,6 +223,84 @@ describe('animals in the scene', () => {
     expect(gull.isEnabled()).toBe(true);
   });
 
+  /** Animals of one leg each, that goes from 0 to 1 over a stride. */
+  const oneLegged = () =>
+    ({
+      instantiate: (_asset: string, name: string) => {
+        const root = new TransformNode(name, scene);
+        const leg = new TransformNode(name + ':leg', scene);
+        leg.parent = root;
+        const walk = new AnimationGroup('Walk', scene);
+        const swing = new Animation('swing', 'position.x', 30, Animation.ANIMATIONTYPE_FLOAT);
+        swing.setKeys([
+          { frame: 0, value: 0 },
+          { frame: 30, value: 1 },
+        ]);
+        walk.addTargetedAnimation(swing, leg);
+        return { root, animations: [walk], socket: () => root };
+      },
+    }) as unknown as AssetLibrary;
+
+  /** Its legs kept time with the ground covered alone, so one turning where it stood spun. */
+  it('has a sheep step round as it turns, before it sets off', () => {
+    const legged = oneLegged();
+    const farm = new WildlifeActivity(legged, 'roadside-farm', everywhere, flat);
+    type Animal = { placement: { id: string; asset: string }; state: CreatureState };
+    const sheep = (farm as unknown as { creatures: Animal[] }).creatures.find(
+      (c) => c.placement.asset === 'sheep',
+    )!;
+    const { x, z } = sheep.state;
+    sheep.state = { ...sheep.state, heading: 0, mood: 'walk', target: { x, z: z - 2 }, time: 0 };
+    const leg = scene.getTransformNodeByName('wildlife-' + sheep.placement.id + ':leg')!;
+    let steps = 0;
+    for (let i = 0; i < 30; i++) {
+      const was = leg.position.x;
+      farm.tick(1 / 60);
+      steps += (leg.position.x - was + 1) % 1;
+    }
+    // Still turning on the spot, its feet have already gone a good way through a stride.
+    expect(Math.hypot(sheep.state.x - x, sheep.state.z - z)).toBeLessThan(0.05);
+    expect(Math.abs(sheep.state.heading)).toBeGreaterThan(0.5);
+    expect(steps).toBeGreaterThan(0.25);
+    farm.dispose();
+  });
+
+  it('draws a gull that passes near the camera as a small silhouette, never wing to wing', () => {
+    const winged: AssetLibrary = {
+      instantiate: (_asset: string, name: string) => {
+        const root = new TransformNode(name, scene);
+        // A gull's spread wings, a meter and a quarter across.
+        MeshBuilder.CreateBox(
+          name + ':body',
+          { width: 1.25, height: 0.2, depth: 0.5 },
+          scene,
+        ).parent = root;
+        roots.set(name.replace('wildlife-', ''), root);
+        return { root, animations: [], socket: () => root };
+      },
+    } as unknown as AssetLibrary;
+    const lake = new WildlifeActivity(winged, 'galilee-water', everywhere, flat);
+    const gull = roots.get('lake-gull-1')!;
+    const camera = new FreeCamera('eye', Vector3.Zero(), scene);
+    camera.fov = 0.8;
+    const look = (meters: number) => {
+      camera.position.copyFrom(gull.position.add(new Vector3(0, 0, -meters)));
+      camera.setTarget(gull.position);
+      scene.render();
+      const shorter = Math.min(engine.getRenderWidth(), engine.getRenderHeight());
+      const focal = engine.getRenderHeight() / 2 / Math.tan(camera.fov / 2);
+      return { scale: gull.scaling.x, pixels: ((1.25 * gull.scaling.x) / meters) * focal, shorter };
+    };
+    const near = look(2);
+    expect(near.scale).toBeLessThan(0.5);
+    expect(near.pixels).toBeLessThanOrEqual(FLIGHT_SPAN * near.shorter + 0.5);
+    // Seen from the usual distance it keeps its own size.
+    expect(look(60).scale).toBe(1);
+    lake.dispose();
+    scene.render();
+    expect(scene.onBeforeRenderObservable.hasObservers()).toBe(false);
+  });
+
   it('leaves the ground under a gull free for the animals that walk there', () => {
     const shadows: TransformNode[] = [];
     const shore = new WildlifeActivity(
@@ -244,6 +333,28 @@ describe('animals in the scene', () => {
     const dry = new WildlifeActivity(library, 'capernaum', everywhere, flat);
     expect(dry.count).toBe(placed.filter((c) => !CREATURE_KINDS[c.asset].swims).length);
   });
+  /** Hurrying after the traveler it took more than five strides a second, its legs a blur. */
+  it('has a dog reach out as it trots, rather than run its walk faster', () => {
+    const market = new WildlifeActivity(oneLegged(), 'capernaum', everywhere, flat);
+    const dog = regionWildlife('capernaum').find((c) => c.asset === 'dog')!;
+    const leg = scene.getTransformNodeByName('wildlife-' + dog.id + ':leg')!;
+    let traveler = { x: dog.x + 2.5, z: dog.z };
+    for (let i = 0; i < 60 * 8; i++) market.tick(1 / 60, traveler);
+    let steps = 0;
+    const from = market.at(dog.id)!;
+    for (let i = 0; i < 60 * 3; i++) {
+      traveler = { x: traveler.x + 2.6 / 60, z: traveler.z };
+      const was = leg.position.x;
+      market.tick(1 / 60, traveler);
+      if (i >= 60) steps += (leg.position.x - was + 1) % 1;
+    }
+    expect(market.at(dog.id)!.x - from.x).toBeGreaterThan(6);
+    // Two seconds of it.
+    expect(steps / 2).toBeLessThan(3.4);
+    expect(steps / 2).toBeGreaterThan(2);
+    market.dispose();
+  });
+
   it('holds a dog that is following, so a hand can reach it', () => {
     const market = new WildlifeActivity(
       library,
@@ -364,8 +475,9 @@ describe('animals in the scene', () => {
         expect(Math.hypot(at.x - still.x, at.z - still.z)).toBeGreaterThan(0.85);
       }
       expect(followed).toBeGreaterThan(8);
-      // A walk home takes a few seconds; standing stuck took a minute and more.
-      expect(longest).toBeLessThan(15);
+      // A walk home takes a few seconds, and six more if it must wait for something in its way
+      // and try again; standing stuck took a minute and more.
+      expect(longest).toBeLessThan(20);
       // Never more than a few requests for a way in any one second.
       let busiest = 0;
       for (let i = 0, j = 0; i < asked.length; i++) {
@@ -527,4 +639,87 @@ describe('animals in the scene', () => {
     }
     expect(cried).toBe(0);
   });
+
+  it.each(['capernaum', 'capernaum-lanes', 'roadside-farm', 'nain-gate'] as const)(
+    'keeps every nose and tail out of the walls and the people of %s',
+    (region) => {
+      const layout = campaignLayout(region);
+      const solids = layout ? layoutObstacles({ ...newGame(), region }) : [...obstacles];
+      const grid = layout
+        ? new WalkGrid(solids, layout.terrain, layout.bounds.min, layout.bounds.max)
+        : new WalkGrid(solids, isLand);
+      const wandering = regionWildlife(region).filter(
+        (c) => c.roam > 0 && CREATURE_KINDS[c.asset].body,
+      );
+      // Somebody standing about near each of them.
+      const people = wandering.map((c, i) => ({
+        x: c.x + Math.sin(i * 2) * 1.3,
+        z: c.z + Math.cos(i * 2) * 1.3,
+      }));
+      const activity = new WildlifeActivity(
+        library,
+        region,
+        (p) => grid.walkable(p),
+        flat,
+        undefined,
+        waters[region],
+        (from, to) => smoothPath(grid, from, findPath(grid, from, to)),
+        () => solids,
+        () => people,
+      );
+      expect(wandering.length).toBeGreaterThan(3);
+      const dt = 1 / 20;
+      const was = new Map<string, { x: number; z: number; turn: number; still: number }>();
+      let stood = 0;
+      // Seconds in which any of them is thrust off something faster than people here stroll.
+      let thrust = 0;
+      const { creatures } = activity as unknown as {
+        creatures: { placement: { id: string }; off: Point }[];
+      };
+      const offs = new Map<string, Point>();
+      // Somebody walking a round of the place now and then, for the dog to take to.
+      const round = [...solids].slice(0, 12).map((o) => grid.nearest({ x: o.x, z: o.z })!);
+      for (let i = 0; i < 20 * 360; i++) {
+        activity.tick(dt, round[Math.floor(i / 160) % round.length]);
+        for (const c of wandering) {
+          const root = roots.get(c.id)!;
+          const { x, z } = root.position;
+          const turn = root.rotation.y - Math.PI;
+          const last = was.get(c.id);
+          const { off } = creatures.find(({ placement }) => placement.id === c.id)!,
+            before = offs.get(c.id) ?? off;
+          if (Math.hypot(off.x - before.x, off.z - before.z) / dt > 1.35) thrust += dt;
+          offs.set(c.id, { ...off });
+          const step = last ? Math.hypot(x - last.x, z - last.z) : 0;
+          // It gives way as an animal steps, and never leaps.
+          expect(step, `${c.id} at ${i}`).toBeLessThan(0.36);
+          const same = last && step < 1e-6 && Math.abs(turn - last.turn) < 1e-6;
+          const still = same ? last.still + 1 : 0;
+          was.set(c.id, { x, z, turn, still });
+          if (still !== 5) continue;
+          stood++;
+          const { front, back } = CREATURE_KINDS[c.asset].body!;
+          const scale = c.scale ?? 1;
+          for (const reach of [front, front / 2, -back]) {
+            const px = x + Math.sin(turn) * reach * scale,
+              pz = z + Math.cos(turn) * reach * scale;
+            for (const o of solids) {
+              const inside = Math.min(
+                o.width / 2 - Math.abs(px - o.x),
+                o.depth / 2 - Math.abs(pz - o.z),
+              );
+              expect(inside, `${c.id} in the thing at ${o.x},${o.z}`).toBeLessThan(0.02);
+            }
+            for (const p of people)
+              expect(
+                Math.hypot(px - p.x, pz - p.z),
+                `${c.id} in somebody at ${p.x},${p.z}`,
+              ).toBeGreaterThan(0.36);
+          }
+        }
+      }
+      expect(stood).toBeGreaterThan(50);
+      expect(thrust).toBeLessThan(0.75);
+    },
+  );
 });

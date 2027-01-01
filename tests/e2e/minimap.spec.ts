@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
 import { ready, exported, dismiss, settled, visit } from '../helpers/connection-browser';
 
 test('radar symbols remain legible and its local map control follows the frame on resize', async ({
@@ -198,4 +200,57 @@ test('a menu cancels a held radar press and the compass takes over a returning c
         ),
     )
     .toBeLessThan(0.04);
+});
+
+// A next stop further off than the radar reaches had no sign on it at all.
+test('the radar points the way to a next stop past its rim, clear of the orbs about it', async ({
+  page,
+}) => {
+  const load = async (name: string) => {
+    const save = await readFile(`tests/fixtures/saves/${name}.json`, 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+  };
+  const look = () =>
+    page.evaluate(() => {
+      const radar = document.querySelector('.minimap')!.getBoundingClientRect();
+      const from = (selector: string) => {
+        const box = document.querySelector(selector)?.getBoundingClientRect();
+        return (
+          box && {
+            x: box.left + box.width / 2 - radar.left - radar.width / 2,
+            y: box.top + box.height / 2 - radar.top - radar.height / 2,
+            r: box.width / 2,
+          }
+        );
+      };
+      const arrow = from('.minimap-way')!,
+        stop = from('.minimap .map-target')!;
+      const turn = Math.atan2(stop.y, stop.x) - Math.atan2(arrow.y, arrow.x);
+      return {
+        off: Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))),
+        inside: Math.hypot(arrow.x, arrow.y) < radar.width / 2 - 8,
+        beyond: Math.hypot(stop.x, stop.y) > radar.width / 2 - 8,
+        clear: ['.minimap-compass', '.minimap-open'].every((selector) => {
+          const orb = from(selector)!;
+          return Math.hypot(orb.x - arrow.x, orb.y - arrow.y) > orb.r + 4;
+        }),
+      };
+    });
+  await load('v9-ready-to-cross');
+  const arrow = page.locator('.minimap-way');
+  await expect(arrow).toBeAttached();
+  for (let turn = 0; turn < 4; turn++) {
+    await expect
+      .poll(async () => {
+        const { off, ...rest } = await look();
+        return { ...rest, straight: off < 0.12 };
+      })
+      .toEqual({ inside: true, beyond: true, clear: true, straight: true });
+    await page.getByRole('button', { name: 'Rotate camera left', exact: true }).click();
+  }
+  // A stop the radar reaches is marked where it is.
+  await load('v7-road-complete');
+  await expect(page.locator('.minimap .map-target')).toHaveCount(1);
+  await expect(arrow).toHaveCount(0);
 });

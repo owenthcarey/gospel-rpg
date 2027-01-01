@@ -9,10 +9,13 @@ import { TravelerBoat } from '../../src/scene/actors/boat';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { World } from '../../src/scene/world';
+import { Wake } from '../../src/scene/environment/wake';
 import { bindExplorationInput } from '../../src/scene/input';
 import { PausedCadence } from '../../src/scene/presentation/cadence';
 import type { Ripple } from '../../src/scene/presentation/water';
+import { BOB, OPEN_WATER, ROLL, hullRide } from '../../src/content/lake/hulls';
 import { lakeLayouts } from '../../src/content/lake/layouts';
+import { clearLine } from '../../src/game/navigation';
 import { WalkGrid, distance } from '../../src/game/pathfinding';
 import { DEFAULT_SETTINGS } from '../../src/game/types';
 import { sail } from '../helpers/lake';
@@ -112,16 +115,47 @@ it('restarts actual rower and oars from the visible Row0 pose instead of hidden 
   expect(local(fresh.parent)).toEqual(fresh.navigation);
 });
 
-it('keeps Row0 on a zero-elapsed resume and repeated real rest calls', () => {
+it('keeps Row0 on a zero-elapsed resume, and only breathes through repeated real rest calls', () => {
   const actual = studio();
   actual.boat.pose(true, 0.37, false);
   actual.boat.pose(false, 0, false);
   const stopped = actual.pose();
+  const head = () => actual.actor.model.socket('head').rotationQuaternion!.asArray();
+  const held = head();
   actual.boat.pose(false, 0.4, false);
-  expect(actual.pose()).toEqual(stopped);
+  expect(actual.pose().frame).toBe(stopped.frame);
+  expect(actual.pose().hull).toEqual(stopped.hull);
+  expect(head()).not.toEqual(held);
   actual.boat.pose(true, 0, false);
   expect(actual.pose()).toEqual(stopped);
   expect(local(actual.parent)).toEqual(actual.navigation);
+});
+
+it('brings the oars to rest over the rest of the stroke, the shorter way, without a leap', () => {
+  const f = studio(),
+    handle = () =>
+      f.parent
+        .getChildTransformNodes(true)
+        .filter((node) => node.name.startsWith('traveler-oar-'))
+        .map((oar) => {
+          const world = oar.computeWorldMatrix(true);
+          return Vector3.TransformCoordinates(new Vector3(0, 0, 1.6), world);
+        });
+  for (const rowed of [0.25, 0.5, 0.75, 1.1]) {
+    f.boat.pose(false, 0, false);
+    f.boat.pose(true, rowed, false);
+    let last = handle(),
+      frames = 0;
+    do {
+      expect(f.boat.pose(false, 1 / 60, false)).toBe(false);
+      const now = handle();
+      // Rowing at its full pace the blade goes some four centimeters in a frame.
+      for (const [i, at] of now.entries())
+        expect(Vector3.Distance(at, last[i]!), `after ${rowed} s`).toBeLessThan(0.06);
+      last = now;
+      expect(++frames).toBeLessThan(37);
+    } while (f.actor.playback.frame > 0);
+  }
 });
 
 it('gives the same fresh stroke after different prior normal rowing histories', () => {
@@ -234,8 +268,10 @@ function wakeStudio() {
   vi.stubGlobal('HTMLInputElement', WakeFormControl);
   vi.stubGlobal('HTMLSelectElement', WakeFormControl);
   vi.stubGlobal('HTMLTextAreaElement', WakeFormControl);
+  const trail = new Wake(scene, OPEN_WATER);
   const camera = new ArcRotateCamera('wake-camera', 0, 0.78, 44, Vector3.Zero(), scene);
   const world = Object.assign(Object.create(World.prototype), {
+    lookLift: 0,
     state,
     layout,
     camera,
@@ -246,6 +282,7 @@ function wakeStudio() {
     playerModel: f.actor.root,
     actorPlayer: f.actor,
     travelerBoat: f.boat,
+    trail,
     water,
     grid: new WalkGrid(layout.obstacles, layout.terrain, layout.bounds.min, layout.bounds.max),
     actors: new Map(),
@@ -262,7 +299,7 @@ function wakeStudio() {
     pendingRotation: 0,
     time: 0,
     lastRender: now,
-    lastFrame: Infinity,
+    following: { due: () => false },
     cadence: new PausedCadence(),
     dataCache: new Map(),
     guidance: 'full',
@@ -309,7 +346,8 @@ function wakeStudio() {
     expect(last![0]).toHaveLength(1);
     return { ...last![0][0]! };
   };
-  const check = (strength: number) => {
+  /** `goes`: with way on it, however little. */
+  const check = (hull: 'rests' | 'goes') => {
     const ripple = packet(),
       position = world.getPosition();
     // The unparented navigation root writes translation into Babylon's Float32
@@ -321,8 +359,13 @@ function wakeStudio() {
       x: Math.fround(position.x),
       z: Math.fround(position.z),
       radius: 1.5,
-      strength,
+      strength: expect.any(Number),
     });
+    // The rings about it are those of a boat lying still: the more way on it, the less of them.
+    if (hull === 'goes') {
+      expect(ripple.strength).toBeLessThan(0.4);
+      expect(ripple.strength).toBeGreaterThanOrEqual(0);
+    } else expect(ripple.strength).toBe(0.4);
     expect(world.grid.walkable(position)).toBe(true);
     expect(state).toEqual(input);
     return snapshot();
@@ -350,12 +393,15 @@ function wakeStudio() {
     dispose() {
       binding.dispose();
       camera.dispose();
+      trail.dispose();
       releaseStudio(f);
       vi.unstubAllGlobals();
     },
   };
 }
 
+/** Where forward input bears under this camera, so a run starts with its bow already round. */
+const AHEAD = (3 * Math.PI) / 2;
 function wakeReference<T>(run: (f: ReturnType<typeof wakeStudio>) => T): T {
   const f = wakeStudio();
   try {
@@ -383,7 +429,7 @@ it.each(['q', 'r'] as const)(
       expect(f.camera.alpha).not.toBe(alpha);
       expect(f.world.getPosition()).toEqual(position);
       expect(f.parent.rotation.y).toBe(heading);
-      expect(f.check(0.4)).toEqual(expected);
+      expect(f.check('rests')).toEqual(expected);
       expect(f.world.time).toBe(0.05);
       expect(f.draw).toHaveBeenCalledTimes(2);
     } finally {
@@ -394,19 +440,21 @@ it.each(['q', 'r'] as const)(
 
 it('keeps rest wake when admitted forward input reaches the real water boundary', () => {
   const expected = wakeReference((f) => {
+      f.parent.rotation.y = AHEAD;
       f.send('w');
       for (let i = 0; i < 32; i++) {
         const before = f.world.getPosition();
         f.render();
         if (distance(before, f.world.getPosition()) === 0) break;
       }
-      return Array.from({ length: 3 }, () => {
+      return Array.from({ length: 13 }, () => {
         f.render();
         return f.snapshot();
       });
     }),
     f = wakeStudio();
   try {
+    f.parent.rotation.y = AHEAD;
     const start = f.world.getPosition();
     expect(f.send('w').defaultPrevented).toBe(true);
     let blocked = false,
@@ -417,7 +465,7 @@ it('keeps rest wake when admitted forward input reaches the real water boundary'
       const moved = distance(before, f.world.getPosition());
       if (moved > 0) {
         positive++;
-        f.check(0.9);
+        f.check('goes');
       } else {
         blocked = true;
         break;
@@ -428,13 +476,14 @@ it('keeps rest wake when admitted forward input reaches the real water boundary'
     expect(distance(start, f.world.getPosition())).toBeGreaterThan(1);
     const boundary = f.world.getPosition(),
       heading = f.parent.rotation.y;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 13; i++) {
       f.render();
       expect(f.world.keys.has('w')).toBe(true);
       expect(f.world.getPosition()).toEqual(boundary);
       expect(f.parent.rotation.y).toBe(heading);
-      expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
-      expect(f.check(0.4)).toEqual(expected[i]);
+      // Within half a stroke he has brought the oars to rest.
+      if (i === 12) expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
+      expect(f.check('rests')).toEqual(expected[i]);
     }
   } finally {
     f.dispose();
@@ -443,6 +492,7 @@ it('keeps rest wake when admitted forward input reaches the real water boundary'
 
 it('matches actual manual rowing and settles wake on release, stop and ordinary pause', () => {
   const expected = wakeReference((f) => {
+      f.parent.rotation.y = AHEAD;
       f.send('w');
       f.render();
       f.render();
@@ -468,36 +518,39 @@ it('matches actual manual rowing and settles wake on release, stop and ordinary 
     }),
     f = wakeStudio();
   try {
+    f.parent.rotation.y = AHEAD;
     const start = f.world.getPosition();
     expect(f.send('w').defaultPrevented).toBe(true);
     f.render();
-    f.check(0.9);
+    f.check('goes');
     f.render();
-    expect(distance(start, f.world.getPosition())).toBeGreaterThan(0.3);
+    expect(distance(start, f.world.getPosition())).toBeGreaterThan(0.03);
     expect(f.actor.playback.frame).toBeGreaterThan(0);
-    expect(f.check(0.9)).toEqual(expected.moving);
+    expect(f.check('goes')).toEqual(expected.moving);
     const at = f.world.getPosition(),
-      time = f.world.time;
+      time = f.world.time,
+      rowing = f.actor.playback.frame;
     f.send('w', 'keyup');
     f.render(0);
     expect(f.world.getPosition()).toEqual(at);
     expect(f.world.time).toBe(time);
-    expect(f.check(0.9)).toEqual(expected.zero);
+    expect(f.check('goes')).toEqual(expected.zero);
     f.render();
-    expect(f.world.getPosition()).toEqual(at);
-    expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
-    expect(f.check(0.4)).toEqual(expected.rest);
+    // The oars come to rest while the boat runs on.
+    expect(distance(at, f.world.getPosition())).toBeGreaterThan(0);
+    expect(f.actor.playback.frame).toBeLessThan(rowing);
+    expect(f.check('goes')).toEqual(expected.rest);
     f.send('w');
     f.render();
-    expect(f.check(0.9)).toEqual(expected.restart);
+    expect(f.check('goes')).toEqual(expected.restart);
     f.world.stop();
     f.render(0);
     expect(f.world.keys.size).toBe(0);
     expect(f.world.path).toEqual([]);
-    expect(f.check(0.4)).toEqual(expected.stopped);
+    expect(f.check('goes')).toEqual(expected.stopped);
     f.send('w');
     f.render();
-    expect(f.check(0.9)).toEqual(expected.second);
+    expect(f.check('goes')).toEqual(expected.second);
     const pausedAt = f.world.getPosition(),
       pausedTime = f.world.time;
     f.world.setPaused(true);
@@ -507,7 +560,8 @@ it('matches actual manual rowing and settles wake on release, stop and ordinary 
     expect(f.world.time).toBe(pausedTime);
     expect(f.world.keys.size).toBe(0);
     expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
-    expect(f.check(0.4)).toEqual(expected.paused);
+    // The lake holds as it was behind whatever has been opened.
+    expect(f.check('goes')).toEqual(expected.paused);
   } finally {
     f.dispose();
   }
@@ -538,7 +592,7 @@ it('uses actual route steps through final arrival and retains the last decision 
     expect(f.world.path.length).toBeGreaterThan(0);
     f.render(0);
     expect(f.world.getPosition()).toEqual(start);
-    expect(f.check(0.4)).toEqual(expected.queued);
+    expect(f.check('rests')).toEqual(expected.queued);
     let arrived = false,
       positive = 0;
     for (let i = 0; i < 80; i++) {
@@ -547,7 +601,7 @@ it('uses actual route steps through final arrival and retains the last decision 
       const current = f.world.getPosition();
       expect(distance(before, current)).toBeGreaterThan(0);
       positive++;
-      expect(f.check(0.9)).toEqual(expected.steps[i]);
+      expect(f.check('goes')).toEqual(expected.steps[i]);
       expect(f.actor.playback.frame).toBeGreaterThan(0);
       if (!f.world.path.length) {
         arrived = true;
@@ -560,12 +614,14 @@ it('uses actual route steps through final arrival and retains the last decision 
     expect(f.world.marker.setEnabled).toHaveBeenLastCalledWith(false);
     const time = f.world.time;
     f.render(0);
-    expect(f.check(0.9)).toEqual(expected.zero);
+    expect(f.check('goes')).toEqual(expected.zero);
     expect(f.world.time).toBe(time);
     f.render();
     expect(f.world.getPosition()).toEqual(target);
+    expect(f.check('rests')).toEqual(expected.rest);
+    for (let i = 0; i < 12; i++) f.render();
+    expect(f.world.getPosition()).toEqual(target);
     expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
-    expect(f.check(0.4)).toEqual(expected.rest);
   } finally {
     f.dispose();
   }
@@ -599,15 +655,15 @@ it('retains quality forwarding and reduced positive navigation with genuine stat
     const start = f.world.getPosition();
     f.send('w');
     f.render();
-    expect(f.check(0.9)).toEqual(expected.normal);
+    expect(f.check('goes')).toEqual(expected.normal);
     f.world.applySettings({ ...DEFAULT_SETTINGS, quality: 'low', reducedMotion: true });
     expect(f.water.quality).toHaveBeenLastCalledWith(true);
     f.render(0);
-    expect(f.check(0.4)).toEqual(expected.zero);
+    expect(f.check('rests')).toEqual(expected.zero);
     const reducedAt = f.world.getPosition();
     for (let i = 0; i < 3; i++) {
       f.render();
-      expect(f.check(0.9)).toEqual(expected.reduced[i]);
+      expect(f.check('rests')).toEqual(expected.reduced[i]);
       expect(f.actor.playback.frame).toBe(0);
     }
     expect(distance(reducedAt, f.world.getPosition())).toBeGreaterThan(0.4);
@@ -615,11 +671,169 @@ it('retains quality forwarding and reduced positive navigation with genuine stat
     f.world.applySettings(DEFAULT_SETTINGS);
     expect(f.water.quality).toHaveBeenLastCalledWith(false);
     f.render();
-    expect(f.check(0.9)).toEqual(expected.resumed);
+    expect(f.check('goes')).toEqual(expected.resumed);
     f.world.setPaused(true);
     f.world.refreshFrame(false);
     f.render(0);
-    expect(f.check(0.4)).toEqual(expected.paused);
+    // The lake holds as it was behind whatever has been opened.
+    expect(f.check('goes')).toEqual(expected.paused);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('rides the swell as the boats at their moorings do, and lies level with motion paused', () => {
+  const f = wakeStudio();
+  try {
+    f.world.applySettings(DEFAULT_SETTINGS);
+    const seen = Array.from({ length: 400 }, () => {
+      f.render(33);
+      return { y: f.parent.position.y, roll: f.parent.rotation.z };
+    });
+    const spread = (of: number[]) => Math.max(...of) - Math.min(...of);
+    // Gently: a few centimeters from the bottom of the swell to the top, and a degree or so.
+    expect(spread(seen.map(({ y }) => y))).toBeCloseTo(2 * BOB, 3);
+    expect(spread(seen.map(({ roll }) => roll))).toBeGreaterThan(ROLL);
+    // Its broad boards stay above the water however it rolls.
+    const breadth = 0.5 * TravelerBoat.BEAM;
+    expect(Math.max(...seen.map(({ roll }) => Math.abs(roll))) * breadth).toBeLessThan(0.0075);
+    f.world.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+    f.render(33);
+    expect(f.parent.rotation.z).toBe(0);
+    expect(f.parent.position.y).toBeCloseTo(hullRide(OPEN_WATER) - TravelerBoat.BASE, 12);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('gathers way and runs on as a boat does, never at full pace or at rest in one frame', () => {
+  const f = wakeStudio();
+  try {
+    const open = [...Array(400).keys()]
+      .map((i) => ({ x: (i % 20) - 10, z: Math.floor(i / 20) - 10 }))
+      .find((p) =>
+        [-7, 7].every(
+          (by) =>
+            clearLine(f.world.grid, p, { x: p.x + by, z: p.z }) &&
+            clearLine(f.world.grid, p, { x: p.x, z: p.z + by }),
+        ),
+      )!;
+    f.world.setPosition(open);
+    f.parent.rotation.y = AHEAD;
+    let last = f.world.getPosition(),
+      pace = 0;
+    const goes = (what: string) => {
+      f.render(16);
+      const at = f.world.getPosition(),
+        now = distance(last, at) / 0.016;
+      expect(Math.abs(now - pace), what).toBeLessThan(0.45);
+      [last, pace] = [at, now];
+      return now;
+    };
+    f.send('w');
+    for (let i = 0; i < 50; i++) goes('setting off');
+    expect(pace).toBeCloseTo(3.25, 1);
+    const left = f.world.getPosition();
+    f.send('w', 'keyup');
+    for (let i = 0; i < 60; i++) goes('running on');
+    expect(pace).toBe(0);
+    // About its own length.
+    expect(distance(left, last)).toBeGreaterThan(0.6);
+    expect(distance(left, last)).toBeLessThan(1.5);
+    // To a mark it was given, it comes in slowing, and lies on it exactly.
+    const target = { x: last.x, z: last.z + 5 };
+    expect(f.world.walkTo(target)).toBe(true);
+    const mark = { ...f.world.path.at(-1)! };
+    for (let i = 0; i < 400 && f.world.path.length; i++) goes('on a course');
+    expect(f.world.getPosition()).toEqual(mark);
+    // Rowed at the bank, it loses its way as it comes to it.
+    f.parent.rotation.y = AHEAD;
+    f.send('w');
+    for (let i = 0; i < 900 && (i < 60 || pace); i++) goes('to the bank');
+    expect(pace).toBe(0);
+    expect(distance(last, mark)).toBeGreaterThan(5);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('comes about over many frames, behind the page its landing opens as well, and lies on its bearing', () => {
+  const f = wakeStudio();
+  try {
+    const start = f.world.getPosition();
+    f.parent.rotation.y = Math.PI;
+    const landing = { id: 'landing', name: 'Landing', kind: 'place', x: start.x, z: start.z + 1 };
+    f.world.destinations = [landing];
+    f.world.callbacks.interact.mockImplementation(() => f.world.setPaused(true));
+    f.world.navigate('landing');
+    expect(f.world.paused).toBe(true);
+    const seen = [f.parent.rotation.y];
+    for (let i = 0; i < 200; i++) {
+      const draws = f.draw.mock.calls.length;
+      f.render(16);
+      if (f.parent.rotation.y === seen.at(-1)) break;
+      // No page slows the turn to the ten frames a second of a scene that stands still.
+      expect(f.draw.mock.calls.length).toBe(draws + 1);
+      seen.push(f.parent.rotation.y);
+    }
+    expect(seen.length).toBeGreaterThan(30);
+    for (let i = 1; i < seen.length; i++)
+      expect(Math.abs(seen[i]! - seen[i - 1]!)).toBeLessThan(0.16);
+    expect(f.world.getBoatHeading()).toBe(0);
+    expect(f.world.getPosition()).toEqual(start);
+    // Settled, it draws no oftener than any other waiting scene.
+    const draws = f.draw.mock.calls.length;
+    for (let i = 0; i < 6; i++) f.render(16);
+    expect(f.draw.mock.calls.length - draws).toBeLessThan(3);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('leaves the hull lying as it is when a course is given up, or its landing is the very spot', () => {
+  const f = wakeStudio();
+  try {
+    const start = f.world.getPosition();
+    f.parent.rotation.y = 2;
+    expect(f.world.walkTo({ x: start.x, z: start.z + 1 })).toBe(true);
+    f.render();
+    f.render();
+    const heading = f.parent.rotation.y;
+    expect(heading).toBeLessThan(2);
+    expect(heading).toBeGreaterThan(1);
+    f.world.stop();
+    for (let i = 0; i < 10; i++) f.render();
+    expect(f.parent.rotation.y).toBe(heading);
+    const here = f.world.getPosition();
+    f.world.destinations = [{ id: 'here', name: 'Here', kind: 'place', ...here }];
+    f.world.navigate('here');
+    expect(f.world.callbacks.interact).toHaveBeenCalledWith('here');
+    for (let i = 0; i < 10; i++) f.render();
+    expect(f.parent.rotation.y).toBe(heading);
+  } finally {
+    f.dispose();
+  }
+});
+
+/**
+ * Behind a window the world is drawn about ten times a second. All the time since the last of
+ * those was spent in the first frame after it closed, so the view and the hull skipped ahead.
+ */
+it('goes on from where it stood when a window closes', () => {
+  const f = wakeStudio();
+  try {
+    for (const open of [90, 150, 230, 340]) {
+      f.world.setPaused(true);
+      for (let shown = 0; shown < open; shown += 10) f.render(10);
+      const time = f.world.time,
+        from = f.world.getPosition();
+      f.world.setPaused(false);
+      f.send('w');
+      f.render(16);
+      expect(f.world.time - time, `${open} ms`).toBeCloseTo(0.016, 6);
+      expect(distance(f.world.getPosition(), from), `${open} ms`).toBeLessThan(0.1);
+      f.send('w', 'keyup');
+    }
   } finally {
     f.dispose();
   }
