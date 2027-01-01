@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Nothing grows in the shore road where it runs on · 2027-01-01
 
-**Before:** Capernaum’s road was drawn on over the hills past the last corner it used to end at, and what stood on the hillside there was left where it was: a cypress in the middle of the road, 2.5 m past that corner, and tufts of grass about it. The test for trees in the roads, and the grass itself, kept off the roads only as far as they once went.
+**Before:** Capernaum’s road was drawn on over the hills past the last corner it used to end at, and what stood on the hillside there was left where it was: a cypress in the middle of the road, 2.5 m past that corner, and tufts of grass about it. The test for trees in the roads, and the grass itself, kept off the roads only as far as they once went. In “Into the deep” another cypress stood in the lane between two homes, and in “Through the roof” an olive’s trunk was on the edge of the back lane.
 
-**After:** The cypress stands on the grass between the road and the beach, and nothing grows on the road for as far as it is drawn.
+**After:** The cypress stands on the grass between the road and the beach, and nothing grows on the road for as far as it is drawn. The two trees in the accounts stand clear of their lanes.
 
 **Seen:** The village’s north end from two places close to, and the village from far off, low, on two sides, at the highest quality.
 
-**Test:** `village-paths.test.ts` holds every tree and house off the roads as drawn; `world-in-light.test.ts` holds the grass off them.
+**Test:** `village-paths.test.ts` holds every tree and house off the village’s roads as drawn, and `worn-ways.test.ts` every tree off the ways of all the other places and accounts; `world-in-light.test.ts` holds the grass off them.
 
 ## The banks of the crossing are green with more than paint · 2027-01-01
 

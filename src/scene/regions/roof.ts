@@ -184,14 +184,14 @@ export const HOUSE_LANES: [Point, Point, number][] = [
  * Capernaum stands close round the house, as it does round the one the traveler walks up to:
  * homes behind it and down either side, all north of the street, where no shot looks through one.
  */
-const NEIGHBOR_HOMES: readonly Decor[] = [
+export const NEIGHBOR_HOMES: readonly Decor[] = [
   { asset: 'house', x: -8, z: 14, rotation: Math.PI },
   { asset: 'house_large', x: 0.5, z: 14.6, rotation: Math.PI },
   { asset: 'house', x: 9, z: 14, rotation: Math.PI },
   { asset: 'house', x: -13.6, z: 3.6, rotation: Math.PI / 2 },
   { asset: 'house_large', x: 14, z: 2.6, rotation: -Math.PI / 2 },
   { asset: 'olive', x: -14, z: 13.6, scale: 1.3 },
-  { asset: 'olive', x: 14.6, z: 9, scale: 1.3 },
+  { asset: 'olive', x: 14.6, z: 7.9, scale: 1.3 },
 ];
 const compositions: Record<RoofSceneId, RoofComposition> = {
   house: {

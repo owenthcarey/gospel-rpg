@@ -4,10 +4,13 @@ import { Scene } from '@babylonjs/core/scene';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { regionWays, villageWays, type PathSegment } from '../../src/content/ways';
 import { wornPaths } from '../../src/scene/presentation/ground';
-import { WAYS } from '../../src/scene/regions/departure';
-import { SHORE_WAYS } from '../../src/scene/regions/lake';
+import { campaignLayout } from '../../src/content/campaign/layouts';
+import { trees } from '../../src/content/region';
+import { pathDistance } from '../../src/content/terrain';
+import { COVE, WAYS } from '../../src/scene/regions/departure';
+import { SHORE_VILLAGE, SHORE_WAYS } from '../../src/scene/regions/lake';
 import { TOWN_WAYS } from '../../src/scene/regions/nain';
-import { HOUSE_LANES } from '../../src/scene/regions/roof';
+import { HOUSE_LANES, NEIGHBOR_HOMES } from '../../src/scene/regions/roof';
 
 /** Looked at every 8 cm, over this far each way from the middle. */
 const STEP = 0.08,
@@ -66,7 +69,37 @@ function gaps(mesh: Mesh): string[] {
   return found;
 }
 
+const REGIONS = [
+  'capernaum-lanes',
+  'galilean-road',
+  'nain-gate',
+  'roadside-farm',
+  'reed-landing',
+  'sheltered-cove',
+];
+
 describe('Worn ways', () => {
+  /** A cypress stood in the lane behind the shore of “Into the deep”. */
+  it('pass every tree by, in the places walked and in the accounts', () => {
+    const places: [
+      string,
+      readonly { asset: string; x: number; z: number }[],
+      readonly PathSegment[],
+    ][] = [
+      ['capernaum', trees, villageWays()],
+      ['the departure shore', COVE, WAYS],
+      ['Into the deep', SHORE_VILLAGE, SHORE_WAYS],
+      ['Through the roof', NEIGHBOR_HOMES, HOUSE_LANES],
+      ...REGIONS.map((id): (typeof places)[number] => [
+        id,
+        campaignLayout(id)!.decor,
+        regionWays(id),
+      ]),
+    ];
+    for (const [place, standing, ways] of places)
+      for (const d of standing.filter((d) => /olive|cypress|palm|fig/.test(d.asset)))
+        expect(pathDistance(d, ways), `${place}: ${d.asset} ${d.x},${d.z}`).toBeGreaterThan(0.1);
+  });
   /**
    * An edge was left out by its middle where it ran under another way, and its corners went
    * with it: flecks of grass showed in the trodden ground of six crossings.
@@ -81,15 +114,7 @@ describe('Worn ways', () => {
       'Through the roof': HOUSE_LANES,
       'At the gate': TOWN_WAYS,
     };
-    for (const region of [
-      'capernaum-lanes',
-      'galilean-road',
-      'nain-gate',
-      'roadside-farm',
-      'reed-landing',
-      'sheltered-cove',
-    ])
-      places[region] = regionWays(region);
+    for (const region of REGIONS) places[region] = regionWays(region);
     for (const [place, ways] of Object.entries(places)) {
       expect(ways.length, place).toBeGreaterThan(0);
       expect(gaps(wornPaths(scene, place, ways)), place).toEqual([]);

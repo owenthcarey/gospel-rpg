@@ -192,7 +192,7 @@ interface Standing {
   scale?: number;
 }
 /** The village side of the beach: homes along the shore way, and its trees, jars and net rack. */
-const SHORE_VILLAGE: readonly Standing[] = [
+export const SHORE_VILLAGE: readonly Standing[] = [
   { asset: 'house', x: -20.4, z: -6.2, rotation: Math.PI },
   { asset: 'house_large', x: -25.5, z: 1.5, rotation: -Math.PI / 2 },
   { asset: 'house', x: -20.6, z: 11, rotation: -0.1 },
@@ -202,7 +202,7 @@ const SHORE_VILLAGE: readonly Standing[] = [
   { asset: 'olive', x: -23.5, z: 7, scale: 1.25 },
   { asset: 'olive', x: -19.8, z: -13, scale: 1.2 },
   { asset: 'olive', x: -30, z: 6.5, scale: 1.3 },
-  { asset: 'cypress', x: -24.6, z: -7.6 },
+  { asset: 'cypress', x: -24.4, z: -5.2 },
   { asset: 'cypress', x: -24.8, z: 13.2, scale: 1.2 },
   { asset: 'palm', x: -14, z: 8.6 },
   { asset: 'palm', x: -14.6, z: -12, scale: 0.95 },

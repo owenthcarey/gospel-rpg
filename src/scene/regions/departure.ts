@@ -51,7 +51,7 @@ const reedsAt = (x: number, scale = 1): Standing => ({
   scale,
 });
 /** The cove's shelter, its driftwood fire, fish rack and trees. */
-const COVE: readonly Standing[] = [
+export const COVE: readonly Standing[] = [
   { asset: 'farm_shelter', x: -13.5, z: 11 },
   { asset: 'bench', x: -12.5, z: 7.8 },
   { asset: 'campfire', x: -8.6, z: 8.6, rotation: 2.2 },
