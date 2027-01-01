@@ -410,6 +410,18 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Roads have easy edges, and the ground about the accounts runs on · 2027-01-01
+
+**Before:** A worn way’s edge moved by chance at every 0.7 m and in proportion to its width, so the widest roads, in the lanes and about the house of “Through the roof”, had edges like a saw’s. In that account the mottled grass stopped on a straight line 18 m out, with flat green past it, and the street stopped there as well.
+
+**After:** Every way’s edge wanders in waves 2.4 m long, as much as it did and no more sharply than feet wear it. About the house and before Nain’s gate the grass eases into the land’s broad paint as it does everywhere the traveler walks, and the street and the road run on over the hills.
+
+Also: the line under a neighbor’s talk that says whose words they are kept 8 px under it for nothing to stand in, so Ruth’s talk scrolled by that much on a phone 412 px wide; it ends the page now.
+
+**Seen:** The village, the lanes, the road and Nain from close to, and all the scenes of “Through the roof” and “At the gate”, at the highest quality; the two reference pictures, which were renewed.
+
+**Test:** `presence.test.ts` follows both edges of four widths of road; `roof-house.test.ts` matches the paint where the fine ground meets the hills, and how far the ways run, for both accounts; `presence.spec.ts` holds Ruth’s talk whole.
+
 ## The boat on the beach has its floor · 2027-01-01
 
 **Before:** The boat drawn up on Capernaum’s beach leaned 4° with its floor 5 cm thick and a metre across, so the low side of the floor lay under the sand: seen from above, the boat had sand for half its bottom, and the worn way ran in under the bow.

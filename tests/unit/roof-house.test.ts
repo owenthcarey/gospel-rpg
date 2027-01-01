@@ -460,6 +460,48 @@ describe('The house the roof is dug through', () => {
     }
   }, 60_000);
 
+  /**
+   * The mottled grass about the house stopped on a straight line 18 m out, with flat green past
+   * it, and the street ended on the same line.
+   */
+  it('stands on ground that runs on into the land about it, street and all', async () => {
+    const check = (scene: Scene, floor: string, ways: string, reserve: number, far: number) => {
+      const ground = scene.getMeshByName(floor) as Mesh,
+        hills = scene.getMeshByName('backdrop-terrain') as Mesh;
+      const painted = (mesh: Mesh) => {
+        const at = mesh.getVerticesData('position')!,
+          colors = mesh.getVerticesData('color')!,
+          out = new Map<string, number[]>();
+        for (let k = 0; k < at.length / 3; k++)
+          out.set(
+            `${Math.round(at[k * 3]!)},${Math.round(at[k * 3 + 2]!)}`,
+            [0, 1, 2].map((c) => colors[k * 4 + c]!),
+          );
+        return out;
+      };
+      const [near, past] = [painted(ground), painted(hills)];
+      let met = 0;
+      for (const [key, colors] of past) {
+        const [x, z] = key.split(',').map(Number) as [number, number];
+        if (z !== -reserve || Math.abs(x) > 18 || !near.has(key)) continue;
+        met++;
+        colors.forEach((c, k) => expect(near.get(key)![k], key).toBeCloseTo(c, 2));
+      }
+      expect(met).toBeGreaterThan(6);
+      const at = scene.getMeshByName(ways)!.getVerticesData('position')!;
+      let south = 0;
+      for (let k = 2; k < at.length; k += 3) south = Math.min(south, at[k]!);
+      expect(south).toBeLessThan(-far);
+    };
+    const roof = await open();
+    check(roof.scene, 'house-surroundings', 'lanes-by-the-house', 18, 45);
+    roof.dispose();
+    region = undefined;
+    const nain = new NainRegion(engine, at('house'), 'high');
+    region = nain;
+    check(nain.scene, 'nain-earth', 'gate-road', 21, 45);
+  }, 60_000);
+
   it('puts a shadow under everyone standing, and one the mat’s length under the man on it', async () => {
     const roof = await open('low');
     const casts = shadows(roof);

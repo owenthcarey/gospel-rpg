@@ -122,6 +122,8 @@ export function shorelineBank(
   return mesh;
 }
 
+/** Metres from one swell of a worn way's edge to the next. */
+const EDGE_WAVE = 2.4;
 /** Irregular paths use solid painted bands in one mesh, with their existing footprint and heights. */
 export function wornPaths(
   scene: Scene,
@@ -186,19 +188,27 @@ export function wornPaths(
     const nx = -(b.z - a.z) / length,
       nz = (b.x - a.x) / length;
     const rows: { x: number; y: number; z: number }[][] = [];
+    // Feet wear an edge in long easy waves. Drawn by chance at every row, and by the width, the
+    // widest roads had edges like a saw's.
+    const wander = (along: number, side: number) => {
+      const k = along / EDGE_WAVE,
+        f = k - Math.floor(k),
+        at = (n: number) => noise(a.x + n * 1.7 + side * 3.1, a.z - n * 2.3);
+      return at(Math.floor(k)) + (at(Math.floor(k) + 1) - at(Math.floor(k))) * f * f * (3 - 2 * f);
+    };
     for (let i = 0; i <= count; i++) {
       const t = i / count,
         x = a.x + (b.x - a.x) * t,
         z = a.z + (b.z - a.z) * t;
       const bend = Math.sin(t * Math.PI) * Math.sin(t * 8 + a.x) * 0.16;
-      const variation = 0.92 + noise(x, z) * 0.2;
+      const variation = 0.92 + wander(t * length, 0) * 0.2;
       const row: { x: number; y: number; z: number }[] = [];
       for (let strip = 0; strip < 5; strip++) {
         const edge = [-0.63, -0.44, 0, 0.44, 0.63][strip]!;
         const offset =
           width * edge * variation +
           bend +
-          (strip === 0 || strip === 4 ? (noise(x + strip, z) - 0.5) * 0.28 : 0);
+          (strip === 0 || strip === 4 ? (wander(t * length, strip) - 0.5) * 0.28 : 0);
         const p = { x: x + nx * offset, z: z + nz * offset };
         row.push({ ...p, y: height(p) + [0.018, 0.022, 0.025, 0.022, 0.018][strip]! });
       }

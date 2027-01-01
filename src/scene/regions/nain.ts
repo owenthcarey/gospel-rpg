@@ -1,7 +1,7 @@
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
 import { ShotDirector, turnsBack } from '../presentation/shots';
-import { backdropTerrain, paintGround, wornPaths } from '../presentation/ground';
+import { backdropTerrain, paintGround, wayHeight, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
 import { ThreshingFloor } from '../environment/floor';
@@ -51,9 +51,15 @@ const NORTH = GATE - TOWN.decor.find((p) => p.asset === 'town_gate')!.z;
 const TOWN_SCENERY: readonly Decor[] = TOWN.decor
   .filter((p) => p.asset !== 'fig_tree')
   .map((p) => ({ ...p, z: p.z + NORTH }));
+/**
+ * The fine ground about the gate: past it the land rises in the backdrop's broad hills, whose
+ * corners lie three metres apart.
+ */
+const TOWN_RESERVE = { minX: -30, maxX: 30, minZ: -21, maxZ: 27 };
 /** The town's own ways, but for the road up to the gate: here it is wide enough for two crowds. */
 const TOWN_WAYS: [Point, Point, number][] = [
-  [{ x: 0, z: -20 }, { x: 0, z: GATE }, 4.2],
+  // The road they come by runs on out of sight over the land before the town.
+  [{ x: 0, z: -50 }, { x: 0, z: GATE }, 4.2],
   ...TOWN.paths.map(([a, b, width]): [Point, Point, number] => [
     { x: a.x, z: Math.max(a.z + NORTH, GATE) },
     { x: b.x, z: b.z + NORTH },
@@ -202,12 +208,12 @@ export class NainRegion implements RegionView {
       this.scene,
     );
     floor.material = this.stage.material('nain-earth-matte', '#ffffff');
-    paintGround(floor, 'dry');
+    paintGround(floor, 'dry', { reserve: TOWN_RESERVE });
     floor.receiveShadows = true;
     floor.isPickable = false;
-    wornPaths(this.scene, 'gate-road', TOWN_WAYS);
+    wornPaths(this.scene, 'gate-road', TOWN_WAYS, (p) => wayHeight(p, { reserve: TOWN_RESERVE }));
     backdropTerrain(this.scene, {
-      reserve: { minX: -30, maxX: 30, minZ: -20, maxZ: 28 },
+      reserve: TOWN_RESERVE,
       size: 200,
       style: 'dry',
     });

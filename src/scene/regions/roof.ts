@@ -1,7 +1,13 @@
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
 import { ShotDirector, turnsBack } from '../presentation/shots';
-import { backdropTerrain, flagstoneFloor, paintGround, wornPaths } from '../presentation/ground';
+import {
+  backdropTerrain,
+  flagstoneFloor,
+  paintGround,
+  wayHeight,
+  wornPaths,
+} from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
 import { lampFire, type Fire } from '../environment/fire';
@@ -161,11 +167,14 @@ const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
 const HOUSE_STORES = houseLayout.decor.filter(
   (p) => p.asset === 'lampstand' || p.asset === 'amphora',
 );
+/** The fine ground about the house: past it the land rises in the backdrop's broad hills. */
+const HOUSE_RESERVE = { minX: -18, maxX: 18, minZ: -18, maxZ: 18 };
 /** The street before the door, the lane the four come up, and the ways round to the neighbors. */
 const HOUSE_LANES: [Point, Point, number][] = [
   [{ x: 0, z: -6.4 }, { x: 0, z: -8.8 }, 2.6],
-  [{ x: -21, z: -8.9 }, { x: 21, z: -8.9 }, 3.4],
-  [{ x: -2, z: -8.9 }, { x: -2, z: -24 }, 2.6],
+  // The street and the lane that leaves it run on out of sight over the land about the house.
+  [{ x: -46, z: -8.9 }, { x: 46, z: -8.9 }, 3.4],
+  [{ x: -2, z: -8.9 }, { x: -2, z: -46 }, 2.6],
   [{ x: -9.2, z: -8.9 }, { x: -9.2, z: 10.2 }, 1.8],
   [{ x: 9.2, z: -8.9 }, { x: 9.2, z: 10.2 }, 1.8],
   [{ x: -17, z: 10.2 }, { x: 17, z: 10.2 }, 2],
@@ -309,15 +318,17 @@ export class RoofRegion implements RegionView {
     );
     lane.material = this.stage.material('surrounding-earth', '#ffffff');
     lane.position.y = -0.02;
-    paintGround(lane, 'village');
+    paintGround(lane, 'village', { reserve: HOUSE_RESERVE });
     lane.receiveShadows = true;
     lane.isPickable = false;
     backdropTerrain(this.scene, {
-      reserve: { minX: -18, maxX: 18, minZ: -18, maxZ: 18 },
+      reserve: HOUSE_RESERVE,
       size: 150,
       style: 'village',
     });
-    wornPaths(this.scene, 'lanes-by-the-house', HOUSE_LANES);
+    wornPaths(this.scene, 'lanes-by-the-house', HOUSE_LANES, (p) =>
+      wayHeight(p, { reserve: HOUSE_RESERVE }),
+    );
     // Packed earth under the whole house, so no grass shows between its paving and its walls.
     const bed = CreateGround('house-bed', { width: 12.2, height: 12.2 }, this.scene);
     bed.material = this.stage.material('house-bed-earth', '#7d725d');

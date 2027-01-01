@@ -365,7 +365,7 @@ export class LakeRegion implements RegionView {
     });
     this.stage.attachWater(this.water);
     // Sand along the water and the village's green inland of it, as at Capernaum's landing.
-    const reserve = { minX: -42, maxX: 60, minZ: -40, maxZ: 40 };
+    const reserve = { minX: -42, maxX: 60, minZ: -42, maxZ: 42 };
     const shore = { edge: () => SHORE, beach: SAND_REACH };
     const land = shoreGround(this.scene, 'lake-shore', {
       reserve: { ...reserve, maxX: SHORE },

@@ -1122,6 +1122,34 @@ describe('scene-owned presence', () => {
     conversation.clear();
     library.dispose();
   });
+  it('wears a road’s edge in easy waves, where the widest had edges like a saw’s', () => {
+    const { scene } = studio();
+    for (const width of [1.2, 2.2, 3.4, 4.2]) {
+      const path = wornPaths(scene, 'road-' + width, [[{ x: 0, z: 0 }, { x: 0, z: 60 }, width]]);
+      const positions = path.getVerticesData('position')!;
+      for (const side of [-1, 1]) {
+        // How far out the earth reaches on this side, row by row along the way.
+        const edge = new Map<string, { z: number; out: number }>();
+        for (let i = 0; i < positions.length; i += 3) {
+          const z = positions[i + 2]!,
+            out = positions[i]! * side;
+          if (z < 1 || z > 59) continue;
+          const key = z.toFixed(3);
+          if (out > (edge.get(key)?.out ?? 0)) edge.set(key, { z, out });
+        }
+        const rows = [...edge.values()].sort((a, b) => a.z - b.z);
+        expect(rows.length).toBeGreaterThan(70);
+        const turns = rows
+          .slice(2)
+          .map(({ out }, i) => Math.abs(out - 2 * rows[i + 1]!.out + rows[i]!.out));
+        // It wanders still, and nowhere turns by more than a hand's breadth within a stride.
+        const outs = rows.map((r) => r.out);
+        expect(Math.max(...outs) - Math.min(...outs), `${width}`).toBeGreaterThan(0.15);
+        expect(Math.max(...turns), `${width}`).toBeLessThan(0.3);
+      }
+    }
+  });
+
   it('keeps painted path faces crisp and above their original sloping ground', () => {
     const { scene } = studio();
     const slope = (p: { x: number; z: number }) => p.x * 0.04 + p.z * 0.12;
