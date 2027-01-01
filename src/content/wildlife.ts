@@ -4,6 +4,7 @@ import type { Body, CreatureTraits } from '../game/wildlife';
 import type { CreatureAsset } from './assets';
 import type { ExplorationRegion } from '../game/campaign/types';
 import { shoreline } from './region';
+import { shoreDetails } from './shore-details';
 import { lakeLayouts } from './lake/layouts';
 import { SHORE_WATER } from './lake/coast';
 
@@ -189,15 +190,17 @@ const landingWater = (region: 'reed-landing' | 'sheltered-cove'): Water => {
       beds.every((bed) => Math.hypot(p.x - bed.x, p.z - bed.z) > 1.5),
   };
 };
+const shoreReeds = shoreDetails().filter((d) => d.asset === 'reeds');
 export const waters: Readonly<Partial<Record<ExplorationRegion, Water>>> = {
   capernaum: {
     level: -0.18,
-    // Off the bank, and away from the jetty, the hulls and the fishing spot.
+    // Off the bank, and away from the jetty, the hulls, the fishing spot and the reeds.
     open: (p) =>
       p.x > shoreline(p.z) + 1.6 &&
       p.x < 19 &&
       Math.abs(p.z) < 19 &&
-      !(p.x < 17.5 && p.z > -7 && p.z < 9),
+      !(p.x < 17.5 && p.z > -7 && p.z < 9) &&
+      shoreReeds.every((reed) => Math.hypot(p.x - reed.x, p.z - reed.z) > 1),
   },
   'reed-landing': landingWater('reed-landing'),
   'sheltered-cove': landingWater('sheltered-cove'),

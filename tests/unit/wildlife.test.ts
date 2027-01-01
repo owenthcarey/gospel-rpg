@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { shoreDetails } from '../../src/content/shore-details';
 import { CREATURE_ASSETS, isCreatureAsset } from '../../src/content/assets';
 import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layouts';
 import { explorationAssets } from '../../src/content/inventories';
@@ -799,6 +800,16 @@ describe('where the animals are', () => {
       }
     expect(dogs).toBeGreaterThanOrEqual(3);
   });
+  it('keeps ducks clear of the reeds in Capernaum’s shallows', () => {
+    const { open } = waters.capernaum!,
+      reeds = shoreDetails().filter((d) => d.asset === 'reeds' && Math.abs(d.z) < 20);
+    expect(reeds.length).toBeGreaterThan(6);
+    for (const reed of reeds)
+      for (let a = 0; a < 6.28; a += 0.2)
+        for (const r of [0, 0.5, 0.95])
+          expect(open({ x: reed.x + Math.cos(a) * r, z: reed.z + Math.sin(a) * r })).toBe(false);
+  });
+
   it('keeps ducks to regions with water, clear of the land', () => {
     for (const region of regions) {
       const ducks = regionWildlife(region).filter((c) => CREATURE_KINDS[c.asset].swims);
