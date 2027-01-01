@@ -2,10 +2,27 @@ import type { Point } from '../types';
 import { WalkGrid, type Obstacle } from '../pathfinding';
 import type { Berth } from './types';
 
-export const LANDINGS: Record<Berth, { water: Point; land: Point; title: string }> = {
-  capernaum: { water: { x: -17, z: -13 }, land: { x: 6, z: -4 }, title: 'Capernaum landing' },
-  'reed-landing': { water: { x: 17, z: -12 }, land: { x: 0, z: -6 }, title: 'The reed landing' },
-  'sheltered-cove': { water: { x: 17, z: 17 }, land: { x: 0, z: -6 }, title: 'The sheltered cove' },
+/** Each berth on the water, where its passenger steps ashore, and where the boat is boarded. */
+export const LANDINGS: Record<Berth, { water: Point; land: Point; board: Point; title: string }> = {
+  capernaum: {
+    water: { x: -17, z: -13 },
+    land: { x: 6, z: -4 },
+    board: { x: 6, z: -4 },
+    title: 'Capernaum landing',
+  },
+  // At the far landings the boat is boarded from the boards of the jetty.
+  'reed-landing': {
+    water: { x: 17, z: -12 },
+    land: { x: 0, z: -6 },
+    board: { x: 0, z: -8 },
+    title: 'The reed landing',
+  },
+  'sheltered-cove': {
+    water: { x: 17, z: 17 },
+    land: { x: 0, z: -6 },
+    board: { x: 0, z: -8 },
+    title: 'The sheltered cove',
+  },
 };
 /** Clearance includes the half-width of the hull. Both clicks and keyboard use this grid. */
 export const WATER_OBSTACLES: readonly Obstacle[] = [

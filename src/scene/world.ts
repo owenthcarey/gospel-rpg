@@ -112,6 +112,8 @@ import {
   layoutObstacles,
   type ExplorationLayout,
 } from '../content/campaign/layouts';
+import { footHeight } from '../content/decks';
+import { MOORED_Z } from '../content/lake/layouts';
 import { neighborhoodPlaces } from '../content/campaign/places';
 import { explorationAssets } from '../content/inventories';
 import { LifeActivity } from './actors/life';
@@ -869,7 +871,7 @@ export class World {
       this.mooredBoat.position.set(
         this.state.region === 'capernaum' ? 10 : 0,
         mooredHeight(this.state.region),
-        this.state.region === 'capernaum' ? -4 : -10,
+        this.state.region === 'capernaum' ? -4 : MOORED_Z,
       );
       if (this.state.region === 'sheltered-cove') {
         this.coveCompany = new CoveCompany(this.library);
@@ -1317,7 +1319,7 @@ export class World {
         { width: 0.34, height: 0.12, depth: 1.75 },
         this.scene,
       );
-      plank.position.set(7.7 + i * 0.35, 0.04, JETTY.z);
+      plank.position.set(7.7 + i * 0.35, JETTY.top - 0.06, JETTY.z);
       plank.material = wood;
       plank.isPickable = false;
       plank.receiveShadows = true;
@@ -1446,7 +1448,7 @@ export class World {
     this.petting = id;
     this.wildlife?.hold(id, 40);
     const end = path.at(-1)!;
-    this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
+    this.marker.position.set(end.x, footHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
     this.showRoute();
     return true;
@@ -1501,7 +1503,7 @@ export class World {
     this.greeting = mesh;
     this.destinationAt = { x: at.x, z: at.z };
     const end = path.at(-1)!;
-    this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
+    this.marker.position.set(end.x, footHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
     this.showRoute();
     return true;
@@ -1589,7 +1591,7 @@ export class World {
     this.destination = undefined;
     this.dropPet();
     const end = path.at(-1)!;
-    this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
+    this.marker.position.set(end.x, footHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
     this.showRoute();
     return true;
@@ -1637,7 +1639,7 @@ export class World {
     this.destination = id;
     this.destinationAt = { x: target.x, z: target.z };
     const end = path.at(-1)!;
-    this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
+    this.marker.position.set(end.x, footHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
     this.showRoute();
     this.interactionFeedback?.completeNavigate(id, true);
@@ -1778,7 +1780,9 @@ export class World {
       : groundHeight(this.state.region, { x: displayed.x, z: displayed.z });
     this.playerRing.position.set(
       this.playerModel.position.x,
-      height - this.player.getAbsolutePosition().y + 0.045,
+      footHeight(this.state.region, displayed, height) -
+        this.player.getAbsolutePosition().y +
+        0.045,
       this.playerModel.position.z,
     );
   }
@@ -1870,7 +1874,7 @@ export class World {
     this.routeDots.forEach((dot, i) => {
       const point = points[i];
       dot.setEnabled(Boolean(point) && this.guidance === 'full');
-      if (point) dot.position.set(point.x, groundHeight(this.state.region, point) + 0.04, point.z);
+      if (point) dot.position.set(point.x, footHeight(this.state.region, point) + 0.04, point.z);
     });
   }
   /** Ease into a walk and settle on arrival; never changes the route or its destination. */
@@ -2046,7 +2050,7 @@ export class World {
   private travelerHeight(): number {
     return this.travelerBoat
       ? hullRide(OPEN_WATER) - TravelerBoat.BASE
-      : groundHeight(this.state.region, this.position);
+      : footHeight(this.state.region, this.position);
   }
   setPosition(p: Point, snap = false): void {
     if (this.travelerBoat && snap) {

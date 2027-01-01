@@ -2,6 +2,8 @@ import type { GameState } from '../../game/types';
 import { gateways } from '../campaign/places';
 import { activeInteractables } from '../region';
 import { campaignLayout } from '../campaign/layouts';
+import { LANDINGS } from '../../game/lake/navigation';
+import type { Berth } from '../../game/lake/types';
 
 /** Whether a passage is a door into or out of a room: its doorway is its own marker. */
 const doorway = (g: (typeof gateways)[number]) =>
@@ -16,14 +18,18 @@ export function passageMarkers(s: GameState) {
   const available = new Set(activeInteractables(s).map((p) => p.id));
   return gateways
     .filter((g) => g.from === s.region && !doorway(g))
-    .map((g) => ({
-      id: g.id,
-      x: g.x - 1.3,
-      z: g.z,
-      // The signpost's arm points from the middle of the place out through its passage.
-      heading: Math.atan2(-g.z, g.x),
-      available: available.has(g.id),
-    }));
+    .map((g) => {
+      // A boat's stands by the path to its jetty, where one steps ashore, not among the piles.
+      const at = g.to === 'galilee-water' ? LANDINGS[g.from as Berth].land : g;
+      return {
+        id: g.id,
+        x: at.x - 1.3,
+        z: at.z,
+        // The signpost's arm points from the middle of the place out through its passage.
+        heading: Math.atan2(-g.z, g.x),
+        available: available.has(g.id),
+      };
+    });
 }
 export function passageObstacles(s: GameState) {
   return passageMarkers(s)

@@ -22,7 +22,7 @@ describe('The jetty is laid of weathered boards on rough piles', () => {
     expect(Math.min(...deck.map((v) => v.z))).toBeLessThan(-0.95);
     expect(Math.max(...deck.map((v) => v.z))).toBeGreaterThan(0.95);
     for (const v of pier) {
-      expect(v.y).toBeGreaterThan(-0.03);
+      expect(v.y).toBeGreaterThan(-0.51);
       expect(v.y).toBeLessThan(0.7);
     }
     // The boards, and nothing else at their height but the line, which hangs past the end.
@@ -54,7 +54,8 @@ describe('The jetty is laid of weathered boards on rough piles', () => {
       );
       expect(Math.max(...pile.map((v) => v.y))).toBeGreaterThan(0.58);
       const foot = pile.filter((v) => v.y < 0.05);
-      expect(foot.length).toBeGreaterThan(0);
+      // Driven into the lake's bed: cut off at the boards' own ground, they hung over the water.
+      expect(Math.min(...foot.map((v) => v.y))).toBeLessThan(-0.45);
       for (const v of foot) expect(Math.max(...tone(v))).toBeLessThan(0.22);
     }
   });

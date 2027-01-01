@@ -13,6 +13,7 @@ import '@babylonjs/loaders/glTF/2.0/glTFLoader.js';
 import '@babylonjs/loaders/glTF/glTFFileLoader.js';
 import { campaignLayout, cameraFollow } from '../../src/content/campaign/layouts';
 import { mooredHeight } from '../../src/content/lake/hulls';
+import { MOORED_Z } from '../../src/content/lake/layouts';
 import type { Point } from '../../src/game/types';
 import type { Berth } from '../../src/game/lake/types';
 
@@ -1219,7 +1220,7 @@ export async function hullFaces(
     const placement = {
       x: berth === 'capernaum' ? 10 : 0,
       y: mooredHeight(berth),
-      z: berth === 'capernaum' ? -4 : -10,
+      z: berth === 'capernaum' ? -4 : MOORED_Z,
     };
     root.position.set(placement.x, placement.y, placement.z);
     root.computeWorldMatrix(true);

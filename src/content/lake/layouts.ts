@@ -2,11 +2,39 @@ import type { ExplorationLayout, Decor } from '../campaign/layouts';
 import type { Obstacle } from '../../game/pathfinding';
 import type { LakeRegion } from '../../game/lake/types';
 import { WATER_OBSTACLES, isWater } from '../../game/lake/navigation';
-import { shoreFloor } from './coast';
+import { coastDistance, shoreFloor } from './coast';
 const camera = { radius: 33, min: 18, max: 52, beta: 0.78, targetOffset: 1.5 };
-const shore = (p: { x: number; z: number }) => Math.abs(p.x) < 14 && p.z > -8 && p.z < 14;
+/** Where the landings' stage has its middle: its outer boards over the water, its foot ashore. */
+const STAGE_Z = -8.5;
+/** The boat waits with its stern at the end of the boards. */
+export const MOORED_Z = STAGE_Z - 3.1;
+/** The landing, and out along the stage's boards. */
+const shore = (p: { x: number; z: number }) =>
+  (Math.abs(p.x) < 14 && p.z > -8 && p.z < 14) || (Math.abs(p.x) < 0.5 && p.z > -9.5 && p.z < 0);
+/** Metres out from the coast that a bed of reeds has its middle: its mud half under water. */
+export const REEDS_OUT = 0.35;
+/**
+ * A bed of reeds at the water's edge nearest a spot, lying along the shore there. The coast
+ * wanders by a metre and more, so beds set in straight rows stood high and dry on the sand.
+ */
+function reedsBy(region: 'reed-landing' | 'sheltered-cove', x: number, z: number, scale = 1) {
+  const p = { x, z };
+  const out = (q: { x: number; z: number }) => coastDistance(region, q)!;
+  let toWater = { x: 0, z: -1 };
+  for (let i = 0; i < 12; i++) {
+    const dx = out({ x: p.x + 0.05, z: p.z }) - out({ x: p.x - 0.05, z: p.z }),
+      dz = out({ x: p.x, z: p.z + 0.05 }) - out({ x: p.x, z: p.z - 0.05 }),
+      steep = Math.hypot(dx, dz);
+    toWater = { x: dx / steep, z: dz / steep };
+    const step = ((REEDS_OUT - out(p)) * 0.1) / steep;
+    p.x += toWater.x * step;
+    p.z += toWater.z * step;
+  }
+  const rotation = Math.atan2(-toWater.x, -toWater.z);
+  return { asset: 'reed_bank' as const, ...p, rotation, scale };
+}
 const shoreDecor: Decor[] = [
-  { asset: 'landing_pier', x: 0, z: -7 },
+  { asset: 'landing_pier', x: 0, z: STAGE_Z },
   { asset: 'olive', x: -9, z: 6, scale: 1.4 },
   { asset: 'bench', x: -5, z: 7 },
   { asset: 'rock', x: 9, z: 9, scale: 1.4 },
@@ -76,22 +104,10 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     camera,
     decor: [
       ...shoreDecor,
-      ...[-8, -4, 5, 9].map((x) => ({ asset: 'reed_bank' as const, x, z: -9, scale: 1.2 })),
+      ...[-8, -4, 5, 9].map((x) => reedsBy('reed-landing', x, -9, 1.2)),
       // The landing is named for its reeds: they stand along both side shores as well.
-      ...[-4.5, 0, 5].map((z, i) => ({
-        asset: 'reed_bank' as const,
-        x: 15,
-        z,
-        rotation: -Math.PI / 2,
-        scale: 1.1 + (i % 2) * 0.2,
-      })),
-      ...[-3.5, 2].map((z, i) => ({
-        asset: 'reed_bank' as const,
-        x: -15,
-        z,
-        rotation: Math.PI / 2,
-        scale: 1.2 - (i % 2) * 0.1,
-      })),
+      ...[-4.5, 0, 5].map((z, i) => reedsBy('reed-landing', 15, z, 1.1 + (i % 2) * 0.2)),
+      ...[-3.5, 2].map((z, i) => reedsBy('reed-landing', -15, z, 1.2 - (i % 2) * 0.1)),
       { asset: 'split_rock', x: 8, z: 12 },
       // Reeds are cut here for the mats and screens of the villages: three bundles laid in
       // a row to dry above the west shore, a screen new made and stood up beside them, and
@@ -161,7 +177,7 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'amphora', x: -8, z: 9 },
       // A fisherman's driftwood fire, lit for the evening.
       { asset: 'campfire', x: -1.5, z: 8.5, rotation: 2.2, blocks: { width: 1.2, depth: 1.2 } },
-      { asset: 'reed_bank', x: -8, z: -9 },
+      reedsBy('sheltered-cove', -8, -9),
       // Behind the shelter the land rises on, out of reach; olives and a cypress stand there
       // against the evening so the cove does not end in bare grass.
       { asset: 'olive', x: -11, z: 19, scale: 1.25 },

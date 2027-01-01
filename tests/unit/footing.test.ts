@@ -17,7 +17,7 @@ describe('footsteps sound like what they land on', () => {
     expect(footingAt('galilean-road', { x: 0, z: 5 })).toBe('earth');
     expect(footingAt('galilean-road', { x: 8, z: 8 })).toBe('grass');
     // A lake landing's jetty, over the end of the path up from it.
-    expect(footingAt('reed-landing', { x: 0, z: -7 })).toBe('wood');
+    expect(footingAt('reed-landing', { x: 0, z: -8 })).toBe('wood');
     expect(footingAt('reed-landing', { x: 0, z: -4 })).toBe('earth');
     expect(footingAt('reed-landing', { x: 8, z: 4 })).toBe('grass');
   });

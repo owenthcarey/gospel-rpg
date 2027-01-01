@@ -1840,7 +1840,8 @@ JETTY_HALF_LENGTH = 1.045
 def landing_pier():
     """A low jetty, the boats moored beside its end toward +Y, as the lake lays it out: boards
     laid across two bearers with a gap between each, every board its own shade and nailed down
-    at both bearers, on four rough piles darkened at their feet by the lake. A kerb pole is
+    at both bearers, on four rough piles darkened at their feet by the lake and driven down
+    into its bed. A kerb pole is
     lashed along each side, and a line hitched round an outer pile hangs down to the water."""
     rng = random.Random(7307)
     pole = lambda *a, **k: kit_common.smooth(beam(*a, **k))
@@ -1870,7 +1871,7 @@ def landing_pier():
             top = .64 + rng.uniform(-.03, .03)
             lean = (rng.uniform(-.02, .02), rng.uniform(-.02, .02))
             turn = rng.uniform(0, 1)
-            tube('jetty_pile_foot', (x - lean[0], y - lean[1], -.02), (x - lean[0] * .8, y - lean[1] * .8, .13),
+            tube('jetty_pile_foot', (x - lean[0], y - lean[1], -.5), (x - lean[0] * .8, y - lean[1] * .8, .13),
                  .09, .088, 6, 'jetty_wet', turn=turn)
             beam('jetty_pile', (x - lean[0] * .8, y - lean[1] * .8, .13), (x + lean[0], y + lean[1], top),
                  .088, 'jetty_beam', 6, .85)

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The jetties reach the water, and feet stand on their boards · 2027-01-01
+
+**Before:** The jetty at the reed landing and at the cove, which Examine calls “a wooden jetty reaching out over the water”, stood wholly ashore, its end half a metre short of the lake, and the boat behind it lay with its stern on the sand. On its boards, and on the village jetty’s, the traveler stood on the ground beneath, in the planks to the ankles with the ring hidden under them. The reed landing’s beds of reeds stood in straight rows beside a coast that wanders: seven of nine were on dry sand, up to 1.4 m from the water, each on a dark slab of mud. A duck could put its bill through one.
+
+**After:** The jetty stands out over the shallows on piles that go down into the bed, can be walked to its end, and has the boat afloat beyond it; the boat is boarded from the boards. Feet, the ring, the yellow marker and the route’s dots all lie on a jetty’s boards, with a step up to them. Each bed of reeds finds the water’s edge nearest its place and lies along the shore there, its mud half under water, and the ducks keep a metre and a half from it.
+
+**Seen:** The traveler on the boards and on the path, the boat, the reeds on all three sides of the landing and the cove’s one bed, at the highest quality.
+
+**Test:** `decks.test.ts`, with `lake.test.ts` for the reeds and `landing-pier.test.ts` for the piles.
+
 ## The lake meets its shores along one clean line · 2027-01-01
 
 **Before:** At the reed landing, the cove and every shore of the crossing the shallows ended in saw teeth along the grid, and the pale band at the water’s edge was twice as wide in one place as in the next. The land fell to the water on one even slope, but the lake bed turned down four times as steeply at the coast itself, so each cell of the floor that the waterline crossed was bent there and met the water by its own amount: up to 0.53 m inland of the coast at the landing and 0.48 m on the crossing.

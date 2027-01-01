@@ -4,6 +4,8 @@ import type { Body, CreatureTraits } from '../game/wildlife';
 import type { CreatureAsset } from './assets';
 import type { ExplorationRegion } from '../game/campaign/types';
 import { shoreline } from './region';
+import { lakeLayouts } from './lake/layouts';
+import { SHORE_WATER } from './lake/coast';
 
 /**
  * The animals of an ordinary Galilean morning: hens about the doorways, goats and sheep on
@@ -174,10 +176,18 @@ export interface Water {
   open: (p: Point) => boolean;
   level: number;
 }
-/** South of a lake landing, clear of the pier, the moored boat and the reeds on the bank. */
-const landingWater: Water = {
-  level: -0.12,
-  open: (p) => p.z < -10.8 && p.z > -15.5 && Math.abs(p.x) > 3.2 && Math.abs(p.x) < 13.5,
+/** South of a lake landing, clear of the pier, the moored boat and the beds of reeds. */
+const landingWater = (region: 'reed-landing' | 'sheltered-cove'): Water => {
+  const beds = lakeLayouts[region].decor.filter((d) => d.asset === 'reed_bank');
+  return {
+    level: SHORE_WATER,
+    open: (p) =>
+      p.z < -10.8 &&
+      p.z > -15.5 &&
+      Math.abs(p.x) > 3.2 &&
+      Math.abs(p.x) < 13.5 &&
+      beds.every((bed) => Math.hypot(p.x - bed.x, p.z - bed.z) > 1.5),
+  };
 };
 export const waters: Readonly<Partial<Record<ExplorationRegion, Water>>> = {
   capernaum: {
@@ -189,8 +199,8 @@ export const waters: Readonly<Partial<Record<ExplorationRegion, Water>>> = {
       Math.abs(p.z) < 19 &&
       !(p.x < 17.5 && p.z > -7 && p.z < 9),
   },
-  'reed-landing': landingWater,
-  'sheltered-cove': landingWater,
+  'reed-landing': landingWater('reed-landing'),
+  'sheltered-cove': landingWater('sheltered-cove'),
 };
 
 const flock = (
@@ -319,7 +329,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ...flock('reed-duck', 'duck', { x: -7, z: -12.6 }, 1.7, [
         [0, 0],
         [1.1, -0.6],
-        [-0.9, 0.5],
+        [-1.3, -0.5],
       ]),
       { id: 'reed-gull', asset: 'gull', x: 2, z: -13, roam: 8 },
     ],

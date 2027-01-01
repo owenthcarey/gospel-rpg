@@ -323,7 +323,7 @@ export const CAPERNAUM_SMOKE = [
   { x: -15.6, z: -12.6, y: 3.3, scale: 0.9 },
 ] as const;
 /** The jetty's planks off the Capernaum landing, as the world lays them. */
-export const JETTY = { minX: 7.53, maxX: 13.12, z: 2.8, depth: 1.75 } as const;
+export const JETTY = { minX: 7.53, maxX: 13.12, z: 2.8, depth: 1.75, top: 0.1 } as const;
 /** A hull's half breadth and half length, from the boat model's bounds. */
 export const HULL = { breadth: 0.78, length: 2.03 } as const;
 /** Whether a point lies within a boat's outline, widened by a margin all round. */
