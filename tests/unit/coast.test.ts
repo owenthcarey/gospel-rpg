@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import { boxDistance, crossingBankHeight, smoothUnion } from '../../src/scene/presentation/ground';
 import {
   CROSSING_BANKS,
+  FAR_SHORES,
+  FLOOR_REACH,
+  LAKE_BEACH,
+  ROAD_LAKE,
   SHORE_FALL,
   SHORE_SHELF,
   SHORE_WATER,
@@ -10,6 +14,7 @@ import {
   shoreFloor,
 } from '../../src/content/lake/coast';
 import { groundHeight } from '../../src/content/campaign/layouts';
+import { regionRim } from '../../src/scene/environment/horizon';
 import { OPEN_WATER } from '../../src/content/lake/hulls';
 import type { Point } from '../../src/game/types';
 
@@ -76,6 +81,37 @@ describe('The landing shores have one rounded coast', () => {
   });
 
   /**
+   * The floor ended 50 m out, and the lake took wedges out of the coarse hills past it. The
+   * road's lake had no beach, and its ground met it by a contour of its own.
+   */
+  it('carries each beach on from the floor’s own edge to the far hills', () => {
+    for (const region of ['reed-landing', 'sheltered-cove', 'galilean-road']) {
+      const rim = regionRim(region);
+      for (const { x, z, width, depth } of FAR_SHORES[region]!) {
+        // Its cells fall on the metre, as the floor's do, from the floor's very edge.
+        for (const side of [x - width / 2, x + width / 2, z - depth / 2, z + depth / 2])
+          expect(Number.isInteger(side)).toBe(true);
+        const long = width > depth;
+        expect(long ? Math.abs(x) - width / 2 : Math.abs(z) - depth / 2).toBe(FLOOR_REACH);
+        for (let along = 0.5; along < Math.max(width, depth); along++) {
+          const p = (across: number) =>
+            long
+              ? { x: x - width / 2 + along, z: z - depth / 2 + across }
+              : { x: x - width / 2 + across, z: z - depth / 2 + along };
+          // Behind the far hills nothing of it is seen.
+          if (Math.hypot(p(0).x - rim.x, p(0).z - rim.z) > rim.radius) continue;
+          // All of the sand lies within it, and the water's edge.
+          const [near, far] = [p(0), p(Math.min(width, depth))].map((end) =>
+            coastDistance(region, end)!,
+          );
+          expect(Math.min(near!, far!), `${region} ${along}`).toBeLessThan(-LAKE_BEACH);
+          expect(Math.max(near!, far!), `${region} ${along}`).toBeGreaterThan(0.5);
+        }
+      }
+    }
+  });
+
+  /**
    * The crossing's islet rose to level ground within half a metre of its coast, so the 1.2 m
    * cells its waterline crossed held that turn and its outline stepped along the grid.
    */
@@ -105,18 +141,23 @@ describe('The landing shores have one rounded coast', () => {
    */
   it('meets the water along the coast itself, cell by cell', () => {
     const shores = [
-      ...(['reed-landing', 'sheltered-cove'] as const).map((region) => ({
-        region,
-        level: SHORE_WATER,
-        height: (p: Point) => shoreFloor(region, p),
-        // The regional floor: 100 m in 100 cells.
-        floor: { x: 0, z: 0, width: 100, depth: 100, cells: 100 },
-      })),
-      ...CROSSING_BANKS.map((floor) => ({
+      ...(['reed-landing', 'sheltered-cove', 'galilean-road'] as const).flatMap((region) =>
+        // The regional floor, and what carries its beach on to the hills: cells a metre across.
+        [
+          { x: 0, z: 0, width: 2 * FLOOR_REACH, depth: 2 * FLOOR_REACH },
+          ...FAR_SHORES[region]!,
+        ].map((floor) => ({
+          region: region as string,
+          level: region === 'galilean-road' ? ROAD_LAKE.level : SHORE_WATER,
+          height: (p: Point) => groundHeight(region, p),
+          floor: { ...floor, across: floor.width, along: floor.depth },
+        })),
+      ),
+      ...CROSSING_BANKS.map(({ cells, ...floor }) => ({
         region: 'galilee-water',
         level: OPEN_WATER,
         height: crossingBankHeight,
-        floor,
+        floor: { ...floor, across: cells, along: cells },
       })),
     ];
     for (const { region, level, height, floor } of shores) {
@@ -131,11 +172,11 @@ describe('The landing shores have one rounded coast', () => {
         met++;
       };
       const at = (i: number, j: number) => ({
-        x: floor.x + (i / floor.cells - 0.5) * floor.width,
-        z: floor.z + (j / floor.cells - 0.5) * floor.depth,
+        x: floor.x + (i / floor.across - 0.5) * floor.width,
+        z: floor.z + (j / floor.along - 0.5) * floor.depth,
       });
-      for (let i = 0; i < floor.cells; i++)
-        for (let j = 0; j < floor.cells; j++) {
+      for (let i = 0; i < floor.across; i++)
+        for (let j = 0; j < floor.along; j++) {
           // A ground's cell is two triangles: its sides and one diagonal.
           check(at(i, j), at(i + 1, j));
           check(at(i, j), at(i, j + 1));

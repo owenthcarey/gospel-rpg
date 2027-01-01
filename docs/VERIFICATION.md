@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The lake below the road has a shore like its others · 2027-01-01
+
+**Before:** East of the Galilean road the grass ran straight into the lake. The ground fell by a contour of its own while the water followed two straight edges, up to a metre and a half apart, so the pale band at the water’s edge thinned out and vanished along most of it; flowers and tufts of grass grew in the shallows. Fifty metres out from every landing and from the road the fine floor ended, and the lake took wedges out of the coarse hills past it.
+
+**After:** One coast, wandering as the others do, is read by the water, the ground, the beach, the plants and both maps. A beach 1.8 m broad rises evenly from the water to the ground as it lay, and nothing grows on it. Nobody walks within 4 m of it: the walked ground is the same to nine decimals at each of 25,929 points. Strips of floor in the same metre cells carry each beach on to the far hills.
+
+**Seen:** The road’s lake from three places close to, and the road and the reed landing looking low across the water on four sides, at the highest quality.
+
+**Test:** `road-lake.test.ts` and `coast.test.ts`, which now crosses the road’s floor and the far strips with the water as well; both fail with the old ground. `layout-map.test.ts` finds the beach on the map.
+
 ## The jetties reach the water, and feet stand on their boards · 2027-01-01
 
 **Before:** The jetty at the reed landing and at the cove, which Examine calls “a wooden jetty reaching out over the water”, stood wholly ashore, its end half a metre short of the lake, and the boat behind it lay with its stern on the sand. On its boards, and on the village jetty’s, the traveler stood on the ground beneath, in the planks to the ankles with the ring hidden under them. The reed landing’s beds of reeds stood in straight rows beside a coast that wanders: seven of nine were on dry sand, up to 1.4 m from the water, each on a dark slab of mud. A duck could put its bill through one.

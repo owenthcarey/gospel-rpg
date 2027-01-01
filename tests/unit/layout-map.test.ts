@@ -81,7 +81,7 @@ describe('The local maps of the lake', () => {
   });
 
   /** It fills the view to the east, and the radar showed grass there. */
-  it('show the lake beside the Galilean road where its ground goes under', () => {
+  it('show the lake beside the Galilean road and its beach', () => {
     expect(coastCell('galilean-road', { x: 24, z: -8 })).toBe('water');
     expect(coastCell('galilean-road', { x: 24, z: 6 })).toBeUndefined();
     expect(coastCell('galilean-road', { x: 0, z: -8 })).toBeUndefined();
@@ -94,8 +94,9 @@ describe('The local maps of the lake', () => {
       expect(coastCell('galilean-road', tree), `${tree.x},${tree.z}`).toBeUndefined();
     const map = neighborhoodMap(fixture('v8-channel-prepared'), false)!;
     expect(map).toContain('class="map-water"');
-    // Its bank is grass to the water.
-    expect(map).not.toContain('map-sand');
+    // A beach lies along it, as on the lake's other shores.
+    expect(map).toContain('map-sand');
+    expect(coastCell('galilean-road', { x: 17.5, z: -12 })).toBe('sand');
   });
 
   it('draw trees and rocks as themselves, and keep the walled blocks for what is built', () => {

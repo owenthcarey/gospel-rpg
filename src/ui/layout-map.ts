@@ -3,8 +3,8 @@
  * sandy edge where a region has them, and trees and rocks drawn as themselves rather than
  * as the dark walled blocks that mark buildings and furniture.
  */
-import { groundHeight, type Decor } from '../content/campaign/layouts';
-import { LAKE_BEACH, ROAD_LAKE, coastDistance } from '../content/lake/coast';
+import type { Decor } from '../content/campaign/layouts';
+import { LAKE_BEACH, coastDistance } from '../content/lake/coast';
 import type { Obstacle } from '../game/pathfinding';
 import type { Point } from '../game/types';
 import { houseMark, treeMark } from './map-scenery';
@@ -46,23 +46,11 @@ export function naturalScenery(asset: string): boolean {
   return TREES.has(asset) || asset in ROCKS;
 }
 
-/**
- * How far out into a lake a point lies, for the map: over nothing at the water's edge and under
- * it on land; undefined where there is no lake. Beside the Galilean road the water stands
- * wherever its ground has fallen under the lake's level.
- */
-function offshore(region: string, p: Point): number | undefined {
-  if (region === 'galilean-road') return ROAD_LAKE.level - groundHeight(region, p);
-  return coastDistance(region, p);
-}
-/** The road's bank is grass to the water; the crossing's shores have sand along them. */
-const sandAlong = (region: string) => (region === 'galilean-road' ? 0 : LAKE_BEACH);
-
 /** What the map shows at a point of a lake region: water, its sandy edge, or neither. */
 export function coastCell(region: string, p: Point): 'water' | 'sand' | undefined {
-  const d = offshore(region, p);
+  const d = coastDistance(region, p);
   if (d === undefined) return undefined;
-  return d > 0 ? 'water' : d > -sandAlong(region) ? 'sand' : undefined;
+  return d > 0 ? 'water' : d > -LAKE_BEACH ? 'sand' : undefined;
 }
 
 /**
@@ -110,7 +98,7 @@ function beyondEdge(out: readonly number[][], edge: number, from: number, px: nu
  */
 const coasts = new Map<string, string>();
 export function coastLayer(region: string, frame: MapFrame): string {
-  if (offshore(region, { x: 0, z: 0 }) === undefined) return '';
+  if (coastDistance(region, { x: 0, z: 0 }) === undefined) return '';
   const key = `${region} ${frame.min} ${frame.max} ${frame.scale}`;
   const known = coasts.get(key);
   if (known !== undefined) return known;
@@ -120,11 +108,14 @@ export function coastLayer(region: string, frame: MapFrame): string {
     across = COAST_CELLS * (1 + 2 * MAP_REACH) + 1;
   const out = Array.from({ length: across }, (_, row) =>
     Array.from({ length: across }, (_, col) =>
-      offshore(region, { x: frame.min + (from + col) * cell, z: frame.max - (from + row) * cell })!,
+      coastDistance(region, {
+        x: frame.min + (from + col) * cell,
+        z: frame.max - (from + row) * cell,
+      })!,
     ),
   );
   const px = cell * frame.scale,
-    sand = sandAlong(region);
+    sand = LAKE_BEACH;
   // The sand runs on under the water, so no grass shows between them.
   const layer = `<g class="map-coast">${sand ? `<path class="map-sand" d="${beyondEdge(out, -sand, from, px)}" fill="${MAP_SAND}"/>` : ''}<path class="map-water" d="${beyondEdge(out, 0, from, px)}" fill="${MAP_WATER}"/></g>`;
   coasts.set(key, layer);

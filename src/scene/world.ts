@@ -15,6 +15,8 @@ import {
   SHORE_LAND,
   SHORE_WATER,
   CROSSING_BANKS,
+  FAR_SHORES,
+  FLOOR_REACH,
   coastDistance,
 } from '../content/lake/coast';
 import {
@@ -531,9 +533,9 @@ export class World {
       const floor = CreateGround(
         'walkable-terrain',
         {
-          width: inside ? 12.6 : 100,
-          height: inside ? 12.6 : 100,
-          subdivisions: inside ? 1 : 100,
+          width: inside ? 12.6 : 2 * FLOOR_REACH,
+          height: inside ? 12.6 : 2 * FLOOR_REACH,
+          subdivisions: inside ? 1 : 2 * FLOOR_REACH,
         },
         this.scene,
       );
@@ -556,8 +558,23 @@ export class World {
           ]).flat(),
         );
       } else paintGround(floor, groundStyle(initial.region), { reserve: REGION_RESERVE });
-      if (shore)
-        layBeach(floor, (p) => coastDistance(initial.region, p)!, LAKE_BEACH, REGION_RESERVE);
+      const lakeside = shore || region === 'galilean-road';
+      const beach = (mesh: Mesh) =>
+        layBeach(mesh, (p) => coastDistance(region, p)!, LAKE_BEACH, REGION_RESERVE);
+      if (lakeside) beach(floor);
+      for (const { x, z, width, depth } of FAR_SHORES[region] ?? []) {
+        const strip = CreateGround(
+          'far-shore',
+          { width, height: depth, subdivisionsX: width, subdivisionsY: depth },
+          this.scene,
+        );
+        strip.position.set(x, 0, z);
+        this.conformToGround(strip);
+        paintGround(strip, groundStyle(region), { reserve: REGION_RESERVE });
+        beach(strip);
+        strip.material = floor.material;
+        strip.isPickable = false;
+      }
       if (this.layout.paths.length)
         wornPaths(this.scene, 'worn-regional-paths', regionWays(initial.region), (p) =>
           inside
@@ -613,24 +630,27 @@ export class World {
           size: 260,
           style: groundStyle(initial.region),
           base: (p) => groundHeight(initial.region, p),
-          water: shore ? (p) => p.z < 13 && !(Math.abs(p.x) < 14 && p.z > -8) : undefined,
+          // The region's own floor, a metre to the cell, carries each beach out past the reserve.
+          water: shore
+            ? (p) => p.z < 13 && !(Math.abs(p.x) < 14 && p.z > -8)
+            : lakeside
+              ? (p) => coastDistance(region, p)! > -LAKE_BEACH
+              : undefined,
           rise,
         });
       if (isLakeRegion(initial.region)) this.makeCrossingTerrain();
       if (initial.region === 'galilean-road') {
-        // The lake below the road to the east, in the same painted water as on its shores. Its
-        // level meets the road's falling ground along the contour, x 18 m to the south, curving
-        // east to close a metre north of the road's middle; land boxes along that contour band
-        // its shallows and lay its foam at the bank.
+        // The lake below the road to the east, in the same painted water as on its shores.
         this.water = new WaterPresentation(this.scene, {
           name: 'distant-galilee',
           width: 84,
           // East and south as far as the far hills, and under them.
-          depth: 98,
+          depth: 104,
           x: 55,
-          z: -47,
+          z: -44,
           y: ROAD_LAKE.level,
           land: ROAD_LAKE.land,
+          coast: 1,
           blend: ROAD_LAKE.blend,
           bank: true,
         });
@@ -927,7 +947,7 @@ export class World {
       density: region === 'capernaum-lanes' ? 0.6 : 1,
       pathDistance: (p) => pathDistance(p, paths),
       allowed: (p) => {
-        if (shore && coastDistance(region, p)! > -LAKE_BEACH) return false;
+        if ((coastDistance(region, p) ?? -Infinity) > -LAKE_BEACH) return false;
         if (shore && layout.terrain(p) && Math.abs(p.x) < 14 && p.z < -5) return false;
         // Nothing grows on the trodden, scorched ground round a fire.
         if (hearths.some((fire) => Math.hypot(p.x - fire.x, p.z - fire.z) < 1.8)) return false;

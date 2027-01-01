@@ -1,6 +1,7 @@
 import type { Point } from '../../game/types';
 import { NERI_DESTINATION, type RoadRegion } from '../../game/road/types';
 import type { Decor, ExplorationLayout } from '../campaign/layouts';
+import { roadShore } from '../lake/coast';
 import { TABLE_TOP } from '../surfaces';
 const ramp = (n: number) => {
   const t = Math.max(0, Math.min(1, n));
@@ -14,7 +15,7 @@ const heights: Record<RoadRegion, (p: Point) => number> = {
       2 * ramp((p.x - 14) / 10) * (1 - ramp((p.z + 3) / 10));
     const terrace =
       ramp((p.x + 6) / 8) * ramp((18 - p.x) / 8) * ramp((p.z + 19) / 8) * ramp((5 - p.z) / 8);
-    return natural * (1 - terrace) + (0.52 - p.x * 0.012) * terrace;
+    return roadShore(p, natural * (1 - terrace) + (0.52 - p.x * 0.012) * terrace);
   },
   'roadside-farm': (p) => 0.25 * ramp((p.z + 8) / 16),
   'nain-gate': (p) => 0.8 * ramp((p.z + 12) / 12),

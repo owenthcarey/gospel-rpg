@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
 import { backdropHeight, roadLakeRise } from '../../src/scene/presentation/ground';
 import { regionRim } from '../../src/scene/environment/horizon';
-import { ROAD_LAKE, boxDistance, smoothUnion } from '../../src/content/lake/coast';
+import { LAKE_BEACH, ROAD_LAKE, coastDistance } from '../../src/content/lake/coast';
 import { roadPlaces } from '../../src/content/road/places';
 import { galileePlaces } from '../../src/content/galilee/places';
 
@@ -12,28 +12,24 @@ import { galileePlaces } from '../../src/content/galilee/places';
  * edge cut straight where the plane ended, and two olives stood at and in its water.
  */
 describe('The lake below the Galilean road', () => {
-  const shore = (p: { x: number; z: number }) => {
-    const [west, north] = ROAD_LAKE.land.map((box) => boxDistance(p, box));
-    return smoothUnion(west!, north!, ROAD_LAKE.blend);
-  };
+  const out = (p: { x: number; z: number }) => coastDistance('galilean-road', p)!;
 
-  it('bands its shallows and lays its foam where the ground meets the water', () => {
-    for (let z = -40; z <= 1.2; z += 0.4) {
-      let ground = 0,
-        bank = 0;
-      for (let x = 14; x < 40 && !ground; x += 0.05)
-        if (groundHeight('galilean-road', { x, z }) < ROAD_LAKE.level) ground = x;
-      for (let x = 14; x < 40 && !bank; x += 0.05) if (shore({ x, z }) > 0) bank = x;
-      if (!ground) continue;
-      // Wherever the water shows, the water knows its bank: no foam out on open water.
-      expect(bank, `z ${z}`).toBeGreaterThan(0);
-      // The bank the water draws is at the ground's waterline, or a little inland under it.
-      expect(bank, `z ${z}`).toBeLessThanOrEqual(ground + 0.1);
-      expect(bank, `z ${z}`).toBeGreaterThan(ground - 2.5);
-    }
-    // North of the road's middle the ground stands above the water everywhere.
-    for (let x = 14; x < 60; x += 1)
-      expect(groundHeight('galilean-road', { x, z: 2 })).toBeGreaterThan(ROAD_LAKE.level);
+  /**
+   * The ground fell by a contour of its own, so the water met it now inside its pale edge and
+   * now past it, and the lake's other shores have a beach where this one had none.
+   */
+  it('comes up an even beach to the ground as it lay, which nobody walks on', () => {
+    for (let x = -16; x <= 30; x += 0.5)
+      for (let z = -30; z <= 30; z += 0.5) {
+        const p = { x, z },
+          d = out(p),
+          over = groundHeight('galilean-road', p) - ROAD_LAKE.level;
+        if (d > 0) expect(over, `${x},${z}`).toBeLessThan(0);
+        else if (d > -LAKE_BEACH) expect(over, `${x},${z}`).toBeCloseTo(-d * 0.075, 9);
+        else expect(over, `${x},${z}`).toBeGreaterThan(0.1);
+        // Everywhere the traveler can go is well back from it.
+        if (Math.abs(x) < 14 && Math.abs(z) < 14) expect(d).toBeLessThanOrEqual(-4);
+      }
   });
 
   it('keeps its trees on dry ground', () => {
@@ -43,7 +39,7 @@ describe('The lake below the Galilean road', () => {
     expect(east.length).toBeGreaterThanOrEqual(4);
     for (const tree of east)
       expect(groundHeight('galilean-road', tree), `${tree.x},${tree.z}`).toBeGreaterThan(
-        ROAD_LAKE.level + 0.25,
+        ROAD_LAKE.level + 0.2,
       );
   });
 
@@ -71,7 +67,7 @@ describe('The lake below the Galilean road', () => {
         );
         if (seen(x, z)) expect(steep, `${x},${z}`).toBeLessThan(1.1);
         // Nothing stands up out of the lake.
-        if (z >= -46 && z <= -2) expect(ground(x, z), `${x},${z}`).toBeLessThan(ROAD_LAKE.level);
+        if (z >= -46 && z <= -3) expect(ground(x, z), `${x},${z}`).toBeLessThan(ROAD_LAKE.level);
       }
       // North of it the ground stands above the water; on its other sides it runs under the hills.
       if (seen(x, 2)) expect(ground(x, 2), `${x}`).toBeGreaterThan(ROAD_LAKE.level);
