@@ -3135,9 +3135,11 @@ export class Interface {
       redraw || (dimmed && panel !== 'context' && this.dims),
     );
     this.standSatchel();
+    // A scene's page that stepped away for the satchel is back behind the window that takes its place.
     if (
       panel === 'work' ||
       panel === 'inventory' ||
+      this.sceneControls.hasAttribute('data-under-side') ||
       this.root.style.getPropertyValue('--side-give')
     )
       this.syncUnderSide();

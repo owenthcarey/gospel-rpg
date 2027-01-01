@@ -424,7 +424,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** In the classic frame a scene’s page steps away whole when Emotes or Music opens in its corner. For the satchel, in the same corner, it stayed: half of it showed beside the satchel, out of use until the satchel was closed. And a route kept for later said “Your destination is in this region.”, with “region.” alone on a second line.
 
-**After:** It steps away for all three, and Escape gives back the page and its button. The route says “It is close by.”, and where such a line does wrap it breaks evenly.
+**After:** It steps away for all three, and Escape gives back the page and its button. The journal, the map or the controls opened from the satchel have the page behind them again. The route says “It is close by.”, and where such a line does wrap it breaks evenly.
 
 **Seen:** In Chromium at 1440×900 in the account at the gate, with Emotes, the satchel, Music and the journal opened and closed in turn.
 

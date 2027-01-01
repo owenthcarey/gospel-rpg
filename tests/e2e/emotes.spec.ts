@@ -339,6 +339,12 @@ test('a scene’s reading steps away from the docked satchel too', async ({ page
     await expect(reading, name).toHaveCSS('visibility', 'visible');
     await expect(reading.locator('.scene-continue'), name).toBeFocused();
   }
+  // A window opened in the satchel's place has the page behind it, as it does from the scene.
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  await expect(reading).toHaveCSS('visibility', 'hidden');
+  await page.keyboard.press('j');
+  await expect(page.locator('#overlay .journal-reading')).toBeVisible();
+  await expect(reading).toHaveCSS('visibility', 'visible');
 });
 
 /**
