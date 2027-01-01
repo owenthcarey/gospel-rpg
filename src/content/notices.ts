@@ -9,6 +9,14 @@ import { channelName, DIRECTIONS, ports, traceWater } from '../game/galilee/chan
 import { checkArrangement, REST_LAYOUTS } from '../game/galilee/arrangement';
 import { mainTitle } from '../game/episode/objectives';
 import { trackedChapter } from './campaign/chapters';
+import type { HomeVisit } from '../game/connection/types';
+
+/** Who each return visit on the way home is with. */
+const HOME_NEIGHBORS: Record<HomeVisit, string> = {
+  farm: 'Leah',
+  table: 'Hannah',
+  shore: 'Miriam',
+};
 
 /** The visible physical motion an accepted event plays, if any. Cosmetic only. */
 export function motionFor(
@@ -94,6 +102,8 @@ export function noticeFor(
       return state.lake.chapter.stage === 'aftermath' && previous.lake.chapter.stage !== 'aftermath'
         ? 'Mark’s account is witnessed. Visit the landing, the lookout and Dalia at the cove.'
         : undefined;
+    case 'home-remember':
+      return `${HOME_NEIGHBORS[event.visit]}’s company remembered.`;
     case 'storm-reflect':
       return '“Peace, be still” complete · The way home opens in your journal.';
     case 'lake-ending':

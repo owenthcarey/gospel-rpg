@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The way home keeps its visits in the chatbox · 2027-01-01
+
+**Before:** Each of the three return visits on the way home writes a page in the journal. It was the one memory that left no line in the chatbox and did not light the Journal tab.
+
+**After:** “Leah’s company remembered.”, and Hannah’s and Miriam’s in their turn.
+
+**Seen:** Leah’s window after an answer, at 360×640, 844×390 and 1366×641: the line stands at the window’s foot, as Ruth’s does.
+
+**Test:** `visit-notices.test.ts` covers the three, and that each names whoever speaks there.
+
 ## A visit after an account says whom or where · 2026-12-31
 
 **Before:** Each account is followed by a few visits. Listening to Adina answered “You take a quiet moment. Your journal has been updated.”, as did standing at the gate and sitting in the courtyard, and all three at the cove “Your lake memory is in the journal.” Miriam’s and Ezra’s visits were noted without the chime the others ring. At Eliab’s landing a clear passage, and one his cargo blocks, showed a place’s pin where the rest of the work shows the scroll.
