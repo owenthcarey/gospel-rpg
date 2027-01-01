@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldCut, frameHeads } from '../../src/ui/reading-fold';
+import { foldCut, frameHeads, moreBelow } from '../../src/ui/reading-fold';
 
 const lines = [
   { top: 100, bottom: 120 },
@@ -52,5 +52,34 @@ describe('the head of a framed box', () => {
     // Through its first line, the fold rises past the empty head as well.
     expect(foldCut(130, all)).toBe(20);
     expect(foldCut(146, all)).toBe(0);
+  });
+});
+
+describe('moreBelow', () => {
+  /** A page 669px tall at `scale`, whose last passage ends `past` its fold. */
+  const page = (past: number, scale: number, scrolled = 0): HTMLElement => {
+    const top = 130 + (1 - scale) * 400,
+      foot = (669 + past - scrolled) * scale + top;
+    return {
+      clientHeight: 669,
+      offsetHeight: 669,
+      clientTop: 0,
+      scrollTop: scrolled,
+      scrollHeight: 669 + past + 18,
+      childNodes: [],
+      children: [{ getBoundingClientRect: () => ({ top: foot - 60, bottom: foot, height: 60 }) }],
+      getBoundingClientRect: () => ({ top, bottom: top + 669 * scale, height: 669 * scale }),
+    } as unknown as HTMLElement;
+  };
+
+  // The map's key hung nine pixels past the page's foot, and the window, measured as it grew
+  // into place, said nothing of it.
+  it('answers the same for a window still scaling in as for one that has', () => {
+    for (const scale of [0.96, 0.98, 1]) {
+      expect(moreBelow(page(9, scale)), `${scale}`).toBe(true);
+      expect(moreBelow(page(0, scale)), `${scale}`).toBe(false);
+      expect(moreBelow(page(30, scale, 20)), `${scale}`).toBe(true);
+      expect(moreBelow(page(30, scale, 30)), `${scale}`).toBe(false);
+    }
   });
 });

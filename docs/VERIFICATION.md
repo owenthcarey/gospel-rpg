@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The map’s key is read whole in half a screen’s window · 2027-01-01
+
+**Before:** With Reading size at Large, in a window 641 to 767px wide and 900px tall, the local map’s page ran 13 to 27px past its foot, which cut the key’s second line through, and “More below” was not shown. A window grows into place as it opens, and the cue measured the contents at that smaller size against the page at its full one, so a little past the foot was counted as in view.
+
+**After:** The list beside the map gives up what large text takes, and the whole key is in view. The cue allows for a window still growing, as the folds of talks and lists already did.
+
+**Seen:** The map measured at fifteen window sizes from 641×640 to 1366×768, at both reading sizes, before and after. Only the large-text windows under 768px wide changed. At 641×640 and 700×640 large text still runs 28 and 34px past, and says so.
+
+**Test:** `reading-fold.test.ts` asks for the cue at three scales; `campaign-map.spec.ts` opens the map at four narrow sizes, at both reading sizes.
+
 ## Large words keep their lines beside the volumes · 2027-01-01
 
 **Before:** With Reading size at Large, a window from 641 to 768px wide set Settings in two narrow columns, and the words beside each volume were squeezed by its groove: “Master / volume / All game / audio”, and captions over three lines.

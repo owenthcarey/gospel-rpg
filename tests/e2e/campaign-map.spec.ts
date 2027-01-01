@@ -310,6 +310,39 @@ test('the shore’s two-line key is read whole in a laptop’s window', async ({
   }
 });
 
+// Narrower still, in half a screen, large text ran the key past the window's foot, which said
+// nothing of it.
+test('the shore’s key is read whole in half a screen’s window', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await ready(page, await fixture('v9-ready-to-cross.json'));
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  for (const size of ['standard', 'large']) {
+    await page.evaluate((size) => (document.documentElement.dataset.textSize = size), size);
+    for (const [width, height] of [
+      [641, 900],
+      [700, 900],
+      [700, 1100],
+      [767, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.locator('.toolbar [data-action="map"]').click();
+      await expect
+        .poll(
+          () =>
+            page
+              .locator('#overlay .panel-body')
+              .evaluate((node) => node.scrollHeight - node.clientHeight),
+          { message: `${size} ${width}×${height}` },
+        )
+        .toBe(0);
+      await expect(page.locator('.map-legend')).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#overlay .panel')).toBeHidden();
+    }
+  }
+});
+
 // Out on the lake there is nobody to speak with and no story to begin, but the key told of both.
 test('the local map’s key names only the marks on it', async ({ page }) => {
   for (const [save, key] of [

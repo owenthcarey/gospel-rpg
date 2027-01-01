@@ -4509,6 +4509,13 @@
     padding-block: 5px 4px;
   }
 }
+/* In half a screen's window large text takes two lines for the one above the map and two for the
+   key, and the page ran on past its foot. The list gives up what they take. */
+@media (min-width: 641px) and (max-width: 767px) {
+  :root[data-text-size='large'] #ui .map-layout .map-destinations {
+    max-height: max(232px, calc(min(90dvh, 1000px) - 410px));
+  }
+}
 /* On a laptop's window the shore's key runs to a second line, for the places remembered, and the
    window's foot cut that line through. It closes up a little there, and the whole key is in view. */
 @media (min-width: 641px) and (min-height: 560px) and (max-height: 780px) {

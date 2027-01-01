@@ -261,7 +261,9 @@ export function fitRowFold(list: HTMLElement, minimum = 60): void {
 /**
  * Whether anything of a scrolling reading waits below its fold. A reading may overrun its box by
  * no more than its own bottom padding, every line of it in view: that leaves nothing to read
- * below, and saying "More below" over it sends a reader scrolling a few blank pixels.
+ * below, and saying "More below" over it sends a reader scrolling a few blank pixels. It is
+ * asked as a window opens, still scaling in: the map's key hung nine pixels past the foot of
+ * the page, and measured on the smaller screen boxes it was all in view.
  */
 export function moreBelow(element: HTMLElement): boolean {
   if (element.clientHeight <= 0) return false;
@@ -269,10 +271,9 @@ export function moreBelow(element: HTMLElement): boolean {
   // Words set straight in the box, outside any element, are measured as the box overruns.
   for (const node of element.childNodes)
     if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) return true;
-  const fold = element.getBoundingClientRect().top + element.clientTop + element.clientHeight;
-  for (const child of element.children) {
-    const box = child.getBoundingClientRect();
-    if (box.height > 0 && box.bottom > fold + 1) return true;
-  }
-  return false;
+  const fold = element.scrollTop + element.clientTop + element.clientHeight;
+  const boxes = [...element.children]
+    .map((child) => child.getBoundingClientRect())
+    .filter((box) => box.height > 0);
+  return fromTop(element, boxes).boxes.some((box) => box.bottom > fold + 1);
 }
