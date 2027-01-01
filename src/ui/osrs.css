@@ -4730,6 +4730,13 @@
   position: relative;
   z-index: 2;
 }
+/* In a short window the line saying whose words a page's are rises a little into the page's own
+   margin, so that what follows it is not pushed below the fold. */
+@media (max-height: 700px) {
+  :root #ui .panel-body > .caption-source:first-child {
+    margin: -4px 0 4px;
+  }
+}
 /* A button or a note that follows the answers stands clear of them, and so does the source line,
    whatever it was before it was moved to the foot. */
 :root #ui .conversation-context > .panel-body .context-actions + :is(button, p) {

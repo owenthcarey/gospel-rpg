@@ -134,8 +134,12 @@ function panelFaults(page: Page, bodies: Iterable<string>, within = '.panel-body
           const gap = lower.top - upper.bottom + room;
           const stacked = lower.left < upper.right && lower.right > upper.left && gap > -2;
           const name = `${node.tagName}.${node.className} under ${above.tagName}.${above.className}`;
-          if (stacked && gap >= 0 && node.matches('button') && above.matches('button'))
-            if (Math.abs(lower.left - upper.left) > 1) found.add(`${name} out of line`);
+          // A button that falls to a new row begins it where the first of them stands.
+          if (stacked && gap >= 0 && node.matches('button') && above.matches('button')) {
+            const first = node.parentElement!.querySelector(':scope > button')!;
+            if (Math.abs(lower.left - first.getBoundingClientRect().left) > 1)
+              found.add(`${name} out of line`);
+          }
           if (lower.height && upper.height && stacked && gap < 4) found.add(name);
         }
       }

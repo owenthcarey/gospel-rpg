@@ -414,7 +414,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** The opening, the transcripts, the talks and the lake’s places say whose words they are in one quiet line, “Original narration” or “Original dialogue”. The windows of places on land said it in bold capitals standing hard on the words beneath, “ORIGINAL NARRATION”, and on the road, at the farm and at Nain with “ARTISTIC INTERPRETATION” after it. Of the three viewpoints an account is told from, the gathering house alone did not offer the account’s transcript, and its button read “Witness the account in the house” where the others say “Witness Mark’s account” and “Witness Luke’s account”. “Note this marker” was the one main button that did not fill its row.
 
-**After:** One line over every place’s words, with the story’s name after it at the spring, the olives and the landing, as before. The gathering house offers its transcript and names its account, and the road markers’ button fills its row.
+**After:** One line over every place’s words, with the story’s name after it at the spring, the olives and the landing, as before. The gathering house offers its transcript and names its account, and the road markers’ button fills its row. The quiet line stands 8 px further from its words than the capitals did, which put the last of the courtyard table’s page below the fold at 1280×631; in windows 700 px tall or less it rises into the page’s margin instead.
 
 **Seen:** Leah’s and Hannah’s talks and the three viewpoints in a browser, before and after.
 
@@ -435,6 +435,8 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 **After:** Every unfinished story’s page offers “Follow the path”, which does what the overview’s does. Finished stories of the lanes say how things stand now, as the others do, and every page wears the heading the story list gives it.
 
 **Seen:** Nine story pages in a browser, before and after.
+
+**Found on the way:** With “Follow the path” beside “Track main story”, the first chapter’s transcript begins a row of its own on a phone, in line with the first button. `panel-room.spec.ts` had measured it against the button before it, at the row’s other end, and now measures it against the first; it still fails when a second button is kept off the card’s edge.
 
 **Test:** `story-way-on.test.ts` reads the pages of fourteen stories in every saved journey and fails on the old code; `journey.spec.ts` walks Ezra’s morning by its page’s own way on.
 
