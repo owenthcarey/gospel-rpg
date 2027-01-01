@@ -253,6 +253,53 @@ test('the journal says when more of it waits below the fold', async ({ page }, i
     .toBe(true);
 });
 
+/**
+ * Opened on a next stop further down, the map's list began at a whole entry and was cut through
+ * another: in large text, through the next stop itself.
+ */
+test('the map’s list opens on its next stop, whole, and stops on a whole entry', async ({
+  page,
+  isMobile,
+}) => {
+  const cut = () =>
+    page.locator('.map-destinations').evaluate((list) => {
+      const box = list.getBoundingClientRect();
+      const fold = box.top + list.clientTop + list.clientHeight;
+      const crossed = [...list.children].filter((row) => {
+        const { top, bottom } = row.getBoundingClientRect();
+        return (top < fold - 1 && bottom > fold + 1) || (top < box.top - 1 && bottom > box.top + 1);
+      });
+      const next = list.querySelector('.next-stop')!.getBoundingClientRect();
+      const whole = next.top >= box.top - 1 && next.bottom <= fold + 1;
+      return [...crossed.map((row) => row.textContent), ...(whole ? [] : ['next stop hidden'])];
+    });
+  const sizes = isMobile
+    ? [
+        [390, 844],
+        [360, 640],
+        [844, 390],
+      ]
+    : [
+        [1280, 800],
+        [1366, 641],
+        [1440, 900],
+        [800, 600],
+      ];
+  for (const fixture of ['v9-ready-to-cross', 'v11-landing-observed']) {
+    const save = await readFile(`tests/fixtures/saves/${fixture}.json`, 'utf8');
+    await page.setViewportSize({ width: sizes[0]![0]!, height: sizes[0]![1]! });
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+    await page.locator('[data-action="map"]:visible').first().click();
+    await expect(page.locator('.map-destinations .next-stop')).toHaveCount(1);
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await expect.poll(cut, { message: `${fixture} ${width}×${height}` }).toEqual([]);
+    }
+  }
+});
+
 /** In a small window the map's list of destinations ran out through the middle of an entry. */
 test('the map’s destinations stop between two entries', async ({ page }, info) => {
   const sizes =

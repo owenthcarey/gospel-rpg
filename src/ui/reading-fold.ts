@@ -241,21 +241,66 @@ export function hidePastFold(controls: readonly HTMLElement[], fold: number): vo
 }
 
 /**
- * Shortens a scrolling list that runs below its fold so the fold falls between two of its rows,
- * never through one, as the classic interface's lists stop on a whole entry. Its rows are
- * measured as though it were scrolled to its start.
+ * The stretch of a scrolling list to show in a box `height` tall: from its start, or, when the
+ * row it should open on lies further down, from the earliest row that leaves that one whole; and
+ * as far as the last row that fits whole. Rows of one line and of two do not line up again from
+ * a new start, so the end is worked out from there.
  */
-export function fitRowFold(list: HTMLElement, minimum = 60): void {
+export function rowWindow(
+  rows: readonly LineBox[],
+  height: number,
+  next?: LineBox,
+): { start: number; end: number } {
+  const start =
+    !next || next.bottom <= height
+      ? 0
+      : Math.min(
+          next.top,
+          ...rows.filter((row) => next.bottom - row.top <= height).map((row) => row.top),
+        );
+  const fold = start + height;
+  const last = Math.max(...rows.map((row) => row.bottom));
+  return { start, end: start > 0 && last < fold ? last : fold - foldCut(fold, rows) };
+}
+
+/** Where each list was last set to open, until its reader scrolls it. */
+const opened = new WeakMap<HTMLElement, number>();
+
+/**
+ * Shortens a scrolling list that runs below its fold so the fold falls between two of its rows,
+ * never through one, as the classic interface's lists stop on a whole entry. Given the row it
+ * should `open` on, it is scrolled to show that row whole, and kept so as its window changes
+ * size until the reader scrolls it.
+ */
+export function fitRowFold(
+  list: HTMLElement,
+  next?: HTMLElement | null,
+  open = false,
+  minimum = 60,
+): void {
+  const before = opened.get(list);
+  const unmoved = open || (before !== undefined && Math.abs(list.scrollTop - before) < 1);
+  let start = 0;
   keepingPlace(list, () => {
     list.style.removeProperty('max-height');
     if (list.scrollHeight <= list.clientHeight + 1) return;
-    const rows = [...list.children].flatMap((row) => {
-      const rect = row.getBoundingClientRect();
-      return rect.height ? [{ top: rect.top, bottom: rect.bottom }] : [];
-    });
-    const fold = list.clientTop + list.clientHeight;
-    shorten(list, foldCut(fold, fromTop(list, rows).boxes), minimum);
+    const shown = [...list.children].filter((row) => row.getBoundingClientRect().height > 0);
+    const { boxes } = fromTop(
+      list,
+      shown.map((row) => row.getBoundingClientRect()),
+    );
+    // Measured from the top of its first row's box, as a scroll is.
+    const rows = boxes.map(({ top, bottom }) => ({
+      top: top - list.clientTop,
+      bottom: bottom - list.clientTop,
+    }));
+    const room = rowWindow(rows, list.clientHeight, next ? rows[shown.indexOf(next)] : undefined);
+    start = room.start;
+    shorten(list, room.start + list.clientHeight - room.end, minimum);
   });
+  if (!unmoved) return;
+  if (Math.abs(list.scrollTop - start) >= 1) list.scrollTop = start;
+  opened.set(list, list.scrollTop);
 }
 
 /**

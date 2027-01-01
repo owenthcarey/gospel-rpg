@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The map’s list shows its next stop whole · 2027-01-01
+
+**Before:** The map’s list opens scrolled to the tracked story’s next stop. Where that lay below the fold, the scroll was worked out before the list was shortened to whole entries, and the list was shortened as though it stood at its start. Of 84 openings, 14 cut an entry at the fold, all but one in large text, and in seven of those the entry cut was the next stop itself.
+
+**After:** The start and the end are worked out together: the list starts on the earliest entry that leaves the next stop whole, and stops on the last whole entry from there. It keeps to that as the window changes size, until the reader scrolls it.
+
+**Seen:** The same 84 openings, from seven saved journeys at six window sizes and both reading sizes: no entry is cut.
+
+**Test:** `scene-fold.spec.ts` opens two journeys’ maps in large text and changes the window’s size; `reading-fold.test.ts` covers the working out.
+
 ## The plank’s work is seen whole on a laptop · 2027-01-01
 
 **Before:** At the landing’s crossing plank, where there are three things to do, the work panel ran 24px past its window at 1100×700, 75px at 1280×720 and 30px at 1024×768, and its foot cut the last folded heading. Its rows were drawn closer only in windows up to 700px tall.

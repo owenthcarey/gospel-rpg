@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldCut, frameHeads, moreBelow } from '../../src/ui/reading-fold';
+import { foldCut, frameHeads, moreBelow, rowWindow } from '../../src/ui/reading-fold';
 
 const lines = [
   { top: 100, bottom: 120 },
@@ -81,5 +81,27 @@ describe('moreBelow', () => {
       expect(moreBelow(page(30, scale, 20)), `${scale}`).toBe(true);
       expect(moreBelow(page(30, scale, 30)), `${scale}`).toBe(false);
     }
+  });
+});
+
+describe('rowWindow', () => {
+  // Two entries of two lines, then one of one line, then two and two.
+  const rows = [0, 80, 160, 220, 300].map((top, i) => ({
+    top,
+    bottom: [80, 160, 220, 300, 380][i]!,
+  }));
+  it('shows a list from its start, as far as the last whole entry', () => {
+    expect(rowWindow(rows, 200)).toEqual({ start: 0, end: 160 });
+    expect(rowWindow(rows, 200, rows[1])).toEqual({ start: 0, end: 160 });
+  });
+  it('starts on the earliest entry that leaves the next stop whole, and stops on a whole one', () => {
+    expect(rowWindow(rows, 200, rows[2])).toEqual({ start: 80, end: 220 });
+    expect(rowWindow(rows, 230, rows[3])).toEqual({ start: 80, end: 300 });
+  });
+  it('comes to rest on the last entry', () => {
+    expect(rowWindow(rows, 200, rows[4])).toEqual({ start: 220, end: 380 });
+  });
+  it('starts on the next stop itself where there is room for no more', () => {
+    expect(rowWindow(rows, 50, rows[3])).toMatchObject({ start: 220 });
   });
 });

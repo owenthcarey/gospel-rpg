@@ -3633,20 +3633,9 @@ export class Interface {
       .querySelector('.map-destinations')
       ?.addEventListener('scroll', this.onListScroll, { passive: true });
     // The tracked story's next stop is brought into the list's own view, wherever it falls in
-    // it; the window itself stays where it opened. The list then starts on a whole row rather
-    // than half of one.
+    // it; the window itself stays where it opened. The list then starts and stops on a whole row.
     const list = this.overlay.querySelector<HTMLElement>('.map-destinations');
-    const next = list?.querySelector<HTMLElement>('.next-stop');
-    if (list && next && list.scrollHeight > list.clientHeight) {
-      const top = next.offsetTop - list.offsetTop;
-      const least = top + next.offsetHeight - list.clientHeight;
-      if (least > list.scrollTop) {
-        const rows = [...list.children].map(
-          (row) => (row as HTMLElement).offsetTop - list.offsetTop,
-        );
-        list.scrollTop = Math.min(top, ...rows.filter((row) => row >= least - 1));
-      }
-    }
+    if (list) fitRowFold(list, list.querySelector<HTMLElement>('.next-stop'), true);
   }
   settings(
     settings: Settings,
@@ -3939,7 +3928,8 @@ export class Interface {
     this.fitScene();
     // The map's destinations stop between two entries rather than through one.
     const destinations = this.overlay.querySelector<HTMLElement>('.map-destinations');
-    if (destinations) fitRowFold(destinations);
+    if (destinations)
+      fitRowFold(destinations, destinations.querySelector<HTMLElement>('.next-stop'));
     this.updateListMore();
     // A neighbour's long speech stops between two lines above the answers pinned below it. A
     // homecoming or a piece of work holds them one step in; a piece of work can also hold an
