@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Large text reaches notices · 2026-12-31
 
-**Before:** With Reading size at Large, a notice stayed at 12px, though it is gone in a few seconds, and so did the two notes beside the saved journeys. On upright windows 641 to 840px tall a scene in large text rises nearly to the menus, and even the small notice lay over its heading, by 23px at 641×640.
+**Before:** With Reading size at Large, a notice stayed at 12px, though it is gone in a few seconds, and so did the two notes beside the saved journeys and the words of the Rest tab. On upright windows 641 to 840px tall a scene in large text rises nearly to the menus, and even the small notice lay over its heading, by 23px at 641×640.
 
-**After:** Notices and those notes are 18px. On a phone narrower than 360px, in a window lower than 600px, in the top bar, and over a scene in those upright windows a notice keeps its small letters. Over such a scene it stands right beneath the menus.
+**After:** Notices, those notes and the Rest tab’s words are 18px; the tab’s stay small in a window under 600px tall, where they just fit. On a phone narrower than 360px, in a window lower than 600px, in the top bar, and over a scene in those upright windows a notice keeps its small letters. Over such a scene it stands right beneath the menus.
 
 **Seen:** In Chromium and its phone emulation, a 95-character notice over the world, the journal, a story’s talk, work at the landing, a neighbor’s talk, a Gospel scene, the Emotes panel and the lake, at up to five desktop sizes and six phone and tablet sizes. None was cut or left the screen, and none lay over the menus, the talk, the work or the scene.
 
-**Test:** `type-sizes.spec.ts`, “large reading reaches notices and the notes beside the saved journeys”, and `scene-landscape.spec.ts`, “a notice clears a scene’s heading in large text”. The first fails on the old styles on both projects, the second on the desktop.
+**Test:** `type-sizes.spec.ts`, “large reading reaches notices, the notes beside the saved journeys and the Rest tab”, and `scene-landscape.spec.ts`, “a notice clears a scene’s heading in large text”. The first fails on the old styles on both projects, the second on the desktop.
 
 ## Large text reaches the local map’s places · 2026-12-31
 

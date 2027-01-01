@@ -433,7 +433,7 @@ test('large reading reaches the guide to the controls', async ({ page, isMobile 
 
 /** The desktop's satchel tab and the journey map's closing note held their words at 12px. */
 // A notice is gone in seconds, and was the one thing said to the traveler that stayed small.
-test('large reading reaches notices and the notes beside the saved journeys', async ({
+test('large reading reaches notices, the notes beside the saved journeys and the Rest tab', async ({
   page,
   isMobile,
 }) => {
@@ -453,7 +453,20 @@ test('large reading reaches notices and the notes beside the saved journeys', as
   await page.keyboard.press('Escape');
   await expect(page.locator('#overlay .panel')).toHaveCount(0);
   await expect.poll(letters, 'over the world').toBe('18px/24px');
-  if (!isMobile) return;
+  if (!isMobile) {
+    // So do the words of the Rest tab, which still has nothing to scroll.
+    await page.locator('.toolbar [data-action="logout-panel"]').click();
+    const rest = page.locator('.logout-panel');
+    await expect(rest).toBeVisible();
+    expect(await sizes(page, '.logout-panel :is(.logout-note, .logout-place)')).toEqual(['18px']);
+    for (const height of [720, 600, 560]) {
+      await page.setViewportSize({ width: 1280, height });
+      await expect
+        .poll(() => rest.evaluate((node) => node.scrollHeight - node.clientHeight), `${height}px`)
+        .toBe(0);
+    }
+    return;
+  }
   // On a phone held sideways three such lines would reach the menus.
   await page.setViewportSize({ width: 667, height: 375 });
   await expect.poll(() => notice.evaluate((node) => getComputedStyle(node).fontSize)).toBe('12px');

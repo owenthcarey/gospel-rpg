@@ -2484,10 +2484,6 @@
     width: 236px;
   }
 }
-/* Whatever an open side panel lies over steps away whole rather than showing half of itself
-   beside the panel: the quest card under a phone's sheet, the minimap and the camera's frame
-   under a panel hung from the tabs of a small window or a phone held wide, and a task's panel
-   or a scene's reading under the side panel a desktop frame opens in its place. */
 /* A notice the open side panel would cover stands at the panel's foot instead, inside its
    frame: the answer to a gesture stays in sight on a phone held wide. A tap puts it away. */
 :root #ui #hud .emote-panel > #toast {
@@ -2503,6 +2499,10 @@
   pointer-events: auto;
   cursor: pointer;
 }
+/* Whatever an open side panel lies over steps away whole rather than showing half of itself
+   beside the panel: the quest card under a phone's sheet, the minimap and the camera's frame
+   under a panel hung from the tabs of a small window or a phone held wide, and a task's panel
+   or a scene's reading under the side panel a desktop frame opens in its place. */
 :root #ui #hud [data-under-side],
 :root #ui #overlay > [data-under-side],
 :root #ui > #scene-controls[data-under-side] {
@@ -3835,6 +3835,13 @@
   display: block;
   color: #c8b28a;
   font-size: 12px;
+}
+/* In the lowest window the tab is just tall enough for the small letters. */
+@media (min-height: 600px) {
+  :root[data-text-size='large'] #ui .logout-panel :is(.logout-note, .logout-place) {
+    font-size: 18px;
+    line-height: 24px;
+  }
 }
 :root #ui .logout-panel .logout-button:hover,
 :root #ui .logout-panel .logout-button:focus-visible {
