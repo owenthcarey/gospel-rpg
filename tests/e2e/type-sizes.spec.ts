@@ -432,6 +432,33 @@ test('large reading reaches the guide to the controls', async ({ page, isMobile 
 });
 
 /** The desktop's satchel tab and the journey map's closing note held their words at 12px. */
+// Large text reached the windows but not the chatbox, where a notice that has gone is read again.
+test('large reading reaches the chatbox and the line said there', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The chatbox belongs to the desktop frame');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, 'v2-complete-prelude');
+  const box = () =>
+    page.locator('.traveler-card').evaluate((card: HTMLElement) => ({
+      card: card.offsetHeight,
+      log: card.querySelector<HTMLElement>('.chat-log')!.offsetHeight,
+    }));
+  const before = await box();
+  await page.getByRole('button', { name: 'Settings and saves' }).first().click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#overlay .panel')).toHaveCount(0);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Peace be with you');
+  await expect(page.locator('.chat-input')).toHaveValue('Peace be with you');
+  expect(await sizes(page, '.chat-log li, .chat-say-name, .chat-input')).toEqual(['18px']);
+  // The field is as tall as its letters: two pixels lower, it shaved the top of a "b".
+  expect(
+    await page.locator('.chat-input').evaluate((field: HTMLElement) => field.offsetHeight),
+  ).toBeGreaterThanOrEqual(18);
+  expect(await box()).toEqual(before);
+});
+
 // A notice is gone in seconds, and was the one thing said to the traveler that stayed small.
 test('large reading reaches notices, the notes beside the saved journeys and the Rest tab', async ({
   page,

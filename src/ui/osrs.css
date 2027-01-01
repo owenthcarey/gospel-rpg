@@ -3836,6 +3836,23 @@
   color: #c8b28a;
   font-size: 12px;
 }
+/* What was said and done is read again in the chatbox, and large text reaches it and the traveler's
+   own line there. The state of the save beside that line stays a caption. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root[data-text-size='large'] #ui .chat-log {
+    font-size: 18px;
+    line-height: 20px;
+  }
+  :root[data-text-size='large'] #ui :is(.chat-say-name, .chat-input) {
+    font-size: 18px;
+  }
+  /* The field is two pixels taller for them, and its row is not. */
+  :root[data-text-size='large'] #ui .chat-input {
+    height: 18px;
+    margin-block: -1px;
+    line-height: 18px;
+  }
+}
 /* In the lowest window the tab is just tall enough for the small letters. */
 @media (min-height: 600px) {
   :root[data-text-size='large'] #ui .logout-panel :is(.logout-note, .logout-place) {

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large text reaches the chatbox · 2026-12-31
+
+**Before:** With Reading size at Large, the chatbox’s messages and the traveler’s own line stayed at 12px, though it is there that a notice already gone is read again.
+
+**After:** Both are 18px in the same frame, which shows five such lines. The state of the save beside them stays a caption.
+
+**Seen:** In Chromium at 1440×900 and 1024×600: lines that are too long wrap, the box scrolls and keeps to its newest line, and a sentence longer than the field moves along as it is typed. At 18px letters the field’s old height shaved a row of pixels from the top of “b” and “f”; it is two pixels taller, and its row is not.
+
+**Test:** `type-sizes.spec.ts`, “large reading reaches the chatbox and the line said there”; it fails on the old styles.
+
 ## Large text reaches notices · 2026-12-31
 
 **Before:** With Reading size at Large, a notice stayed at 12px, though it is gone in a few seconds, and so did the two notes beside the saved journeys and the words of the Rest tab. On upright windows 641 to 840px tall a scene in large text rises nearly to the menus, and even the small notice lay over its heading, by 23px at 641×640.
