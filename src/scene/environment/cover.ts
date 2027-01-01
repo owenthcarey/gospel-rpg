@@ -6,6 +6,7 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import '@babylonjs/core/Meshes/thinInstanceMesh';
 import type { Point } from '../../game/types';
 import { GROUND_COVER, type AssetId } from '../../content/assets';
+import { LAKE_BEACH, coastDistance } from '../../content/lake/coast';
 import type { AssetLibrary } from '../assets';
 import { fbm } from '../presentation/ground';
 
@@ -31,11 +32,33 @@ const WEIGHTS: Record<(typeof GROUND_COVER)[number], number> = {
   pebbles: 0.08,
 };
 /**
- * How a region's scatter is thrown, and how thick: the lanes are trodden more than open country.
- * Theirs has a throw of its own, for the one their name gave left a third of their grass bare.
+ * The throw of a region's scatter where the one its name gives would leave broad ground bare, as
+ * it did a third of the lanes' grass; they are trodden, and a little sparser than open country.
  */
+const THROWS: Record<string, { seed: number; density: number }> = {
+  'capernaum-lanes': { seed: 7, density: 0.7 },
+  'galilee-water': { seed: 35, density: 1 },
+};
 export const regionScatter = (region: string): { seed: number; density: number } =>
-  region === 'capernaum-lanes' ? { seed: 7, density: 0.7 } : { seed: region.length, density: 1 };
+  THROWS[region] ?? { seed: region.length, density: 1 };
+/** How near a plant comes to what stands on the crossing's banks and its islets. */
+const BANK_ROOM: Partial<Record<AssetId, number>> = {
+  house: 3.4,
+  farm_shelter: 2.6,
+  cove_headland: 2.2,
+  split_rock: 1,
+  rock: 1,
+};
+/** Whether a plant has room on the land about the crossing: inland of the sand, clear of things. */
+export const bankGrows = (
+  p: Point,
+  decor: readonly (Point & { asset: AssetId; scale?: number })[],
+) =>
+  coastDistance('galilee-water', p)! < -LAKE_BEACH - 0.2 &&
+  !decor.some(
+    ({ asset, x, z, scale = 1 }) =>
+      Math.hypot(p.x - x, p.z - z) < (BANK_ROOM[asset] ?? 0.6) * scale,
+  );
 const CAPS = { high: 2600, low: 420 };
 /** Plants big enough to point at answer Examine; tufts and pebbles are the ground itself. */
 const EXAMINED: ReadonlySet<string> = new Set(['shrub', 'flowers']);

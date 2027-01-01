@@ -15,9 +15,11 @@ import {
   stormProfile,
   environmentFor,
 } from '../../src/content/environment';
-import { coverPlacements, regionScatter } from '../../src/scene/environment/cover';
+import { bankGrows, coverPlacements, regionScatter } from '../../src/scene/environment/cover';
 import { regionWays } from '../../src/content/ways';
 import { pathDistance } from '../../src/content/terrain';
+import { coastDistance } from '../../src/content/lake/coast';
+import { explorationAssets } from '../../src/content/inventories';
 import { GROUND_COVER } from '../../src/content/assets';
 import { regions } from '../../src/content/regions';
 import { campaignLayout } from '../../src/content/campaign/layouts';
@@ -269,6 +271,31 @@ describe('RFC-011 ground cover', () => {
       expect(blocks, region).toBeGreaterThan(20);
       expect(bare, region).toBeLessThanOrEqual(2);
     }
+  });
+  /** The banks the boat passes were bare, though the landings on them stand in grass. */
+  it('covers both banks of the crossing, and neither the sand nor what stands there', () => {
+    const { decor } = campaignLayout('galilee-water')!;
+    for (const id of GROUND_COVER) expect(explorationAssets('galilee-water')).toContain(id);
+    const placed = coverPlacements(
+      {
+        radius: 44,
+        ...regionScatter('galilee-water'),
+        height: () => 0,
+        allowed: (p) => bankGrows(p, decor),
+      },
+      'high',
+    );
+    const plants = GROUND_COVER.flatMap((id) => placed[id].map((m) => m.getTranslation()));
+    for (const p of plants) {
+      expect(coastDistance('galilee-water', p)).toBeLessThan(-1);
+      for (const d of decor.filter((d) => d.asset !== 'reed_bank'))
+        expect(Math.hypot(p.x - d.x, p.z - d.z), d.asset).toBeGreaterThan(0.8);
+    }
+    for (const side of [-1, 1])
+      for (let z = -40; z < 40; z += 8) {
+        const here = plants.filter((p) => p.x * side > 26 && p.z >= z && p.z < z + 8);
+        expect(here.length, `${side},${z}`).toBeGreaterThan(8);
+      }
   });
 });
 

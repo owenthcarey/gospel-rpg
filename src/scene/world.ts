@@ -71,6 +71,7 @@ import { ScenerySightline, SEEN_WHOLE } from './environment/occlusion';
 import {
   GroundCover,
   coverPlacements,
+  bankGrows,
   regionScatter,
   type CoverOptions,
 } from './environment/cover';
@@ -925,7 +926,15 @@ export class World {
   /** Ground cover grows on open land only: never on paths, water, sand or blocked cells. */
   private coverOptions(): CoverOptions | undefined {
     const region = this.state.region;
-    if (region === 'galilee-water' || this.layout?.inside) return undefined;
+    if (this.layout?.inside) return undefined;
+    // The banks the boat passes are the land the traveler steps out on.
+    if (region === 'galilee-water')
+      return {
+        radius: 44,
+        ...regionScatter(region),
+        height: crossingBankHeight,
+        allowed: (p) => bankGrows(p, this.layout!.decor),
+      };
     const height = (p: Point) => groundHeight(region, p);
     if (!this.layout)
       return {

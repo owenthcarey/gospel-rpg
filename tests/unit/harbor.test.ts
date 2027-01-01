@@ -250,9 +250,7 @@ describe('ordinary village activity and budgets', () => {
     ) as Record<ExplorationRegion, { assets: string[] }>;
     for (const [id, old] of Object.entries(baseline)) {
       // RFC-011 adds exactly the shared ground-cover kit to outdoor regions.
-      const cover = ['galilee-water', 'gathering-house', 'bakehouse'].includes(id)
-        ? []
-        : GROUND_COVER;
+      const cover = ['gathering-house', 'bakehouse'].includes(id) ? [] : GROUND_COVER;
       if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id)) {
         // The evening cove alone also keeps a fire and a cypress on its rise, the farm its wheat, sheaves and hives, the road
         // its vines, sheepfold and fig, the reed landing a fig and a cypress on its rise, and Nain its threshing

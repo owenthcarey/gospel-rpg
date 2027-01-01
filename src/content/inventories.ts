@@ -18,7 +18,7 @@ import { wildlifeAssets } from './wildlife';
 export function explorationAssets(region: ExplorationRegion): AssetId[] {
   const base = regionAssets(region);
   const inside = region === 'gathering-house' || region === 'bakehouse';
-  const cover = inside || region === 'galilee-water' ? [] : GROUND_COVER;
+  const cover = inside ? [] : GROUND_COVER;
   return [...new Set([...base, ...cover, ...wildlifeAssets(region)])];
 }
 /** Interiors only load their own architecture, actors and activity props. */
