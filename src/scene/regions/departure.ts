@@ -1,12 +1,14 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { Scene } from '@babylonjs/core/scene';
-import type { ActorAsset, AssetId } from '../../content/assets';
+import { GROUND_COVER, type ActorAsset, type AssetId } from '../../content/assets';
 import { REEDS_OUT, bankReach } from '../../content/lake/coast';
+import { pathDistance } from '../../content/terrain';
 import type { Point } from '../../game/types';
 import { Actor } from '../actors/actor';
 import type { AssetLibrary } from '../assets';
 import type { ContactShadows } from '../environment/contact';
+import { GroundCover } from '../environment/cover';
 import { Fire } from '../environment/fire';
 import { shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
 
@@ -21,6 +23,7 @@ export const DEPARTURE_ASSETS: readonly AssetId[] = [
   'amphora',
   'villager',
   'hannah',
+  ...GROUND_COVER,
 ];
 interface Standing extends Point {
   asset: AssetId;
@@ -30,7 +33,9 @@ interface Standing extends Point {
 }
 /** Meters inland and to either side. Here `z` runs up the shore from the water's edge. */
 const DEPTH = 45,
-  BREADTH = 66;
+  BREADTH = 66,
+  /** The sand along the water. */
+  BEACH = 0.9;
 /** The water's edge, bending in and out along the shore as the cove's does. */
 export const departureEdge = (x: number): number =>
   Math.sin(x * 0.21 + 0.6) * 0.9 + Math.sin(x * 0.083) * 1.3;
@@ -94,6 +99,8 @@ export class DepartureShore {
   readonly root: TransformNode;
   private people: Actor[] = [];
   private fire?: Fire;
+  private cover?: GroundCover;
+  private grown?: 'high' | 'low';
   constructor(
     private scene: Scene,
     material: (name: string, hex: string) => StandardMaterial,
@@ -108,7 +115,7 @@ export class DepartureShore {
       reserve: { minX: -DEPTH, maxX: 4, minZ: -BREADTH, maxZ: BREADTH },
       style: 'shore',
       shoreline: edge,
-      beach: 0.9,
+      beach: BEACH,
     });
     ground.material = material('departure-earth', '#ffffff');
     const bank = shorelineBank(scene, 'departure-bank', edge, -BREADTH, BREADTH);
@@ -126,6 +133,23 @@ export class DepartureShore {
       root.scaling.setAll(p.scale ?? 1);
     }
     const hearth = COVE.find((p) => p.asset === 'campfire')!;
+    this.cover = new GroundCover(library, {
+      center: { x: -4, z: 20 },
+      radius: 30,
+      seed: 6,
+      height: () => 0,
+      parent: this.root,
+      pathDistance: (p) => pathDistance(p, WAYS),
+      allowed: (p) =>
+        p.z > departureEdge(p.x) + BEACH + 0.6 &&
+        p.z < DEPTH - 2 &&
+        !COVE.some(
+          ({ asset, x, z, scale = 1 }) =>
+            Math.hypot(p.x - x, p.z - z) <
+            (asset === 'farm_shelter' ? 2.4 : asset === 'cove_headland' ? 2 * scale : 0.9 * scale),
+        ) &&
+        Math.hypot(p.x - hearth.x, p.z - hearth.z) > 1.8,
+    });
     this.fire = new Fire(this.scene, hearth, 0);
     this.fire.flames.parent = this.fire.glow.parent = this.root;
     for (const [i, [x, z]] of MULTITUDE.entries()) {
@@ -136,6 +160,12 @@ export class DepartureShore {
       contact.add(actor.root);
       this.people.push(actor);
     }
+  }
+  /** The cove's grass and flowers, which go with the shore. */
+  grow(quality: 'high' | 'low'): void {
+    if (!this.cover || this.grown === quality) return;
+    this.grown = quality;
+    this.cover.build(quality);
   }
   /** `z` is where the water's edge lies. */
   place(z: number, time: number, reduced: boolean, low: boolean): void {
@@ -151,6 +181,7 @@ export class DepartureShore {
   }
   dispose(): void {
     for (const actor of this.people) actor.dispose();
+    this.cover?.dispose();
     this.fire?.dispose();
     this.root.dispose();
   }

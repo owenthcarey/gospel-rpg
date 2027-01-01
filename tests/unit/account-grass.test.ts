@@ -8,9 +8,12 @@ import { pathDistance } from '../../src/content/terrain';
 import type { PathSegment } from '../../src/content/ways';
 import { DEFAULT_SETTINGS, type GameState } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
+import { WAYS, departureEdge } from '../../src/scene/regions/departure';
 import { LakeRegion, SHORE_WAYS } from '../../src/scene/regions/lake';
 import { NainRegion, TOWN_WAYS } from '../../src/scene/regions/nain';
 import { HOUSE_LANES, RoofRegion } from '../../src/scene/regions/roof';
+import { StormRegion } from '../../src/scene/regions/storm';
+import { stormStart } from '../helpers/lake';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
   const actual = await original<typeof import('@babylonjs/core/Loading/sceneLoader')>();
@@ -29,7 +32,7 @@ vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
   };
 });
 
-type Account = LakeRegion | RoofRegion | NainRegion;
+type Account = LakeRegion | RoofRegion | NainRegion | StormRegion;
 let engine: NullEngine | undefined, region: Account | undefined;
 afterEach(() => {
   region?.dispose();
@@ -37,6 +40,8 @@ afterEach(() => {
   engine?.dispose();
   vi.unstubAllGlobals();
 });
+const walked = () =>
+  parseSave(JSON.parse(readFileSync('tests/fixtures/saves/v7-road-complete.json', 'utf8'))).state;
 /** An account as it stands at the highest quality, and every plant that grows in it. */
 async function plants(
   open: new (engine: NullEngine, state: GameState) => Account,
@@ -46,9 +51,7 @@ async function plants(
   engine.getCaps().maxVertexUniformVectors = 1024;
   engine.getRenderingCanvas = () =>
     ({ clientWidth: 1440, clientHeight: 900, dataset: {} }) as unknown as HTMLCanvasElement;
-  const { state } = parseSave(
-    JSON.parse(readFileSync('tests/fixtures/saves/v7-road-complete.json', 'utf8')),
-  );
+  const state = open === StormRegion ? stormStart() : walked();
   region = new open(engine, state);
   await region.load(() => {});
   region.applySettings({ ...DEFAULT_SETTINGS, quality: 'high' });
@@ -131,5 +134,18 @@ describe('The grass in the accounts', () => {
     expect(bare(grown, SHORE_WAYS, { x: -48, z: -22 }, { x: -16, z: 26 }, built)).toEqual([]);
     // None on the sand.
     expect(grown.filter((p) => p.x > -15)).toEqual([]);
+  }, 60_000);
+  /** The cove is thick with grass to walk in; the boats put out from a bare one. */
+  it('grows on the shore the boats put out from, and goes with it', async () => {
+    const { scene, grown } = await plants(StormRegion);
+    const built = (p: { x: number; z: number }) =>
+      p.z < departureEdge(p.x) + 1.6 ||
+      Math.hypot(p.x + 13.5, p.z - 11) < 2.4 ||
+      Math.hypot(p.x - 17, p.z) < 4;
+    expect(bare(grown, WAYS, { x: -32, z: 0 }, { x: 24, z: 40 }, built)).toEqual([]);
+    expect(grown.filter((p) => p.z < departureEdge(p.x) + 1)).toEqual([]);
+    const shore = scene.getTransformNodeByName('departure-shore')!;
+    for (const mesh of scene.meshes.filter((m) => m.name.startsWith('ground-cover-')))
+      expect(mesh.parent, mesh.name).toBe(shore);
   }, 60_000);
 });

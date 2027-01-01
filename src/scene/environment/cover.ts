@@ -1,5 +1,6 @@
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import '@babylonjs/core/Meshes/thinInstanceMesh';
@@ -20,6 +21,8 @@ export interface CoverOptions {
   seed?: number;
   /** Relative density; 1 is a lush field. */
   density?: number;
+  /** What the plants stand on, where the ground itself moves. */
+  parent?: TransformNode;
 }
 const WEIGHTS: Record<(typeof GROUND_COVER)[number], number> = {
   grass_tuft: 1,
@@ -196,9 +199,11 @@ export class GroundCover {
       const mesh = scatter(this.library, id, 'ground-cover', matrices);
       if (!mesh) continue;
       this.meshes.push(mesh);
+      if (this.options.parent) mesh.parent = this.options.parent;
       if (!EXAMINED.has(id)) continue;
       const { box, middles } = clickboxes(mesh, id, matrices);
       this.boxes.push(box);
+      if (this.options.parent) box.parent = this.options.parent;
       this.plants.set(id, middles);
     }
   }

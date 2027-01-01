@@ -522,6 +522,7 @@ export class StormRegion implements RegionView {
   applySettings(s: Settings): void {
     this.reduced = s.reducedMotion;
     this.low = s.quality === 'low';
+    this.shore.grow(this.low ? 'low' : 'high');
     this.stage.applySettings(s);
     this.compose();
   }
