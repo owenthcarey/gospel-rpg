@@ -1338,7 +1338,9 @@ kbd {
   text-wrap: balance;
 }
 /* A button's label or a heading that wraps breaks evenly, "Hear the words" above "spoken to
-   him", rather than leaving "him" alone beneath a full line. */
+   him", rather than leaving "him" alone beneath a full line. So does the small line over one: half
+   the stories on a phone left a last word such as "POUCH" to itself. */
+#ui .eyebrow,
 #ui button,
 #ui h1,
 #ui h2,

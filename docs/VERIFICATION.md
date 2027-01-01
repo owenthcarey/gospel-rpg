@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story’s small line breaks evenly · 2026-12-31
+
+**Before:** In the journal’s Stories on a phone 390px wide, the small line over a story’s name took two lines for eight of the sixteen, with a last word such as “POUCH” alone on the second.
+
+**After:** Such a line breaks evenly, as headings and buttons do.
+
+**Seen:** In Chromium’s phone emulation at 320, 360, 390 and 430px wide, on Your journey and Stories: no optional story’s second line is shorter than three quarters of its first but “Optional · Walk with Amos” at 320px. At 430px none wraps.
+
+**Test:** `pixel-grid.spec.ts`, “the small line over a story’s name breaks evenly”, on both projects; both fail on the old styles.
+
 ## A scene steps away for the satchel too · 2026-12-31
 
 **Before:** In the classic frame a scene’s page steps away whole when Emotes or Music opens in its corner. For the satchel, in the same corner, it stayed: half of it showed beside the satchel, out of use until the satchel was closed. And a route kept for later said “Your destination is in this region.”, with “region.” alone on a second line.

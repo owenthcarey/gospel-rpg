@@ -363,6 +363,31 @@ test('notices are drawn on whole pixels and wrap evenly', async ({ page, isMobil
     .toBeLessThan(0.1);
 });
 
+/** On a phone half the stories' small lines left their last word alone: "FIND RUTH'S SEWING / POUCH". */
+test('the small line over a story’s name breaks evenly', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').first().click();
+  await page.getByRole('button', { name: 'Stories', exact: true }).click();
+  const small = page.locator('.story-register .eyebrow');
+  await expect(small.first()).toBeVisible();
+  const broken = await small.evaluateAll((nodes) =>
+    nodes.flatMap((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lines = new Map<number, number>();
+      for (const { top, width } of range.getClientRects())
+        lines.set(Math.round(top), (lines.get(Math.round(top)) ?? 0) + width);
+      const [first, last] = [...lines.values()];
+      return last === undefined ? [] : [{ text: node.textContent, share: last / first! }];
+    }),
+  );
+  expect(broken.length).toBeGreaterThan(3);
+  expect(broken.filter(({ share }) => share < 0.7)).toEqual([]);
+});
+
 /**
  * The world's prompt is told several times a second to stay hidden behind an open window. Each
  * telling was taken for a change, and every line in the window was measured and set again.
