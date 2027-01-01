@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The route’s bar keeps to one line on a short screen · 2026-12-31
+
+**Before:** An earlier change on this branch evened the lines of the saved route’s bar with `text-wrap: balance`, which also undid the rule that keeps it to one line on a short screen. At 844×390 it grew from 68 to 83px, squeezed the list above it by four, and left “More below ↓” up with nothing below.
+
+**After:** Only the style of wrapping is set there, and the bar is 68px again.
+
+**Seen:** In Chromium at 844×390, with the list and the bar measured before and after.
+
+**Test:** `nearby-actions.spec.ts`, the test that “More below” goes when the notice that raised it does. It failed in a production run on the earlier change, and passes now.
+
 ## A saved route’s dot ends its line · 2026-12-31
 
 **Before:** On a touch tablet 1024px wide the saved route’s bar broke as “The scoop rack” over “· It is close by.”, the second line starting with the dot. Windows, notices and the chatbox already kept the dot at the end of the first line.

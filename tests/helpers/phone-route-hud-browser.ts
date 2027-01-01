@@ -243,7 +243,7 @@ export async function phoneRouteHud(
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10000 });
   const original = await geometry(page);
   const plan = routePlan(before)!;
-  const fullText = plan.title + ' · ' + plan.message;
+  const fullText = plan.title + '\u00a0· ' + plan.message;
   await expect(page.locator('.travel-guidance')).toHaveText(fullText);
   const resume = page.locator('#travel-status [data-action="route-resume"]');
   if (available) await expect(resume).toBeEnabled();

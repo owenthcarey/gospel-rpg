@@ -1352,9 +1352,12 @@ kbd {
 #ui .toast-text,
 #ui .settings-note,
 #ui .setting-row small,
-#ui #travel-status > span,
 #ui .control-hints > span {
   text-wrap: balance;
+}
+/* The style alone: `text-wrap` would also let the line wrap where a short screen keeps it to one. */
+#ui #travel-status > span {
+  text-wrap-style: balance;
 }
 /* A line nudged onto the pixel grid (crisp.ts) passes none of its nudge to the blocks inside. */
 [data-pixel-indent] > * {
