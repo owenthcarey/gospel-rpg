@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The floor behind Hannah’s worktable can be walked · 2027-01-01
+
+**Before:** Six cells of the bakehouse’s floor, between the worktable and the far wall, were open ground that could not be got to. The table’s solid closed the row behind it by 2 cm, and a click there was refused.
+
+**After:** The solid stands 5 cm nearer the table’s own bench, which shuts that side already. The table is drawn where it was, and the floor behind it is joined to the room at both ends.
+
+**Seen:** Every other place, the shore and the lake, in 47 saved journeys: none had ground cut off.
+
+**Test:** `open-floor.test.ts` looks for cut-off ground in all of them.
+
 ## A refused walk no longer sends everyone to the village · 2027-01-01
 
 **Before:** A click on the radar too far past the edge of a place is refused, and the notice said “Try the village paths” in the bakehouse, on the road and at the sheltered cove alike. A start that failed for an unforeseen reason said “The village could not be loaded”, wherever the journey stood.

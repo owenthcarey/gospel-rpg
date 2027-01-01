@@ -283,7 +283,9 @@ export const bakehouseLayout: ExplorationLayout = {
   obstacles: [
     ...roomObstacles,
     wall(-3, 4.7, 2.4, 1.5),
-    wall(0, 2, 2.2, 1.2),
+    // The worktable, solid 5 cm nearer its bench than it is drawn: on its middle it shut the floor
+    // between it and the far wall off from the room by 2 cm.
+    wall(0, 1.95, 2.2, 1.2),
     wall(4.7, 1, 0.6, 2),
     wall(-4.7, 0, 0.6, 2),
   ],
