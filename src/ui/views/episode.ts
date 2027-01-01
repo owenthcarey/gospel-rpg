@@ -18,6 +18,8 @@ import { escapeHtml as esc, icon } from '../icons';
 import {
   finishedStory,
   followButton,
+  questKind,
+  questSource,
   statusPill,
   trackButton,
   transcriptButton,
@@ -63,7 +65,7 @@ export function questView(state: GameState): string {
     '<div class="quest-eyebrow"><span class="quest-diamond">' +
       icon('star') +
       '</span><span>' +
-      (village ? 'VILLAGE STORY' : 'CHAPTER I') +
+      questKind(village ? 'village' : 'main') +
       '</span><span class="quest-count">' +
       (done ? 'COMPLETE' : count + ' / ' + rows.length) +
       '</span></div>',
@@ -95,11 +97,10 @@ export function questView(state: GameState): string {
         icon('arrow') +
         '</button>',
     '<div class="quest-details"><div class="quest-reference">' +
-      (village
-        ? 'An optional story · Your own pace'
-        : state.quest === 'complete'
-          ? 'PRELUDE COMPLETE · Luke 5:1–11'
-          : 'Inspired by Luke 5:1–11') +
+      // The first errand is the game's own, before the account it leads to.
+      (!village && state.quest !== 'complete'
+        ? 'Inspired by Luke 5:1–11'
+        : questSource(village ? 'village' : 'main')) +
       '</div>',
     (finished?.more ||
       '<button class="village-shortcut" data-action="track-story" data-value="' +

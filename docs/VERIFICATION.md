@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Ezra’s morning wears the other stories’ card · 2027-01-01
+
+**Before:** Ezra’s was the one optional story whose quest card was headed “VILLAGE STORY” and closed with “An optional story · Your own pace”; the rest say “OPTIONAL STORY” and “Optional · Original traveler story”. Chapter I closed with “PRELUDE COMPLETE · Luke 5:1–11” where later chapters name their account and the World English Bible.
+
+**After:** Every card takes both lines from the same place. The first errand, which comes before its account, still says “Inspired by Luke 5:1–11”.
+
+**Test:** `story-way-on.test.ts`, “closes and heads every optional story’s quest card alike, Ezra’s morning too”, which fails on the old code.
+
 ## One way on from every story’s page · 2027-01-01
 
 **Before:** The journal’s overview offers “Follow the path” for a story, which tracks it and sets off. On a story’s own page that step was called “Go to the next stop” in the first chapter, “Meet Ezra”, “Find the next memory” or “Return to Ezra” in the village, and “Find the next stop” at the landing, the spring and the resting place, and none of these tracked the story. The pages of the lanes, the road and the lake offered no way on at all. A finished story of the lanes said only “Your choices are remembered.”, and three pages were headed in words of their own (“VILLAGE STORY · OPTIONAL”, “ORIGINAL SHORE ADVENTURE”, “ORIGINAL CLOSING INTERLUDE”).

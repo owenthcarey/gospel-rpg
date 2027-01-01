@@ -4,6 +4,19 @@ import type { StoryTrack } from '../../game/campaign/types';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
 
+/** What the quest card calls a story above its title: its chapter, or an optional story. */
+export function questKind(id: StoryTrack): string {
+  const chapter = chapters[id];
+  return chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase();
+}
+/** Where a quest card's story comes from, closing its opened steps. */
+export function questSource(id: StoryTrack): string {
+  const { source } = chapters[id];
+  return source
+    ? `${esc(source.title)} · World English Bible`
+    : 'Optional · Original traveler story';
+}
+
 /** A story's track button, raised as pressed on the story the card follows. */
 export function trackButton(s: GameState, id: StoryTrack): string {
   const label = trackLabel(s, id);

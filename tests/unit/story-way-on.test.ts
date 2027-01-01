@@ -1,12 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { chapters, storyStatus } from '../../src/content/campaign/chapters';
+import { chapters, storyStatus, trackedChapter } from '../../src/content/campaign/chapters';
 import { suggestStory } from '../../src/content/exploration/suggestions';
 import type { StoryTrack } from '../../src/game/campaign/types';
 import type { GameState } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
 import { campaignSummary } from '../../src/ui/views/campaign';
-import { episodeSummary } from '../../src/ui/views/episode';
+import { episodeSummary, questView } from '../../src/ui/views/episode';
 import { galileeSummary } from '../../src/ui/views/galilee';
 import { harborSummary } from '../../src/ui/views/harbor';
 import { lakeSummary } from '../../src/ui/views/lake';
@@ -47,4 +47,20 @@ it('heads each story’s page with the words its card in the list wears', () => 
   const [, state] = journeys.find(([name]) => name === 'v9-crossing-evidence.json')!;
   for (const id of ['harbor', 'spring', 'nain', 'crossing', 'roof'] as const)
     expect(pages[id]!(state), id).toContain(`class="eyebrow">${chapters[id].label}<`);
+});
+it('closes and heads every optional story’s quest card alike, Ezra’s morning too', () => {
+  const cards = new Map<StoryTrack, string>();
+  for (const [, state] of journeys)
+    for (const id of Object.keys(chapters) as StoryTrack[]) {
+      const tracking = { ...state, tracking: id };
+      if (trackedChapter(tracking).id === id) cards.set(id, questView(tracking));
+    }
+  expect(cards.size).toBe(Object.keys(chapters).length);
+  for (const [id, card] of cards) {
+    const { optional, label, source } = chapters[id];
+    expect(card, id).toContain(optional ? 'OPTIONAL STORY' : label.split(' · ')[0]!.toUpperCase());
+    expect(card, id).toContain(
+      source ? `${source.title} · World English Bible` : 'Optional · Original traveler story',
+    );
+  }
 });
