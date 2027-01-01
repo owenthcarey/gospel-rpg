@@ -35,7 +35,7 @@ import {
 } from './views/connection';
 import { stormControls, stormTranscript, stormSummary, lakeSummary } from './views/lake';
 import { galileeSummary } from './views/galilee';
-import { storyStatus, titleChapter, trackedChapter } from '../content/campaign/chapters';
+import { chapters, storyStatus, titleChapter, trackedChapter } from '../content/campaign/chapters';
 import { nainControls, nainTranscript, nainSummary, roadSummary } from './views/road';
 import { journeyMap } from './views/journey';
 import { accountFor } from '../game/presentation';
@@ -76,7 +76,7 @@ import {
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
-import { lockedStory, statusPill, trackButton } from './views/story-parts';
+import { followButton, lockedStory, statusPill, trackButton } from './views/story-parts';
 import {
   arrangeLabels,
   measureLabels,
@@ -98,13 +98,7 @@ import {
   type JournalCategory,
   type JournalFilter,
 } from './views/journal';
-import {
-  discoveryOrder,
-  objective,
-  markedTarget,
-  villageObjective,
-  villageTarget,
-} from '../game/quest';
+import { discoveryOrder, objective, markedTarget, villageObjective } from '../game/quest';
 import type { GameState, Point, Settings } from '../game/types';
 import type { SlotSummary } from '../persistence/saves';
 import type { Kept } from '../persistence/offline';
@@ -3303,8 +3297,7 @@ export class Interface {
   }
   private villageSummary(state: GameState): string {
     const complete = state.villageStory === 'complete';
-    const target = villageTarget(state);
-    return `<section class="village-summary" aria-label="Optional village story"><div class="village-summary-heading"><span class="chapter-icon">${icon('leaf')}</span><div><span class="eyebrow">VILLAGE STORY · OPTIONAL</span><h3>An ordinary morning</h3></div>${statusPill(storyStatus(state, 'village'), complete ? 'Complete' : `${state.discoveries.length} / 3`)}</div><p>${esc(villageObjective(state))}</p><div class="discovery-cards">${discoveryOrder.map((id) => `<button class="discovery-card ${state.discoveries.includes(id) ? 'remembered' : ''}" data-action="travel" data-value="${id}">${icon(state.discoveries.includes(id) ? 'check' : id === 'olive' ? 'leaf' : 'pin')}<span>${esc(allInteractables.find((p) => p.id === id)!.name)}<small>${state.discoveries.includes(id) ? 'Remembered' : 'A memory to find'}</small></span></button>`).join('')}</div>${complete ? '<p class="village-complete">You have a place among neighbors.</p>' : ''}<div class="story-actions">${trackButton(state, 'village')}${complete ? '' : `<button class="secondary-button" data-action="travel" data-value="${target}">${icon('compass')} ${state.villageStory === 'not-started' ? 'Meet Ezra' : target === 'ezra' ? 'Return to Ezra' : 'Find the next memory'} ${icon('arrow')}</button>`}</div></section>`;
+    return `<section class="village-summary" aria-label="Optional village story"><div class="village-summary-heading"><span class="chapter-icon">${icon('leaf')}</span><div><span class="eyebrow">${esc(chapters.village.label)}</span><h3>An ordinary morning</h3></div>${statusPill(storyStatus(state, 'village'), complete ? 'Complete' : `${state.discoveries.length} / 3`)}</div><p>${esc(villageObjective(state))}</p><div class="discovery-cards">${discoveryOrder.map((id) => `<button class="discovery-card ${state.discoveries.includes(id) ? 'remembered' : ''}" data-action="travel" data-value="${id}">${icon(state.discoveries.includes(id) ? 'check' : id === 'olive' ? 'leaf' : 'pin')}<span>${esc(allInteractables.find((p) => p.id === id)!.name)}<small>${state.discoveries.includes(id) ? 'Remembered' : 'A memory to find'}</small></span></button>`).join('')}</div>${complete ? '<p class="village-complete">You have a place among neighbors.</p>' : ''}<div class="story-actions">${trackButton(state, 'village')}${followButton(state, 'village')}</div></section>`;
   }
   journal(
     state: GameState,

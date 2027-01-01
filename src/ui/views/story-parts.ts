@@ -1,4 +1,5 @@
 import { chapterAhead, chapters, storyStatus, trackLabel } from '../../content/campaign/chapters';
+import { suggestStory } from '../../content/exploration/suggestions';
 import type { StoryTrack } from '../../game/campaign/types';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
@@ -9,6 +10,17 @@ export function trackButton(s: GameState, id: StoryTrack): string {
   if (!label) return '';
   const tracked = label !== 'Track this story' && label !== 'Track main story';
   return `<button class="secondary-button${tracked ? ' is-tracked' : ''}" data-action="track-story" data-value="${id}">${esc(label)}</button>`;
+}
+
+/**
+ * The way on from a story's own page, as the journal's overview offers it: the story is tracked
+ * and the traveler sets off. Nothing for a finished story, or while its clues are still sought.
+ */
+export function followButton(s: GameState, id: StoryTrack): string {
+  const next = suggestStory(s, id);
+  return next?.available && next.destination
+    ? `<button class="secondary-button" data-action="follow-story" data-value="${id}">Follow the path</button>`
+    : '';
 }
 
 /** A chapter's transcript, offered the same way under each chapter's card. */

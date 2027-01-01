@@ -10,9 +10,9 @@ import {
   traceHarbor,
 } from '../../game/harbor/arrangement';
 import { harborGoal } from '../../game/harbor/objectives';
-import { storyStatus } from '../../content/campaign/chapters';
+import { chapters, storyStatus } from '../../content/campaign/chapters';
 import { escapeHtml as esc } from '../icons';
-import { statusPill, trackButton } from './story-parts';
+import { followButton, statusPill, trackButton } from './story-parts';
 import { storySteps } from './steps';
 import { ownWords } from '../speech';
 import type { JournalFilter } from './journal';
@@ -98,5 +98,5 @@ export function harborContext(
 export function harborSummary(s: GameState, filter: JournalFilter): string {
   if (filter !== 'all' && filter !== 'harbor') return '';
   const goal = harborGoal({ ...s, tracking: 'harbor' })!;
-  return `<section class="campaign-stories harbor-summary" aria-label="Working landing story"><article><p class="eyebrow">OPTIONAL · ORIGINAL SHORE ADVENTURE</p><h3>${goal.title}</h3>${statusPill(storyStatus(s, 'harbor'))}<p>${esc(goal.text)}</p>${storySteps(goal)}${trackButton(s, 'harbor')}${button(goal.done ? 'Visit Eliab again' : 'Find the next stop', 'travel', goal.target)}${s.harbor.stage !== 'not-started' ? harborPlan(s) : ''}</article></section>`;
+  return `<section class="campaign-stories harbor-summary" aria-label="Working landing story"><article><p class="eyebrow">${esc(chapters.harbor.label)}</p><h3>${goal.title}</h3>${statusPill(storyStatus(s, 'harbor'))}<p>${esc(goal.text)}</p>${storySteps(goal)}${trackButton(s, 'harbor')}${goal.done ? button('Visit Eliab again', 'travel', goal.target) : followButton(s, 'harbor')}${s.harbor.stage !== 'not-started' ? harborPlan(s) : ''}</article></section>`;
 }

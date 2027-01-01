@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## One way on from every story’s page · 2027-01-01
+
+**Before:** The journal’s overview offers “Follow the path” for a story, which tracks it and sets off. On a story’s own page that step was called “Go to the next stop” in the first chapter, “Meet Ezra”, “Find the next memory” or “Return to Ezra” in the village, and “Find the next stop” at the landing, the spring and the resting place, and none of these tracked the story. The pages of the lanes, the road and the lake offered no way on at all. A finished story of the lanes said only “Your choices are remembered.”, and three pages were headed in words of their own (“VILLAGE STORY · OPTIONAL”, “ORIGINAL SHORE ADVENTURE”, “ORIGINAL CLOSING INTERLUDE”).
+
+**After:** Every unfinished story’s page offers “Follow the path”, which does what the overview’s does. Finished stories of the lanes say how things stand now, as the others do, and every page wears the heading the story list gives it.
+
+**Seen:** Nine story pages in a browser, before and after.
+
+**Test:** `story-way-on.test.ts` reads the pages of fourteen stories in every saved journey and fails on the old code; `journey.spec.ts` walks Ezra’s morning by its page’s own way on.
+
 ## A locked story says which story it is · 2027-01-01
 
 **Before:** Every story can be opened in the journal before its time. Seven of the thirteen that wait for another showed a single small line, “Chapter II opens after your reflection in Into the deep.” or “Across the lake opens after your reflection at Nain.”, with nothing to say which story had been opened. The other six showed a card, worded in three ways.

@@ -281,7 +281,7 @@ test('Ezra remembers earlier discoveries and the village story survives a reload
     await page.getByRole('button', { name: 'Stories', exact: true }).click();
     await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('village');
     await expect(page.locator('.village-summary')).toContainText('An ordinary morning');
-    await page.getByRole('button', { name: /Find the next memory/ }).click();
+    await page.locator('.village-summary [data-action="follow-story"]').click();
     await expect(page.locator('.dialogue-box')).toBeVisible();
     await choice(page, 'Remember this');
     await page.locator('.toolbar [data-action="journal"]').click();
@@ -297,13 +297,14 @@ test('Ezra remembers earlier discoveries and the village story survives a reload
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('village');
-  await page.getByRole('button', { name: 'Return to Ezra', exact: true }).click();
+  await page.locator('.village-summary [data-action="follow-story"]').click();
   await expect(page.locator('.dialogue-box')).toBeVisible();
   await choice(page, 'The quiet beneath the olives');
   await choice(page, 'Sit with Ezra');
   await choice(page, 'Remember this morning');
   await expect(page.locator('#toast')).toContainText('An ordinary morning complete');
-  await expect(page.locator('#quest-card')).toContainText('0 / 5');
+  // The journal's way on follows the story it leads along, so the card closes with that story.
+  await expect(page.locator('#quest-card')).toContainText('An ordinary morning');
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('village');

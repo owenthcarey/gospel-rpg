@@ -15,7 +15,13 @@ import { SCENE_IDS } from '../../game/episode/types';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
-import { finishedStory, statusPill, trackButton, transcriptButton } from './story-parts';
+import {
+  finishedStory,
+  followButton,
+  statusPill,
+  trackButton,
+  transcriptButton,
+} from './story-parts';
 import { trackedChapter } from '../../content/campaign/chapters';
 import { keepWhole } from '../references';
 
@@ -167,13 +173,7 @@ export function episodeSummary(state: GameState): string {
       : '') +
     '<div class="story-actions">' +
     trackButton(state, 'main') +
-    (state.region === 'capernaum' && e.stage !== 'complete'
-      ? '<button class="secondary-button" data-action="travel" data-value="' +
-        mainTarget(state) +
-        '">Go to the next stop ' +
-        icon('arrow') +
-        '</button>'
-      : '') +
+    followButton(state, 'main') +
     transcriptButton('Into the deep', 'lake') +
     '</div></section>'
   );

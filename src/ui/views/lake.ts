@@ -28,7 +28,7 @@ import type { JournalFilter } from './journal';
 import { storySteps } from './steps';
 import { ownWords } from '../speech';
 import { escapeHtml as esc, icon } from '../icons';
-import { statusPill, trackButton, transcriptButton } from './story-parts';
+import { followButton, statusPill, trackButton, transcriptButton } from './story-parts';
 
 /** The steering keys as this keyboard prints them: WASD on an English one. */
 const steeringKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join('');
@@ -62,7 +62,7 @@ export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string
     .filter((id) => filter === 'all' || filter === id)
     .map(
       (id) =>
-        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3>${statusPill(storyStatus(s, id))}<p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${storySteps(lakeGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`,
+        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3>${statusPill(storyStatus(s, id))}<p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${storySteps(lakeGoal({ ...s, tracking: id })!)}${trackButton(s, id)}${followButton(s, id)}</article>`,
     )
     .join(
       '',

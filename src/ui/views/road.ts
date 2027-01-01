@@ -30,7 +30,7 @@ import { gospelControls } from './gospel';
 import { storySteps } from './steps';
 import { ownWords } from '../speech';
 import { escapeHtml as esc, icon } from '../icons';
-import { statusPill, trackButton, transcriptButton } from './story-parts';
+import { followButton, statusPill, trackButton, transcriptButton } from './story-parts';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
 
@@ -62,7 +62,7 @@ export function roadSummary(s: GameState, filter: JournalFilter): string {
     .filter((id) => filter === 'all' || filter === id)
     .map((id) => {
       const ch = chapters[id];
-      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3>${statusPill(storyStatus(s, id))}<p>${esc(roadGoal({ ...s, tracking: id })!.text)}</p>${storySteps(roadGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`;
+      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3>${statusPill(storyStatus(s, id))}<p>${esc(roadGoal({ ...s, tracking: id })!.text)}</p>${storySteps(roadGoal({ ...s, tracking: id })!)}${trackButton(s, id)}${followButton(s, id)}</article>`;
     })
     .join(
       '',
