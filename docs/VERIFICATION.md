@@ -424,7 +424,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** With Reading size at Large, the journal’s people and places and the journey chart’s grew, but the list beside a local map stayed at 12px under a line of 18px.
 
-**After:** Its names and notes are 18px too. The maps’ keys stay small captions, as the chart’s is.
+**After:** Its names and notes are 18px too. The maps’ keys stay small captions, as the chart’s is. On a phone under 480px wide the list stands in one column at that size, rather than two with a word or two to a line.
 
 **Seen:** The shore’s and the road’s maps at 1440×900, 1280×800, 1280×720, 1366×641 and 1920×1080 in Chromium, and at 320×568, 390×844, 844×390 and 820×1180 in its phone emulation. No entry runs off the side, and the desktop window itself still does not scroll.
 

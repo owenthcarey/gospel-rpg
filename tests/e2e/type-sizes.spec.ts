@@ -461,6 +461,7 @@ test('large reading reaches notices and the notes beside the saved journeys', as
 
 test('large reading reaches an empty satchel, both maps’ places and the journey map’s note', async ({
   page,
+  isMobile,
 }) => {
   await open(page, 'v10-way-home-complete');
   await page.locator('.toolbar [data-action="settings"]').click();
@@ -471,6 +472,15 @@ test('large reading reaches an empty satchel, both maps’ places and the journe
   // The list beside the local map alone stayed small under a line that had grown.
   await expect(page.locator('.map-destinations')).toBeVisible();
   expect.soft(await sizes(page, '.map-destinations button :is(span, small)')).toEqual(['18px']);
+  // On a phone two columns of them ran one or two words to a line.
+  if (isMobile)
+    expect
+      .soft(
+        await page
+          .locator('.map-destinations button')
+          .evaluateAll((nodes) => new Set(nodes.map((n) => (n as HTMLElement).offsetLeft)).size),
+      )
+      .toBe(1);
   await page.locator('#overlay [data-action="journey-map"]').click();
   await expect(page.locator('.journey-atlas-surface > .content-note')).toBeVisible();
   expect.soft(await sizes(page, '.journey-destination h3')).toEqual(['18px']);

@@ -4686,6 +4686,12 @@
     margin-top: 1px;
   }
 }
+/* Half so narrow a page set large words one or two to a line: each entry takes the whole of it. */
+@media (max-width: 479px) {
+  :root[data-text-size='large'] #ui .map-destinations {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   /* The note under a summary's lead, where to read on and where the traveler waits, is set in the
      panel's small print, which the pixel face draws crisply, rather than a blurred 16 px. */
