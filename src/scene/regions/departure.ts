@@ -2,6 +2,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { Scene } from '@babylonjs/core/scene';
 import type { ActorAsset, AssetId } from '../../content/assets';
+import { REEDS_OUT, bankReach } from '../../content/lake/coast';
 import type { Point } from '../../game/types';
 import { Actor } from '../actors/actor';
 import type { AssetLibrary } from '../assets';
@@ -23,6 +24,7 @@ export const DEPARTURE_ASSETS: readonly AssetId[] = [
 ];
 interface Standing extends Point {
   asset: AssetId;
+  y?: number;
   rotation?: number;
   scale?: number;
 }
@@ -32,6 +34,17 @@ const DEPTH = 45,
 /** The water's edge, bending in and out along the shore as the cove's does. */
 export const departureEdge = (x: number): number =>
   Math.sin(x * 0.21 + 0.6) * 0.9 + Math.sin(x * 0.083) * 1.3;
+/** The lake's level under its boats and along this shore. */
+export const WATER_LEVEL = -0.2;
+/** A bed of reeds in the shallows, its mud half under water, lying along the shore there. */
+const reedsAt = (x: number, scale = 1): Standing => ({
+  asset: 'reed_bank',
+  x,
+  z: departureEdge(x) - bankReach(WATER_LEVEL) - REEDS_OUT,
+  y: WATER_LEVEL - 0.03,
+  rotation: -Math.atan(departureEdge(x + 0.5) - departureEdge(x - 0.5)),
+  scale,
+});
 /** The cove's shelter, its driftwood fire, fish rack and trees. */
 const COVE: readonly Standing[] = [
   { asset: 'farm_shelter', x: -13.5, z: 11 },
@@ -39,8 +52,8 @@ const COVE: readonly Standing[] = [
   { asset: 'campfire', x: -8.6, z: 8.6, rotation: 2.2 },
   { asset: 'fish_rack', x: -15.5, z: 4.2, rotation: 0.05 },
   { asset: 'amphora', x: -13.6, z: 3.6, scale: 0.9 },
-  { asset: 'reed_bank', x: -19, z: 0.2 },
-  { asset: 'reed_bank', x: 6.5, z: 1.4, scale: 0.9 },
+  reedsAt(-19),
+  reedsAt(6.5, 0.9),
   { asset: 'olive', x: -18.5, z: 8, scale: 1.4 },
   { asset: 'olive', x: -3.5, z: 13.5, scale: 1.15 },
   { asset: 'olive', x: 5, z: 9, scale: 1.25 },
@@ -108,7 +121,7 @@ export class DepartureShore {
     for (const p of COVE) {
       const { root } = library.instantiate(p.asset, 'departure:' + p.asset);
       root.parent = this.root;
-      root.position.set(p.x, ['rock', 'cove_headland'].includes(p.asset) ? -0.1 : 0, p.z);
+      root.position.set(p.x, p.y ?? (['rock', 'cove_headland'].includes(p.asset) ? -0.1 : 0), p.z);
       root.rotation.y = p.rotation ?? 0;
       root.scaling.setAll(p.scale ?? 1);
     }

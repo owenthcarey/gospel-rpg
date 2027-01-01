@@ -127,6 +127,35 @@ export const ROAD_LAKE = {
   ] as readonly LandBox[],
   blend: 6,
 };
+/** The fall of a village's bank from its shore: metres out from it, and the height there. */
+export const BANK_FALL = [
+  [-0.06, -0.008],
+  [0.25, -0.06],
+  [0.7, -0.16],
+  [1.4, -0.3],
+] as const;
+/**
+ * How far past the shore a bank runs before water at `level` covers it: there its foam belongs.
+ * Measured from the shore itself, the foam lay hidden under the sand.
+ */
+export function bankReach(level: number): number {
+  for (const [i, [x, y]] of BANK_FALL.entries()) {
+    const next = BANK_FALL[i + 1];
+    if (next && level <= y && level >= next[1])
+      return x + ((next[0] - x) * (y - level)) / (y - next[1]);
+  }
+  throw new RangeError(`No bank meets water at ${level}`);
+}
+/** Metres out from the water's edge that reeds have their middle: in the shallows. */
+export const REEDS_OUT = 0.35;
+/** Where reeds stand off a bank in water at `level`: metres out from the shore, and their root. */
+export function bankReeds(level: number): { out: number; root: number } {
+  const out = bankReach(level) + REEDS_OUT;
+  const i = BANK_FALL.findIndex(([x]) => x >= out);
+  const [far, low] = BANK_FALL[i]!,
+    [near, high] = BANK_FALL[i - 1]!;
+  return { out, root: high + ((low - high) * (out - near)) / (far - near) };
+}
 /** How far from the middle a region's own floor reaches, in cells a metre across. */
 export const FLOOR_REACH = 50;
 interface FarShore extends Point {

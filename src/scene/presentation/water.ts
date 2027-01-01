@@ -52,6 +52,7 @@ uniform float landCount;
 uniform vec2 wobble;
 uniform float coast;
 uniform float blend;
+uniform float behind;
 uniform vec4 ripples[${MAX_RIPPLES}];
 uniform float rippleCount;
 varying vec3 vWater;
@@ -69,6 +70,8 @@ float shoreDistance(vec2 p) {
     float h = blend > 0.0 ? max(blend - abs(d - box), 0.0) / blend : 0.0;
     d = min(d, box) - h * h * blend * 0.25;
   }
+  // The shore a boat leaves, to the north and drawing away: departureEdge() in regions/departure.
+  d = min(d, behind + sin(p.x * 0.21 + 0.6) * 0.9 + sin(p.x * 0.083) * 1.3 - p.y);
   // Matches coastMargin() in presentation/ground: visual shores only ever grow past the walkable box.
   float margin = 1.2 + 0.8 * sin(p.x * 0.35 + sin(p.y * 0.21) * 2.0) + 0.45 * sin(p.y * 0.47 + p.x * 0.13);
   return d - coast * margin;
@@ -238,6 +241,7 @@ export class WaterPresentation {
           'wobble',
           'coast',
           'blend',
+          'behind',
           'ripples',
           'rippleCount',
         ],
@@ -261,6 +265,7 @@ export class WaterPresentation {
     );
     this.material.setFloat('coast', options.coast ?? 0);
     this.material.setFloat('blend', options.blend ?? 0);
+    this.setBehind(Infinity);
     this.setRipples([]);
     this.material.setFloat('lowDetail', 0);
     this.stormy = options.storm ?? false;
@@ -303,6 +308,10 @@ export class WaterPresentation {
     m.setColor3('strokeColor', Color3.Lerp(shallow, glow.color, Math.min(1, glow.amount * 1.5)));
     m.setFloat('strokeStrength', 0.22 + 0.34 * Math.min(1, glow.amount * 1.75));
     m.setColor3('foamColor', lit('#d4e0cd', '#b9c9ca'));
+  }
+  /** Where the shore a boat has left lies, by its water's edge; the water has none until told. */
+  setBehind(z: number): void {
+    this.material.setFloat('behind', Math.min(z, 1000));
   }
   /** Cosmetic rings, for example around a moving hull. Never affects navigation. */
   setRipples(ripples: readonly Ripple[]): void {

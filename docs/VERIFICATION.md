@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every shore has its lapping edge, and reeds stand in the shallows · 2027-01-01
+
+**Before:** The landings’ water laps the sand along a pale line, but Capernaum’s own did not, nor the shore in Luke 5’s account: the shallows and foam were measured from the shore, and the bank goes under 0.8 m farther out, so the line lay hidden under the sand. The shore the boats leave in Mark 4’s account had no shallows at all: deep water met the beach. Along all three the reeds stood on dry sand.
+
+**After:** The shallows and foam begin where each bank goes under, and in Mark 4’s account they fall back with the shore. The reeds stand 0.35 m out from the water’s edge, rooted under it, as at the landings.
+
+**Seen:** Capernaum’s shore from two places close to; the last scene of Luke 5’s account; and the evening, the other boats, the storm and the calm of Mark 4’s, all at the highest quality.
+
+**Test:** `capernaum-beach.test.ts` measures where the built bank meets the water against where the foam begins, and where the reeds stand; `departure-shore.test.ts` follows the shallows as the shore falls back.
+
 ## The lake below the road has a shore like its others · 2027-01-01
 
 **Before:** East of the Galilean road the grass ran straight into the lake. The ground fell by a contour of its own while the water followed two straight edges, up to a metre and a half apart, so the pale band at the water’s edge thinned out and vanished along most of it; flowers and tufts of grass grew in the shallows. Fifty metres out from every landing and from the road the fine floor ended, and the lake took wedges out of the coarse hills past it.

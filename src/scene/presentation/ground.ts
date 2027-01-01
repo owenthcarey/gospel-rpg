@@ -6,7 +6,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../../game/types';
 import { noise } from '../../game/presence';
-import { coastDistance, SHORE_SHELF } from '../../content/lake/coast';
+import { BANK_FALL, coastDistance, SHORE_SHELF } from '../../content/lake/coast';
 import type { PathSegment } from '../../content/ways';
 
 export interface GroundReserve {
@@ -95,12 +95,8 @@ export function shorelineBank(
   for (let i = 0; i <= count; i++) {
     const z = from + ((to - from) * i) / count;
     for (let j = 0; j < 4; j++) {
-      const offset = [-0.06, 0.25, 0.7, 1.4][j]!;
-      positions.push(
-        edge(z) + offset + (j > 0 ? (noise(i, j) - 0.5) * 0.16 : 0),
-        [-0.008, -0.06, -0.16, -0.3][j]!,
-        z,
-      );
+      const [offset, fall] = BANK_FALL[j]!;
+      positions.push(edge(z) + offset + (j > 0 ? (noise(i, j) - 0.5) * 0.16 : 0), fall, z);
       const c = palette[j]!;
       colors.push(c.r, c.g, c.b, 1);
       if (i < count && j < 3) {

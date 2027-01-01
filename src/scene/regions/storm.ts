@@ -22,7 +22,8 @@ import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import { pullOar } from '../presentation/attachments';
-import { DEPARTURE_ASSETS, DepartureShore, departureEdge } from './departure';
+import { bankReach } from '../../content/lake/coast';
+import { DEPARTURE_ASSETS, DepartureShore, WATER_LEVEL, departureEdge } from './departure';
 import { Wake } from '../environment/wake';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
@@ -75,7 +76,6 @@ const GLANCE = 0.9;
  */
 const SHORE_LIES: Partial<Record<StormScene, number>> = { evening: 13, boats: 24.5 };
 const FAR_OFF = 36;
-const WATER_LEVEL = -0.2;
 /** Seconds the shore takes to fall back between scenes, and meters it goes on receding in one. */
 const FALLS_BACK = 4;
 const RECEDES = 3;
@@ -371,6 +371,7 @@ export class StormRegion implements RegionView {
     this.shoreAt = from + (lies - from) * fallen;
     if (!this.reduced && lies < FAR_OFF) this.shoreAt += RECEDES * (1 - Math.exp(-this.time / 12));
     this.shore.place(this.shoreAt, this.tide, this.reduced, this.low);
+    this.water.setBehind(this.shoreAt - bankReach(WATER_LEVEL));
     this.water.setStorm(rough);
     this.water.quality(this.low);
     this.water.tick(this.tide, this.reduced);

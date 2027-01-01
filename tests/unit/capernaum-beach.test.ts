@@ -3,9 +3,16 @@ import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
-import { backdropTerrain, cellBand, shoreGround } from '../../src/scene/presentation/ground';
+import {
+  backdropTerrain,
+  cellBand,
+  shoreGround,
+  shorelineBank,
+} from '../../src/scene/presentation/ground';
 import { SAND_REACH, shoreline } from '../../src/content/region';
 import { villageWays } from '../../src/content/ways';
+import { BANK_FALL, REEDS_OUT, bankReach } from '../../src/content/lake/coast';
+import { VILLAGE_WATER } from '../../src/content/lake/hulls';
 import { shoreDetails } from '../../src/content/shore-details';
 
 /**
@@ -171,13 +178,52 @@ describe('Capernaum’s beach', () => {
     expect(south).toBeLessThan(-70);
   });
 
+  /**
+   * The water measured its shallows and foam from the shore, but its bank goes under most of a
+   * metre farther out: the lapping line every other landing has lay hidden under the sand.
+   */
+  it('has its foam where the bank goes under, as the accounts’ shores have', () => {
+    for (const [out, height] of BANK_FALL) expect(bankReach(height)).toBeCloseTo(out, 9);
+    expect(bankReach(VILLAGE_WATER)).toBeCloseTo(0.8, 9);
+    expect(() => bankReach(-1)).toThrow();
+    const engine = new NullEngine(),
+      scene = new Scene(engine),
+      level = VILLAGE_WATER;
+    const bank = shorelineBank(scene, 'bank', shoreline, -40, 40);
+    const at = bank.getVerticesData(VertexBuffer.PositionKind)!;
+    for (let row = 0; row < at.length / 12; row++)
+      for (let j = 0; j < 3; j++) {
+        const [x, y, z, x2, y2] = [0, 1, 2, 3, 4].map((k) => at[(row * 4 + j) * 3 + k]!);
+        if (y! < level || y2! > level) continue;
+        const meets = x! + ((x2! - x!) * (y! - level)) / (y! - y2!);
+        // The narrowest the foam ever laps is 0.16 m: some of it shows all along.
+        expect(Math.abs(meets - shoreline(z!) - bankReach(level))).toBeLessThan(0.1);
+      }
+    engine.dispose();
+    for (const [file, edge] of [
+      ['world', '9.3 + bankReach(VILLAGE_WATER)'],
+      ['regions/lake', 'SHORE + bankReach(WATER_LEVEL)'],
+      ['regions/storm', 'this.shoreAt - bankReach(WATER_LEVEL)'],
+    ])
+      expect(readFileSync(`src/scene/${file}.ts`, 'utf8')).toContain(edge);
+  });
+
   it('is strewn with stones and reeds past the village as well as beside it', () => {
     const along = shoreDetails().sort((a, b) => a.z - b.z);
     expect(along[0]!.z).toBeLessThan(-55);
     expect(along.at(-1)!.z).toBeGreaterThan(55);
     // No bare stretch, and each lies at the water's edge.
     along.slice(1).forEach((d, i) => expect(d.z - along[i]!.z).toBeLessThan(3.3));
-    for (const d of along) expect(Math.abs(d.x - shoreline(d.z))).toBeLessThan(0.6);
+    for (const d of along) {
+      const out = d.x - shoreline(d.z);
+      if (d.asset === 'rock') expect(Math.abs(out)).toBeLessThan(0.6);
+      else {
+        // Reeds stand in the shallows, rooted under the water; they stood on the dry sand.
+        expect(out - bankReach(VILLAGE_WATER)).toBeCloseTo(REEDS_OUT, 9);
+        expect(d.y).toBeLessThan(VILLAGE_WATER);
+        expect(d.y).toBeGreaterThan(VILLAGE_WATER - 0.1);
+      }
+    }
     for (const asset of ['rock', 'reeds'])
       expect(along.filter((d) => d.asset === asset && Math.abs(d.z) > 26).length).toBeGreaterThan(
         6,

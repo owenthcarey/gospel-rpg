@@ -2,7 +2,7 @@ import type { ExplorationLayout, Decor } from '../campaign/layouts';
 import type { Obstacle } from '../../game/pathfinding';
 import type { LakeRegion } from '../../game/lake/types';
 import { WATER_OBSTACLES, isWater } from '../../game/lake/navigation';
-import { coastDistance, shoreFloor } from './coast';
+import { REEDS_OUT, coastDistance, shoreFloor } from './coast';
 const camera = { radius: 33, min: 18, max: 52, beta: 0.78, targetOffset: 1.5 };
 /** Where the landings' stage has its middle: its outer boards over the water, its foot ashore. */
 const STAGE_Z = -8.5;
@@ -11,8 +11,6 @@ export const MOORED_Z = STAGE_Z - 3.1;
 /** The landing, and out along the stage's boards. */
 const shore = (p: { x: number; z: number }) =>
   (Math.abs(p.x) < 14 && p.z > -8 && p.z < 14) || (Math.abs(p.x) < 0.5 && p.z > -9.5 && p.z < 0);
-/** Metres out from the coast that a bed of reeds has its middle: its mud half under water. */
-export const REEDS_OUT = 0.35;
 /**
  * A bed of reeds at the water's edge nearest a spot, lying along the shore there. The coast
  * wanders by a metre and more, so beds set in straight rows stood high and dry on the sand.

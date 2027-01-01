@@ -17,6 +17,7 @@ import {
   CROSSING_BANKS,
   FAR_SHORES,
   FLOOR_REACH,
+  bankReach,
   coastDistance,
 } from '../content/lake/coast';
 import {
@@ -799,9 +800,9 @@ export class World {
         asset,
         details
           .filter((detail) => detail.asset === asset)
-          .map(({ x, z, scale }, i) => {
+          .map(({ x, y, z, scale }, i) => {
             const model = this.library.instantiate(asset, `shore-${asset}-${i}`);
-            model.root.position.set(x, 0, z);
+            model.root.position.set(x, y, z);
             model.root.scaling.setAll(scale);
             return model;
           }),
@@ -1218,7 +1219,8 @@ export class World {
       x: east - (cell * cells) / 2,
       z: 5,
       cellsX: cells,
-      land: [{ x: 9.3 - 500, z: 0, halfX: 500, halfZ: 1000 }],
+      // Its edge is where the bank goes under, a little way out from the shore.
+      land: [{ x: 9.3 + bankReach(VILLAGE_WATER) - 500, z: 0, halfX: 500, halfZ: 1000 }],
       wobble: { amplitude: 1.5, frequency: 0.16 },
       bank: true,
     });

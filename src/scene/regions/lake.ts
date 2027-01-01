@@ -6,6 +6,7 @@ import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import { dryHold } from '../presentation/hold';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import { handGrip, pullOar } from '../presentation/attachments';
+import { bankReach, bankReeds } from '../../content/lake/coast';
 import { backdropTerrain, shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
@@ -359,7 +360,8 @@ export class LakeRegion implements RegionView {
       x: 25,
       z: 5,
       y: WATER_LEVEL,
-      shore: SHORE,
+      // Its edge is where the bank goes under, a little way out from the shore.
+      shore: SHORE + bankReach(WATER_LEVEL),
     });
     this.stage.attachWater(this.water);
     // Sand along the water and the village's green inland of it, as at Capernaum's landing.
@@ -472,10 +474,16 @@ export class LakeRegion implements RegionView {
       this.extras.push(actor);
     }
     for (let i = 0; i < 8; i++) {
-      const rock = this.library.instantiate(i % 3 ? 'rock' : 'reeds', 'lake-edge-' + i);
+      const reeds = i % 3 === 0;
+      const edge = this.library.instantiate(reeds ? 'reeds' : 'rock', 'lake-edge-' + i);
+      const { out, root } = bankReeds(WATER_LEVEL);
       // One stands beyond the boats, off the sand where the nets are washed.
-      rock.root.position.set(-11.7, 0, i === 5 ? 14 : -10 + i * 3);
-      rock.root.scaling.setAll(0.55);
+      edge.root.position.set(
+        reeds ? SHORE + out : -11.7,
+        reeds ? root : 0,
+        i === 5 ? 14 : -10 + i * 3,
+      );
+      edge.root.scaling.setAll(0.55);
     }
     const village = new Map<AssetId, Model[]>();
     for (const p of SHORE_VILLAGE) {

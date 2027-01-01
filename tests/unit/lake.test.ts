@@ -20,7 +20,8 @@ import {
 import { lakeGateways, lakePlaces, localLakePlaces } from '../../src/content/lake/places';
 import { lakeJournalIds } from '../../src/game/lake/progress';
 import { lakeJournal } from '../../src/content/lake/journal';
-import { lakeLayouts, REEDS_OUT } from '../../src/content/lake/layouts';
+import { lakeLayouts } from '../../src/content/lake/layouts';
+import { REEDS_OUT } from '../../src/content/lake/coast';
 import { coastDistance } from '../../src/content/lake/coast';
 import { waters } from '../../src/content/wildlife';
 import { stormBeats } from '../../src/content/lake/scenes';

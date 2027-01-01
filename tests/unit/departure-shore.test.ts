@@ -6,7 +6,8 @@ import { compositionArea } from '../../src/game/presence';
 import { STORM_SCENES, type StormScene } from '../../src/game/lake/types';
 import { transition } from '../../src/game/quest';
 import { DEFAULT_SETTINGS } from '../../src/game/types';
-import { departureEdge } from '../../src/scene/regions/departure';
+import { REEDS_OUT, bankReach } from '../../src/content/lake/coast';
+import { WATER_LEVEL, departureEdge } from '../../src/scene/regions/departure';
 import { StormRegion } from '../../src/scene/regions/storm';
 import type { Wake } from '../../src/scene/environment/wake';
 import type { WaterPresentation } from '../../src/scene/presentation/water';
@@ -105,6 +106,35 @@ describe('The shore the boats leave in Peace, be still', () => {
     play(2.5);
     expect(lying()).toEqual([0, 0, 0]);
   });
+  it('has shallows and foam along its edge that fall back with it', async () => {
+    await setup(1280, 720, DESKTOP);
+    const { water } = region as unknown as { water: WaterPresentation };
+    const behind = vi.spyOn(water, 'setBehind');
+    on('evening');
+    play(1);
+    const near = behind.mock.lastCall![0];
+    expect(near).toBeCloseTo(shore().position.z - bankReach(WATER_LEVEL), 9);
+    on('boats');
+    play(5);
+    expect(behind.mock.lastCall![0]).toBeCloseTo(shore().position.z - bankReach(WATER_LEVEL), 9);
+    expect(behind.mock.lastCall![0]).toBeGreaterThan(near + 8);
+    // The shader draws the edge the ground is built to.
+    const source = readFileSync('src/scene/presentation/water.ts', 'utf8');
+    const edge = source.match(/behind \+ (.*) - p\.y\)/)![1]!;
+    for (const x of [-30, -7, 0, 11, 40]) {
+      const drawn = new Function('p', 'sin', `return ${edge}`)({ x }, Math.sin) as number;
+      expect(drawn).toBeCloseTo(departureEdge(x), 9);
+    }
+    // Its reeds stand in those shallows, bedded just under the water.
+    const beds = region.scene.transformNodes.filter((n) => n.name === 'departure:reed_bank');
+    expect(beds).toHaveLength(2);
+    for (const { position } of beds) {
+      const out = departureEdge(position.x) - bankReach(WATER_LEVEL) - position.z;
+      expect(out).toBeCloseTo(REEDS_OUT, 9);
+      expect(position.y).toBeLessThan(WATER_LEVEL);
+    }
+  });
+
   it('rings every boat at rest on calm water, and none while the wind blows', async () => {
     await setup(1280, 720, DESKTOP);
     const { water } = region as unknown as { water: WaterPresentation };
