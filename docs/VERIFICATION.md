@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The words about guidance have their column’s width · 2026-12-31
+
+**Before:** In Settings, wherever the page has two columns, the words under “Exploration guidance” stood beside a menu as wide as its longest choice: at 700px wide they had 102px of 303, and in large text ran to eleven lines. The songs’ names stayed at 12px in large text.
+
+**After:** In a column up to 400px wide, and up to 480px in large text, the words take the whole width and the menu stands beneath them, as on a phone. The songs are 18px in large text, in Settings and in the Music tab.
+
+**Seen:** In Chromium with a mouse from 700 to 1366px wide and by touch from 360 to 1024px, in both sizes. The Music tab at 1024×560 to 1440×900: no name wraps, and the tab is as tall as the others.
+
+**Test:** `type-sizes.spec.ts`, the new test that the words about guidance have the width of their column, which fails on the old styles.
+
 ## Large text reaches the scenes and places to choose · 2026-12-31
 
 **Before:** With Reading size at Large, the names in the Gospel scene library stayed at 12px beside headings of 18, and so did the places a neighbor’s talk lists and its “Show a more specific hint”. In a piece of work’s own window the same list was already 18px. On a phone a scene’s name on two lines was set left, with the others centered.

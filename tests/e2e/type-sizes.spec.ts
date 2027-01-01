@@ -1272,6 +1272,38 @@ test('the large reading size reaches a word about a thing, and its answer', asyn
   await expect.poll(() => sizes(page, words)).toEqual(['18px']);
 });
 
+/** Beside its wide menu, in half a page, the words about guidance ran down a strip. */
+test('the words about guidance have the width of their column', async ({ page, isMobile }) => {
+  await open(page, 'v1-arrival');
+  for (const [width, height] of isMobile
+    ? [
+        [768, 1024],
+        [844, 390],
+      ]
+    : [
+        [700, 900],
+        [1024, 768],
+      ]) {
+    await page.setViewportSize({ width: width!, height: height! });
+    for (const size of ['standard', 'large']) {
+      await page.locator('.toolbar [data-action="settings"]').first().click();
+      await page.locator('[data-setting="textSize"]').selectOption(size);
+      const share = await page
+        .locator('.setting-row', { has: page.locator('[data-setting="guidance"]') })
+        .evaluate(
+          (row: HTMLElement) =>
+            (row.firstElementChild as HTMLElement).offsetWidth / row.offsetWidth,
+        );
+      expect(share, `${width}px wide, ${size}`).toBeGreaterThan(0.95);
+      // The songs grow with the page they are on.
+      expect(await sizes(page, '#overlay .music-list li > button')).toEqual([
+        size === 'large' ? '18px' : '12px',
+      ]);
+      await dismiss(page);
+    }
+  }
+});
+
 /** Scenes to replay, and the places a talk lists, kept a button's 12px beside words of 18px. */
 test('the large reading size reaches the scenes and places there are to choose', async ({
   page,

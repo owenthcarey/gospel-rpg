@@ -4159,6 +4159,31 @@
 :root[data-text-size='large'] #ui .setting-row output {
   font-size: 12px;
 }
+/* The songs are names to choose among, as the map's places are. */
+:root[data-text-size='large'] #ui .music-list {
+  font-size: 18px;
+  line-height: 24px;
+}
+/* The guidance menu is as wide as its longest choice, and beside it in half a page its words ran
+   down a strip, one or two to a line. They take the column's width, and the menu stands beneath
+   them as it does on a phone. */
+.settings-grid > div {
+  container: settings-column / inline-size;
+}
+@container settings-column (max-width: 400px) {
+  :root .setting-row:has([data-setting='guidance']) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
+@container settings-column (max-width: 480px) {
+  :root[data-text-size='large'] .setting-row:has([data-setting='guidance']) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
 
 /* Large words need more of the screen than small ones: held to the same height, Simon's last answer
    was always cut by the window's foot, however tall the screen. */
