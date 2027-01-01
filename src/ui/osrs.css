@@ -4744,6 +4744,8 @@
 }
 :root #ui .conversation-context > .panel-body .conversation-source {
   margin-top: 14px;
+  /* It ends the page: the room a caption keeps over what it heads pushed long talks past the fold. */
+  margin-bottom: 0;
 }
 
 /* Two answers on a story card stand apart, as a pair of buttons does everywhere else, rather
