@@ -4087,6 +4087,30 @@
   }
 }
 
+/* A notice is gone in a few seconds, and alone of what the traveler is told it stayed small in
+   large text. It grows wherever the screen has room: on the narrowest phone, on one held sideways
+   and in the top bar, three lines of it would lie over the talk or the menus. */
+@media (min-width: 360px) and (min-height: 600px) {
+  :root:root:root[data-text-size='large'] #ui:not(.notice-in-bar) .toast {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+/* In an upright window no taller than this a scene in large text rises nearly to the menus. A notice
+   there keeps its small letters and stands right beneath them, clear of the scene's title. */
+@media (min-width: 641px) and (max-width: 700px) and (min-height: 541px) and (max-height: 840px),
+  (min-width: 701px) and (min-height: 541px) and (max-height: 840px) and (orientation: portrait) {
+  :root:root:root[data-text-size='large'] #ui.scene-mode:not(.notice-in-bar) > .toast {
+    top: 68px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+:root[data-text-size='large'] #ui .settings-note {
+  font-size: 18px;
+  line-height: 24px;
+}
+
 /* Large words need more of the screen than small ones: held to the same height, Simon's last answer
    was always cut by the window's foot, however tall the screen. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {

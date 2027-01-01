@@ -51,6 +51,49 @@ test('a phone held wide keeps a scene’s words in reading room beside the world
 });
 
 /**
+ * In large text a scene rises nearly to the menus on a small upright window, and a notice stood
+ * across its heading.
+ */
+test('a notice clears a scene’s heading in large text', async ({ page, isMobile }) => {
+  const save = await readFile('tests/fixtures/saves/v7-nain-checkpoint.json', 'utf8');
+  await holdNotices(page);
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.getByRole('button', { name: 'Settings and saves' }).first().click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#overlay .panel')).toHaveCount(0);
+  await expect(page.locator('#scene-controls')).toBeVisible();
+  for (const [width, height] of isMobile
+    ? ([
+        [360, 640],
+        [390, 844],
+      ] as const)
+    : ([
+        [641, 640],
+        [700, 720],
+        [768, 800],
+        [834, 1133],
+      ] as const)) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const toast = document.querySelector<HTMLElement>('#toast')!;
+            const notice = toast.getBoundingClientRect();
+            const scene = document.querySelector('#scene-controls')!.getBoundingClientRect();
+            const menus = document.querySelector('.topbar .toolbar')!.getBoundingClientRect();
+            return toast.offsetHeight > 0 && notice.top >= menus.bottom
+              ? Math.max(0, notice.bottom - scene.top)
+              : 'not beneath the menus';
+          }),
+        `${width}×${height}`,
+      )
+      .toBe(0);
+  }
+});
+
+/**
  * Held upright, a phone gave the scene's three quiet choices two rows, "Return to the house"
  * alone on the second. The words kept 137px at 390px wide and 77px at 320px.
  */

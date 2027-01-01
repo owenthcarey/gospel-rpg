@@ -2,7 +2,14 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { completedJourney } from '../helpers/connection';
-import { dismiss, library, ready, settled, visit } from '../helpers/connection-browser';
+import {
+  dismiss,
+  holdNotices,
+  library,
+  ready,
+  settled,
+  visit,
+} from '../helpers/connection-browser';
 
 /**
  * The journal set its cards in the 12px body face, but the overview's remembered-story notice,
@@ -425,6 +432,33 @@ test('large reading reaches the guide to the controls', async ({ page, isMobile 
 });
 
 /** The desktop's satchel tab and the journey map's closing note held their words at 12px. */
+// A notice is gone in seconds, and was the one thing said to the traveler that stayed small.
+test('large reading reaches notices and the notes beside the saved journeys', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+  await holdNotices(page);
+  await open(page, 'v2-complete-prelude');
+  const notice = page.locator('#toast');
+  const letters = () =>
+    notice.evaluate((node: HTMLElement) => {
+      const { fontSize, lineHeight } = getComputedStyle(node.querySelector('.toast-text')!);
+      return node.offsetHeight > 0 ? `${fontSize}/${lineHeight}` : 'unseen';
+    });
+  await page.getByRole('button', { name: 'Settings and saves' }).first().click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await expect.poll(letters, 'in a window').toBe('18px/24px');
+  expect(await sizes(page, '.settings-note')).toEqual(['18px']);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#overlay .panel')).toHaveCount(0);
+  await expect.poll(letters, 'over the world').toBe('18px/24px');
+  if (!isMobile) return;
+  // On a phone held sideways three such lines would reach the menus.
+  await page.setViewportSize({ width: 667, height: 375 });
+  await expect.poll(() => notice.evaluate((node) => getComputedStyle(node).fontSize)).toBe('12px');
+});
+
 test('large reading reaches an empty satchel, both maps’ places and the journey map’s note', async ({
   page,
 }) => {
