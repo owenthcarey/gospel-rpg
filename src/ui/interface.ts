@@ -3586,7 +3586,7 @@ export class Interface {
     const nextStop = (id: string) =>
       id === markedTarget(state) && !trackedChapter(state).complete(state);
     // The key names only the marks this map has: out on the lake there is nobody to speak with, and
-    // the pale ring stands only while this place holds the tracked story's next stop.
+    // the red mark stands only while this place holds the tracked story's next stop.
     const marked = activeInteractables(state);
     const peopled = marked.some((p) => p.kind === 'person');
     // A story's blue dot stands in place of its person's or its place's own.

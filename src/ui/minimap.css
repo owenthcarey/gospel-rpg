@@ -43,8 +43,11 @@
 :root .map-icon-glyph rect {
   shape-rendering: crispEdges;
 }
+/* The next stop is red in its pale ring, as its words are in the list: left the colour of a
+   place, it was a pale mark on a pale road, the hardest of them all to find. */
 :root .minimap .map-target {
   r: calc(var(--map-symbol-unit) * 3);
+  fill: #c62a1b;
   stroke: #fff3a8;
   stroke-width: 1.5;
 }
@@ -60,6 +63,8 @@
   stroke: #385740;
 }
 :root .large-map .map-target {
+  r: 3px;
+  fill: #c62a1b;
   stroke: #fff3a8;
   stroke-width: 2;
 }
@@ -87,9 +92,9 @@
   background: #decda5;
   border: 1px solid #292015;
 }
-/* The next stop's pale ring, as the map and the destination list draw it. */
+/* The next stop, as the map and the destination list draw it. */
 :root .map-legend .legend-target {
-  background: #decda5;
+  background: #c62a1b;
   border: 2px solid #fff3a8;
   box-shadow: 0 0 0 1px #292015;
 }
@@ -112,6 +117,7 @@
   box-shadow: 0 0 0 1px #292015;
 }
 :root .map-destinations .destination-marker.target {
+  background: #c62a1b;
   border-color: #fff3a8;
   border-width: 2px;
   box-shadow: 0 0 0 1px #292015;

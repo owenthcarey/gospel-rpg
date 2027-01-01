@@ -509,3 +509,32 @@ test('the lake’s name is written in the water, clear of the map’s marks', as
     await expect.poll(faults, { message: `${width}×${height}` }).toEqual([]);
   }
 });
+
+// The next stop kept the colour of a place, a tan dot in a pale ring, and lay on a tan road.
+test('the next stop stands out from the road, the same on both maps, the list and the key', async ({
+  page,
+}) => {
+  await ready(page, await fixture('v7-road-complete.json'));
+  await dismiss(page);
+  await page.locator('[data-action="map"]:visible').first().click();
+  await expect(page.locator('.large-map .map-target')).toHaveCount(1);
+  const colors = await page.evaluate(() => {
+    const look = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+    return [
+      look('.large-map .map-target').fill,
+      look('.minimap .map-target').fill,
+      look('.map-destinations .destination-marker.target').backgroundColor,
+      look('.map-legend .legend-target').backgroundColor,
+    ];
+  });
+  expect(new Set(colors).size).toBe(1);
+  const luminance = (rgb: number[]) =>
+    rgb
+      .map((value) => value / 255)
+      .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i]!, 0);
+  const mark = luminance(colors[0]!.match(/\d+/g)!.slice(0, 3).map(Number));
+  // The roads' own tan.
+  const road = luminance([0xdd, 0xd0, 0xa0]);
+  expect((Math.max(mark, road) + 0.05) / (Math.min(mark, road) + 0.05)).toBeGreaterThan(3);
+});

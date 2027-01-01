@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The next stop is easy to find on the map · 2027-01-01
+
+**Before:** The tracked story’s next stop was a tan dot in a pale ring. Next stops are mostly on roads, which are tan: at Nain’s gate, on the Galilean road and at the farm it was the hardest mark on the map to find, and the one most looked for: the two colours stood at 1.02 to 1.
+
+**After:** It is red in the same pale ring, on the map, on the radar, in the list and in the key, as the words “Next stop” are red in the list.
+
+**Seen:** The maps of Nain, the Galilean road, the lake crossing and Capernaum, each with its next stop.
+
+**Test:** `campaign-map.spec.ts` compares the four marks, and the mark with the road.
+
 ## An upright window shows a scene whole · 2027-01-01
 
 **Before:** In a window 641 to 900px wide, held upright, a Gospel scene’s leaf could take 52% of the height. Most scenes needed a little more: “Describe this scene” lost the foot of its frame, or was left below the fold. A way on long enough for two lines, “Remain with the room a moment”, was centred, and every other begins at the left.
