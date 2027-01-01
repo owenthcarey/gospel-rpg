@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The story filter keeps its line on a smaller phone · 2026-12-31
+
+**Before:** The journal’s story filter stands on its two buttons’ line from 700px of width. On a phone held sideways at 667×375 it took a line of its own, with half the row empty beside it, and no memory was in view below.
+
+**After:** It stands on that line from 600px.
+
+**Seen:** In Chromium from 480 to 844px wide, by touch and with a mouse. With a mouse’s scrollbar at 600px there is not quite room, and it goes to a second line as before.
+
+**Test:** `panel-room.spec.ts`, the test that the journal’s buttons keep their place, now at 667×375 too; it fails on the old styles.
+
 ## “Open story” opens on the story · 2026-12-31
 
 **Before:** “Open story” went to the top of the journal’s Stories page, and the story lay below the page’s tabs and filters. On a phone held sideways those filled the window, and nothing of the story was in view; at 360×640 its name was, and not one of its steps.

@@ -593,6 +593,14 @@ test('the journal’s buttons keep one place from tab to tab, with the filter be
       expect(Math.abs((await middle(filter)) - (await middle(recap)))).toBeLessThanOrEqual(1);
   }
   expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(1);
+  // A smaller phone held sideways has the width too, and had no memory in view under the filter.
+  await page.setViewportSize({ width: 667, height: 375 });
+  const filter = page.locator('[data-journal-filter]');
+  await expect
+    .poll(async () => Math.abs((await middle(filter)) - (await middle(recap))))
+    .toBeLessThanOrEqual(1);
+  await page.locator('.panel-body').evaluate((body) => (body.scrollTop = 0));
+  await expect(page.locator('#overlay .journal-reading h3').first()).toBeInViewport({ ratio: 1 });
 });
 
 /** The way into the work touched the answers above it, and waited below the fold unsaid. */

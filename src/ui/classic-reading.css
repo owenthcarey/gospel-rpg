@@ -69,7 +69,7 @@
 }
 /* Where there is width for it, the story filter stands on the buttons' own line: on a line of its
    own it left a window held wide no room for the first story. */
-@media (min-width: 700px) {
+@media (min-width: 600px) {
   :root .journal-controls {
     display: flex;
     flex-wrap: wrap;
