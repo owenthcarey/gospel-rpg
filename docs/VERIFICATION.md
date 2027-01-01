@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A large talk has room on phones and tablets · 2026-12-31
+
+**Before:** With Reading size at Large, a talk’s window grew on a desktop alone. On a phone 390×844, 353px of the screen stood open above Simon’s words and two of his three answers were out of sight; on a tablet 1024×768 the last was cut.
+
+**After:** In a window taller than 700px a large talk may take 69% of the height, up to 500px on a tablet. Lower windows are as they were: there a taller box hid the people speaking.
+
+**Seen:** In Chromium’s phone emulation, Simon’s talk goes from 140px past its window to 39px at 390×844 (the line saying where the words come from), and to none at 430×932, 768×1024, 820×1106 and 1024×768. Ezra’s fits at each of those, and at 360×740, where Simon’s still scrolls. Simon or Ezra and the traveler stand in view above the box at every size looked at, from 360×740 to 1024×768.
+
+**Test:** `panel-room.spec.ts`, “a story’s talk in large text has the room a phone or a tablet can give”; it fails on the old styles.
+
 ## Large text reaches a word about a thing · 2026-12-31
 
 **Before:** With Reading size at Large, a talk with a person is set at 24px, answers and all. A word about the well, the olive trees or the drying rack was not: on a laptop its answer stayed at 18px under 24px words, and on a phone or a tablet choosing Large changed nothing in it.

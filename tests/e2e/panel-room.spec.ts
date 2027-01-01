@@ -817,6 +817,40 @@ test('a story’s talk in large text is seen whole', async ({ page, isMobile }) 
     .toBeGreaterThanOrEqual(4);
 });
 
+// A phone and a tablet held them to that height too, with a third of the screen open above.
+test('a story’s talk in large text has the room a phone or a tablet can give', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone or a tablet');
+  const save = readFileSync('tests/fixtures/saves/v2-complete-prelude.json', 'utf8');
+  await page.setViewportSize({ width: 430, height: 932 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.getByRole('button', { name: 'Settings and saves' }).first().click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await visit(page, 'simon');
+  await expect(page.locator('.dialogue-choices > button')).toHaveCount(3);
+  const cut = (below: string) =>
+    page.evaluate((last) => {
+      const box = document.querySelector('#overlay .dialogue-box')!;
+      box.scrollTop = 0;
+      const end = box.getBoundingClientRect().top + box.clientTop + box.clientHeight;
+      return Math.max(0, Math.round(box.querySelector(last)!.getBoundingClientRect().bottom - end));
+    }, below);
+  for (const [width, height] of [
+    [430, 932],
+    [768, 1024],
+    [1024, 768],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => cut('.dialogue-main'), `${width}×${height}`).toBe(0);
+  }
+  // On a narrower phone where the words come from may scroll, but no answer is cut.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => cut('.dialogue-choices')).toBe(0);
+});
+
 // "Select an Option" stood over an empty box for a third of a second while the story's answers
 // faded in. A neighbor's came at once.
 test('a story’s answers stand under their heading from the first', async ({ page }) => {

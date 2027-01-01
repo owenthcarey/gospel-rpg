@@ -4160,6 +4160,18 @@
     --speech-height: min(69dvh, 500px);
   }
 }
+/* On a tablet and a tall phone too, where a third of the screen stood open above the cut. In a
+   lower window the speakers would be lost behind the box. */
+@media (min-width: 700px) and (min-height: 701px) {
+  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-box {
+    max-height: min(69dvh, 500px);
+  }
+}
+@media (max-width: 699px) and (min-height: 701px) {
+  :root[data-text-size='large'] #ui {
+    --chatbox-height: 69dvh;
+  }
+}
 
 /* The nearby prompt stood half behind a thing's docked narration, and on a tablet the hints'
    foot showed beneath a story's dialogue box; both answer again when the narration closes, as
