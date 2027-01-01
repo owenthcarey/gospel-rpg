@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A refused walk no longer sends everyone to the village · 2027-01-01
+
+**Before:** A click on the radar too far past the edge of a place is refused, and the notice said “Try the village paths” in the bakehouse, on the road and at the sheltered cove alike. A start that failed for an unforeseen reason said “The village could not be loaded”, wherever the journey stood.
+
+**After:** The first says to try nearer ground or choose a place on the map, as the boat’s does. The second says the game could not be loaded.
+
+**Seen:** Of 904 sampled radar clicks in each of eight places, between 69 and 335 were refused.
+
+**Test:** `walk-command.test.ts` reads the notice; `pause-page.spec.ts` fails a start and reads the page.
+
 ## The landing’s work is seen whole in a half-screen and a low window · 2027-01-01
 
 **Before:** The rows of a work panel were drawn closer only in the full desktop frame. Beside another window, at 900×700, the cargo’s work scrolled by 23px and the plank’s by 129px. At the landing’s entrance a small laptop’s window, 1280×631 or 1366×641, was 24 or 14px short.

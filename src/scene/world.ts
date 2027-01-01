@@ -1605,7 +1605,7 @@ export class World {
       this.callbacks.notice(
         this.travelerBoat
           ? 'That route is out of reach. Try the open water or choose a landing on the map.'
-          : 'That path is out of reach. Try the village paths.',
+          : 'That place is out of reach. Try nearer ground or choose a place on the map.',
       );
       return false;
     }

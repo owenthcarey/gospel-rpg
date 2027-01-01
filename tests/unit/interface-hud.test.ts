@@ -172,7 +172,7 @@ describe('journal ribbons', () => {
   it('marks a way that cannot be walked as it marks any other refusal', () => {
     for (const text of [
       'There is no clear path to it.',
-      'That path is out of reach. Try the village paths.',
+      'That place is out of reach. Try nearer ground or choose a place on the map.',
       'That route is out of reach. Try the open water or choose a landing on the map.',
       'Move closer to a person or place to interact, or choose a destination in the map.',
       'This action is no longer available.',

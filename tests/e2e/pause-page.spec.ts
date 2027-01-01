@@ -39,3 +39,18 @@ test('a browser that cannot draw the world is told so once, and what to do', asy
   await loaded;
   await expect(pause).toBeVisible();
 });
+
+test('a start that fails for any other reason blames no one place', async ({ page }) => {
+  // It said the village could not be loaded, whatever it was and wherever the journey stood.
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => {
+      if (query.includes('reduced-motion')) throw new Error('A start that fails');
+      return real(query);
+    };
+  });
+  await page.goto('/');
+  const pause = page.locator('#loading .loading-error');
+  await expect(pause.locator('p').first()).toHaveText('The game could not be loaded.');
+  await expect(pause.getByRole('button', { name: 'Try again' })).toBeFocused();
+});

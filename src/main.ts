@@ -1532,7 +1532,7 @@ void boot().catch((error) => {
   world = undefined;
   // An error written for the player says what to do; any other gets the plain advice.
   const known = error instanceof ToldError;
-  loading.innerHTML = `<div class="loading-error">${logoMark('loading-mark')}<h1>A pause on the journey</h1><p>${escapeHtml(known ? error.message : 'The village could not be loaded.')}</p><p>${known ? '' : 'Check your connection and use a current browser, then try again. '}Existing saves stay on this device.</p><button class="primary-button" id="retry">Try again</button></div>`;
+  loading.innerHTML = `<div class="loading-error">${logoMark('loading-mark')}<h1>A pause on the journey</h1><p>${escapeHtml(known ? error.message : 'The game could not be loaded.')}</p><p>${known ? '' : 'Check your connection and use a current browser, then try again. '}Existing saves stay on this device.</p><button class="primary-button" id="retry">Try again</button></div>`;
   const retry = loading.querySelector<HTMLButtonElement>('#retry');
   retry?.addEventListener('click', () => window.location.reload());
   // The only thing to do here: Enter tries again.
