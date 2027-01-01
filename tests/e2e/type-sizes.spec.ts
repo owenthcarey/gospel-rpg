@@ -462,6 +462,13 @@ test('the rendering snapshot is set at the face’s sizes, its headings clear of
     );
   expect(await gap('.diagnostics-table', 'h3')).toBeGreaterThanOrEqual(16);
   expect(await gap('.asset-diagnostics', 'details')).toBeGreaterThanOrEqual(12);
+  // A long asset's name pushed the last count past the edge of a narrow phone.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect
+    .poll(() =>
+      page.locator('#overlay .panel-body').evaluate((body) => body.scrollWidth - body.clientWidth),
+    )
+    .toBe(0);
 });
 
 /**

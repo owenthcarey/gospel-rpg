@@ -460,6 +460,10 @@
   text-align: left;
   border-bottom: 1px solid var(--line);
 }
+/* A long asset's name breaks rather than push the counts off a narrow phone. */
+.asset-diagnostics tbody > tr > :first-child {
+  overflow-wrap: anywhere;
+}
 .diagnostics-table th,
 .asset-diagnostics thead th {
   font-weight: 600;
