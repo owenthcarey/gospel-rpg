@@ -133,7 +133,7 @@ export function roadContext(id: string, s: GameState): { title: string; body: st
     !!offered.length ||
     (id === 'tamar' && t.stage !== 'complete') ||
     (id === 'neri' && c.stage !== 'complete');
-  let body = `<p class="eyebrow">ORIGINAL ${p.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ARTISTIC INTERPRETATION</p>`;
+  let body = `<p class="eyebrow">ORIGINAL ${p.kind === 'person' ? 'CONVERSATION' : 'NARRATION'}</p>`;
   if (evidence) {
     body += `${markerStudy(evidence)}<p class="panel-lead">${esc(trailEvidence[evidence].detail)}</p>${t.evidence.includes(evidence) ? '<p class="remembered-detail">Noted in your journal.</p>' : t.stage === 'exploring' ? button('Note this marker', 'road-evidence', evidence, true) : t.stage === 'complete' ? '<p>Tamar has found the place she remembered; this marker stands as it did.</p>' : '<p>These details may help someone remember a place along the road. Tamar is nearby.</p>'}`;
   } else

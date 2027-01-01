@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The road’s pages are captioned like the rest · 2027-01-01
+
+**Before:** Pages in the lanes and across the lake are headed “ORIGINAL CONVERSATION” or “ORIGINAL NARRATION”, and those of the spring and the olives add their story’s name. On the road, at the farm and at Nain each also said “ARTISTIC INTERPRETATION”, over Tamar’s and Neri’s talk as much as over two stones, though the viewpoints of the two other accounts told from a region do not.
+
+**After:** The road’s pages carry the same caption. The accounts’ own words on what is dramatized are unchanged.
+
+**Test:** `page-captions.test.ts` reads the caption of every neighbor and place in every saved journey and fails on the old code.
+
 ## Ezra’s morning wears the other stories’ card · 2027-01-01
 
 **Before:** Ezra’s was the one optional story whose quest card was headed “VILLAGE STORY” and closed with “An optional story · Your own pace”; the rest say “OPTIONAL STORY” and “Optional · Original traveler story”. Chapter I closed with “PRELUDE COMPLETE · Luke 5:1–11” where later chapters name their account and the World English Bible.
